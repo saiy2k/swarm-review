@@ -8,7 +8,7 @@ Draft, 24 December 2026.
 
 BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each replicate what shrincs.review did, with a single click: a decentralized multi-agent system with independent verification and human-in-the-loop approval.
 
-## In one sentence
+## Current approach
 
 A maintainer installs a GitHub App, volunteers point their own AI agents at the project, other people's agents check what they find, and the maintainer has the final say.
 
