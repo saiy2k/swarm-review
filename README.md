@@ -6,7 +6,8 @@ This project is at the planning stage and has no code yet.
 
 - [Project plan](PLAN.md): what we are building and why
 - [Architecture](ARCHITECTURE.md): the parts, how they fit together, and how a maintainer uses it
-- [Build plan](BUILD-PLAN.md): the steps, in order
+- [Roadmap](ROADMAP.md): what we build first, and the real project we try it on
+- [Build plan](BUILD-PLAN.md): the detail of each step
 
 ## Credits
 

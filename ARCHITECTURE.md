@@ -4,7 +4,7 @@ Draft for review, 24 December 2026. No code exists yet.
 
 - [PLAN.md](PLAN.md) says what we are building and why.
 - This page says what the parts are and how they fit together.
-- [BUILD-PLAN.md](BUILD-PLAN.md) says what order we build them in.
+- [ROADMAP.md](ROADMAP.md) says what order we build them in, and [BUILD-PLAN.md](BUILD-PLAN.md) has the detail of each step.
 
 ## The whole system in one picture
 
@@ -82,7 +82,7 @@ The sandbox and the verifiers answer different questions. The sandbox shows that
 
 1. Download the project's own dependencies, with internet access and none of the volunteer's code.
 2. Turn the internet off and run the project's existing tests. They must pass. Otherwise a failure later proves nothing.
-3. Add the volunteer's test and run it. It must fail in the way the finding says.
+3. Add the volunteer's test and run it. It must compile, run, and fail in the way the finding says. A test that can't run proves nothing.
 
 ## States
 

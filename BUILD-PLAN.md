@@ -2,7 +2,7 @@
 
 Draft for review, 24 December 2026. Read [ARCHITECTURE.md](ARCHITECTURE.md) first for the parts and the diagrams.
 
-This breaks the stages in [PLAN.md](PLAN.md) into small steps. The stages and their bars are unchanged.
+This breaks the stages in [PLAN.md](PLAN.md) into small steps. The stages and their bars are unchanged. [ROADMAP.md](ROADMAP.md) groups the steps into rounds, and its order is the one we follow: the sandbox (step 4) comes first.
 
 ## How we work
 
@@ -28,11 +28,11 @@ Everything here is a command-line tool on your own computer. There is no server,
 
 | Step | What we build | Why it comes now | Done when |
 |---|---|---|---|
-| **1. Formats** | An empty Rust project, plus the exact shape of a task, a finding and a verdict, with an example of each | Every other part passes these around | The examples load, and a broken example is refused with a clear message |
+| **1. Formats** | The exact shape of a task, a finding and a verdict, with an example of each. A finding carries its test as a patch, because Rust projects often keep tests inside their source files | Every other part passes these around | The examples load, and a broken example is refused with a clear message |
 | **2. States** | The finding and task diagrams, as code | The rules live in one tested place, not spread over a server | Every arrow has a test, and every move without an arrow is refused |
 | **3. Form check** | Rejects missing evidence, files or lines that don't exist, and anything out of scope | It is the cheapest filter, and it needs no AI | A good finding passes and each kind of bad one fails for the right reason |
-| **4. Sandbox** | Runs one test in a fresh container, in the three steps described in ARCHITECTURE.md | It runs strangers' code, so it must be right before any stranger is involved | A real bug is reproduced. A test that passes, one that never ends and one that tries to reach the internet are all refused |
-| **5. Answer key** | 20 or more known, fixed bugs from several repositories, with the later git history hidden | We can't score anything without the right answers | Each bug's own test fails before its fix and passes after, in our sandbox |
+| **4. Sandbox** | Runs one test in a fresh container, in the three steps described in ARCHITECTURE.md | It runs strangers' code, so it must be right before any stranger is involved | A real bug is reproduced. A test that passes, one that doesn't compile, one that never ends and one that tries to reach the internet are all refused |
+| **5. Answer key** | 20 or more known, fixed bugs from several repositories, with the later git history hidden | We can't score anything without the right answers | Each bug has a test that compiles and fails before its fix, and passes after, in our sandbox |
 | **6. One agent** | Splits a repository into small tasks, gives them to a coding agent and collects its findings. This is systems 1, 2 and 3 in PLAN.md | It gives us numbers to beat | One command reviews one repository and saves findings, cost and time |
 | **7. Verifiers** | Two separate agents that try to disprove a finding. This is system 4 | This is the main idea we are testing | Both verdicts are saved, and neither agent could see the other's |
 | **8. The measurement** | Write down the bar, then run all four systems and publish the results, good or bad | It tells us whether to go on | A results page shows bugs found, false alarms, cost, time and reports a person had to read |
@@ -79,9 +79,9 @@ Not broken into steps yet. It needs limits for new accounts, abuse handling and 
 
 | Before | What |
 |---|---|
-| Step 1 | Agree the diagrams in ARCHITECTURE.md. Changing an arrow now costs a line of text; later it costs code |
-| Step 1 | A Rust toolchain. `rustup default stable` sets one up |
-| Step 4 | Docker running |
+| Round 1 | Agree the diagrams in ARCHITECTURE.md. Changing an arrow now costs a line of text; later it costs code |
+| Round 1 | A Rust toolchain. `rustup default stable` sets one up |
+| Round 1 | Docker running |
 | Step 8 | A spending cap for model use. PLAN.md lists this as undecided |
 | Step 9 | A yes from cryobrick's maintainers, and a decision on building their test setup or starting with a project that has tests |
 | Step 10 | A decision on severity claims, the second one in ARCHITECTURE.md |
