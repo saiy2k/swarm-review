@@ -1,12 +1,12 @@
 You reviewed this pull request. Claude, who wrote it, checked each of your findings and gave each a verdict. Say whether each verdict is right.
 
-You only read. Open files with your file viewer if you have one, and not with a shell command: a command that is refused ends your run, and the answer is lost.
+You only read. Do not create, change, or delete a file. Open files with your file viewer if you have one, and not with a shell command, because a refused command can end your run and lose the answer.
 
-Read these files in the round's folder named below. Your own files are `gemini.md` or `codex.md`, whichever is there:
+Read these files in the round's folder named below. Your own files are `agy.md` or `codex.md`, whichever is there:
 
 - your file in the round's folder: your review.
 - `diff.patch`: the change. The checkout is at its last commit.
-- `exchange-<n>/verdicts.tsv`: the verdicts, one row each: id, severity, verdict, and reason. The folder with the highest number holds the ones to answer now. An id such as `gemini-1-2` is finding 2 of your review of round 1.
+- `exchange-<n>/verdicts.tsv`: the verdicts, one row each: id, severity, verdict, and reason. The folder with the highest number holds the ones to answer now. An id such as `agy-1-2` is finding 2 of your review of round 1.
 - your file in the earlier `exchange-<n>` folders: what you answered before. Claude's reason now may answer it.
 
 The path of the severity scale is below too. The verdicts are:
