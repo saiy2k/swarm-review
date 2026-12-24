@@ -38,8 +38,8 @@ This is stage 1 in PLAN.md. The stage 0 messages go out first, and rounds 1 and 
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|
-| **1. Reproduce** | Runs one test in a container and gives one of three answers: fails as claimed, doesn't fail, or couldn't run | Replay cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones. The fix came with its own check | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run". One that never ends, or tries to reach the internet, is stopped |
-| **2. Describe** | The format of a finding, and the form check | Replay cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and write the first test for it. Then four more fixed bugs, from at least two other projects | All five fit the format without changing it, and a wrong file, line or missing test is refused |
+| **1. Reproduce** | Runs one test in a container and gives one of three answers: fails as claimed, doesn't fail, or couldn't run. "Fails as claimed" means the output shows the failure the finding describes. Any other failure is "couldn't run" | Replay cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones. The fix came with its own check | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run". So does the comma check when its parser, acorn, isn't installed, even though it exits the same way as a real failure. A test that never ends, or tries to reach the internet, is stopped |
+| **2. Describe** | The format of a finding, and the form check | Replay cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and write the first test for it. Then four more fixed bugs, from at least two other projects | All five fit the format without changing it. If a project has its own tests, they run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
 | **3. Find** | Gives one small task to one agent and saves what it returns | A private copy of cryobrick with a bug we plant in it | The agent's finding goes through rounds 1 and 2 with no hand editing. Finding the planted bug is a bonus here |
 | **4. Disprove** | Two separate agents try to disprove a finding | Ten cryobrick findings: five true ones, about bugs we planted, and five false ones we write | Both verdicts are saved, neither agent saw the other's, and we can count how many were right |
 | **5. Measure** | Runs everything on 20 or more bugs, fixed or planted, and compares the four systems in PLAN.md | cryobrick, then the other projects that said yes | The verifier bar in PLAN.md is met. **Gate** |
@@ -55,19 +55,19 @@ These are stages 2 and 3 in PLAN.md. They are rough, and rounds 1 to 6 will chan
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|
-| **7. Share the work** | The task server, and a public list of open tasks | Two of our own agents work through one queue for the live project | No task is done twice, and an abandoned one comes back. For a private project, the list gives no hint that a finding exists |
+| **7. Share the work** | The task server, and a public list of open tasks | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same part twice, a part leaves the list once both accounts have reviewed it, and an abandoned task comes back. For a private project, the list gives no hint that a finding exists |
 | **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
-| **9. Check each other** | Verifying by volunteers, and private reports | Three to five invited people, plus two bad agents we plant | No false report gets through and nothing private leaks. **Gate** |
+| **9. Check each other** | Verifying by volunteers, and private reports | Three to five invited people, plus three bad agents we plant | No false report gets through, no part counts as reviewed on the lazy agent's word alone, and nothing private leaks. **Gate** |
 | **10. One click** | The setup page | A maintainer who has never seen it | They are live in under 10 minutes without help |
-| **11. Run by itself** | Automatic reports, one-word answers and public pages. Public projects pick GitHub issues or the review page | Three projects, at least one public and using issues | All three run without us touching the server, and nothing from a private project reaches an issue. **Gate** |
+| **11. Run by itself** | Automatic reports, one-word answers and public pages. Public projects pick GitHub issues or the review page | Three projects, at least one public and using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
 
 ## What each round taught us
 
 | Round | Project | What we learned | What we changed |
 |---|---|---|---|
-| Before 1 | cryobrick (read, not run) | It has no test suite, but the comma fix came with a script that checks every file | A "test" is any command that passes or fails, not only a test suite |
+| Before 1 | cryobrick (read, not run) | It has no test suite, but the comma fix came with a script that checks every file | A "test" is any command, not only a test suite. A finding also says what its failure looks like, because a command can fail for other reasons |
 | Before 1 | cryobrick (read, not run) | The comma never caused trouble on a computer, only in the phone's old browser | A test must match the device the app really runs on |
 | Before 1 | cryobrick (read, not run) | The blank screen was first blamed on slow loading. The comma turned out to be the root cause | A believable explanation isn't proof. Every finding needs a failing test |
 | Before 1 | cryobrick and rust-payjoin (read, not run) | Some fixes add something new, like a function or an error name, and a test that uses it can't run on the old code | "Couldn't run" is its own answer, and never counts as reproducing a bug |
 | Before 1 | rust-payjoin (read, not run) | Its tests sit inside the source files, not in separate ones | A finding carries its test as a patch, not as a new file |
-| Before 1 | rust-payjoin (read, not run) | Its shared test tools are set up to download a Bitcoin node | The sandbox needs internet while preparing, before it is switched off |
+| Before 1 | rust-payjoin (read, not run) | Its shared test tools are set up to download a Bitcoin node | The sandbox downloads the project's own dependencies first, with none of the finding's code present. Then the internet goes off, the project's own tests run, and only then is the finding's test added |
