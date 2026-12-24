@@ -43,7 +43,7 @@ It needs `gh`, and `agy` or `codex`, installed and signed in. If the reviewer ca
 
 Change a verdict for evidence, not to end the discussion. After three exchanges, settle what is still open as `asked`, with each view in the reason, and go on.
 
-`DROPPED` means the reviewer failed twice. End the rounds, finish, and name the failure in the pull request comment and in the report. Never replace the reviewer with another model. On exit 4, pull, and start a new round. It drops the verdicts that the reviewer never answered, so those findings can come back.
+`DROPPED` means the reviewer failed twice. End the rounds, finish, and name the failure in the pull request comment and in the report. Never replace the reviewer with another model. On exit 4, pull, and start a new round. It drops the last round's verdicts that were neither fixed nor agreed, so those findings can come back.
 
 ## 2. Finish
 

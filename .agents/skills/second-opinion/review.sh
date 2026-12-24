@@ -100,11 +100,16 @@ start_round() {
 	base=$(gh pr view "$pr" --json baseRefName --jq .baseRefName)
 	git fetch -q origin "+refs/heads/$base:refs/remotes/origin/$base"
 
-	# The reviewer skips what is settled, so a verdict it never answered must not count, unless the fix is in.
+	# The reviewer skips what is settled. Of the last round, that is what was fixed, what the user decides,
+	# and what the reviewer agreed to leave. The rest is dropped, so that it can come back.
 	n=$(latest "$dir/round")
-	if [ "$n" -gt 0 ] && [ ! -e "$dir/round-$n/discussed" ]; then
+	if [ "$n" -gt 0 ]; then
 		new=$(mktemp)
-		awk -F '\t' -v round="-$n-" '!index($1, round) || $3 == "fixed"' "$settled" >"$new"
+		touch "$dir/round-$n/agreed"
+		awk -F '\t' -v round="-$n-" '
+			FILENAME == ARGV[1] { agreed[$0]; next }
+			!index($1, round) || $3 == "fixed" || $3 == "asked" || ($3 != "fix" && $0 in agreed)' \
+			"$dir/round-$n/agreed" "$settled" >"$new"
 		mv "$new" "$settled"
 	fi
 
@@ -151,12 +156,14 @@ discuss() {
 	mkdir "$out"
 	printf '%s\n' "$verdicts" >"$out/verdicts.tsv"
 	ask discuss.md || die 1 "The reviewer did not answer."
-	touch "$round/discussed"
 
 	open=0
 	for id in $(printf '%s\n' "$verdicts" | cut -f1); do
 		answer=$(tr -d '*`' <"$out/$reviewer.md" | sed -n "s/^[-# ]*\($id: .*[^[:space:]]\)[[:space:]]*$/\1/p" | head -n 1)
-		[ "$answer" != "$id: AGREE" ] || continue
+		if [ "$answer" = "$id: AGREE" ]; then
+			grep "^$id	" "$out/verdicts.tsv" >>"$round/agreed"
+			continue
+		fi
 		open=$((open + 1))
 		printf '%s\n' "${answer:-$id: no answer}"
 	done
