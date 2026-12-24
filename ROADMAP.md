@@ -1,6 +1,6 @@
 # Swarm Review: roadmap
 
-Draft for review, 24 December 2026. No round has started.
+Draft for review, 25 December 2026. Round 1 works on cryobrick.
 
 We build one small module, try it on a real project, learn from it, then build the next. **[cryobrick](https://github.com/cryobrick/compass) is the first project**, from round 1.
 
@@ -71,3 +71,5 @@ These are stages 2 and 3 in PLAN.md. They are rough, and rounds 1 to 6 will chan
 | Before 1 | cryobrick and rust-payjoin (read, not run) | Some fixes add something new, like a function or an error name, and a test that uses it can't run on the old code | "Couldn't run" is its own answer, and never counts as reproducing a bug |
 | Before 1 | rust-payjoin (read, not run) | Its tests sit inside the source files, not in separate ones | A finding carries its test as a patch, not as a new file |
 | Before 1 | rust-payjoin (read, not run) | Its shared test tools are set up to download a Bitcoin node | The sandbox downloads the project's own dependencies first, with none of the finding's code present. Then the internet goes off, the project's own tests run, and only then is the finding's test added |
+| 1 | cryobrick | The fix commit also added the check, so the check's patch didn't fit the fixed code | A replay removes the fix's own test from the code first |
+| 1 | cryobrick | A test can print the claimed failure itself and exit with an error, and we would say "fails as claimed" | Nothing yet. "Fails as claimed" isn't proof that the bug is real, so round 4 must also look for faked tests |
