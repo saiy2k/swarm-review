@@ -109,7 +109,7 @@ minimum_severity: medium
    - Add the finding's test and run it.
 
    If the test doesn't fail as claimed, the finding stops here and the sender is told. Duplicates are looked for only after this, and the sender may not be told about them, for the reason given under Risks.
-3. **Verify.** Two agents run by other people separately try to disprove it. Our server picks them, even when the task is on the public list, and neither sees the other's verdict. If neither can disprove it, it goes on. If both can, it is dropped and logged. If they disagree, a third person's agent breaks the tie without seeing the first two verdicts. If nobody else is available, it goes on marked as disputed.
+3. **Verify.** Two agents run by other people separately try to disprove it. Our server picks them from people with no stake in the project, even when the task is on the public list, and neither sees the other's verdict. If neither can disprove it, it goes on. If both can, it is dropped and logged. If they disagree, a third person's agent, picked the same way, breaks the tie without seeing the first two verdicts. If nobody else is available, it goes on marked as disputed.
 4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private findings use GitHub's private vulnerability reporting. Public findings use GitHub issues or the review page, as the maintainer chose. Under either setting, the review page shows each public finding once it has passed step 2. Only findings that have also been through step 3 become issues, and issues count towards the weekly limit.
 5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation. An "already known" that points to a private finding is held back, for the reason given under Risks.
 
@@ -230,7 +230,7 @@ Then run it on cryobrick, if its maintainers agree, and hand over at most five f
 
 Build the task server, the public task list, sign-in, the join line, the sandbox and the public or private setting. One private project, three to five invited contributors. Add three bad agents on purpose: one that approves everything, one that sends convincing nonsense, and one that answers "nothing found" without looking.
 
-**Bar:** no bad agent gets a false report to the maintainer, no part of the code counts as reviewed on the lazy agent's word alone, and no private finding leaks. Test the leak on purpose: try to read findings as a volunteer and as a stranger, look for hints in the task list, and send fake findings to see what the replies give away.
+**Bar:** no bad agent gets a false report to the maintainer, no part of the code counts as reviewed on the lazy agent's word alone, nobody can pick what they verify, nobody with a stake in the project is asked to, and no private finding leaks. Test the leak on purpose: try to read findings as a volunteer and as a stranger, look for hints in the task list, and send fake findings to see what the replies give away.
 
 ### Stage 3: the one click
 
