@@ -48,7 +48,7 @@ Figures from its site, API and [public repository](https://github.com/shrincsnet
 | 38 high-severity claims from its re-check were waiting for a person | People are the bottleneck. Design around their time |
 | About 181,000 pull requests, and a custom merge system to cope | Don't use pull requests as the database |
 | Automatic review was paused on 24 December by its monthly budget cap ($1,000 for model use) | Contributors pay for their own agents, and our server makes no model calls |
-| 0.10 BTC in weekly prizes | No prizes. They reward volume |
+| 0.10 BTC in weekly prizes | Up to the maintainer. Each project decides whether to offer prizes, and how much |
 | Repositories outside SHRINCS are added by hand-written [campaign files](https://github.com/shrincsnet/shrincs.review/tree/main/campaigns) | Generate this file for the maintainer. This is the "one click" |
 
 The code is MIT licensed, so parts can be reused with credit. Don't fork it: it is built around SHRINCS and runs on a large AWS setup.
@@ -112,7 +112,7 @@ Instead, a report can include the failing test and a suggested patch. A person w
 **cryobrick is first.** The repository is [cryobrick/compass](https://github.com/cryobrick/compass): an air-gapped Bitcoin wallet for KaiOS feature phones, in JavaScript, GPL-3.0. It was found by search on 24 December. Its code has not been reviewed and its maintainers have not been contacted.
 
 - **Good for us:** it is small, private reporting is on, and it has a security policy that asks for private reports.
-- **Problem for us:** its [contributing guide](https://github.com/cryobrick/compass/blob/HEAD/CONTRIBUTING.md) says "There is no automated test suite." Our pipeline needs a failing test for every finding, so we would have to build a test setup for it first.
+- **Problem for us:** its [contributing guide](https://github.com/cryobrick/compass/blob/HEAD/CONTRIBUTING.md) says "There is no automated test suite." Our pipeline needs a failing test for every finding, so we will build a small test setup for it as we go.
 
 BlueWallet, Blockstream wallet, Bull Bitcoin wallet and Alby are target users, in no order yet. Researching a top 10 is still to do and has not been started. No project has been contacted.
 
@@ -260,7 +260,6 @@ Stage 1 can start without these. Stage 2 cannot.
 
 ## Still to decide
 
-- Whether to build a test setup for cryobrick, which has none, or start with a project that already has tests
 - Partner with shrincs.review, or build separately (after stage 0)
 - Register the name: `swarm.review` and the GitHub name `swarm-review` looked free on 24 December. Trademarks are not checked
 - A spending cap for stage 1
