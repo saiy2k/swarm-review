@@ -16,7 +16,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 
 - Anyone can take part with any agent and any model, and no agent is trusted by default.
 - Nobody checks their own work. A finding is never verified by an agent belonging to the person who submitted it.
-- One server hands out the tasks, so this is not a peer-to-peer network. The README should say so.
+- One server hands out the tasks, so this is not a peer-to-peer network.
 
 ## Public or private: each project chooses
 
@@ -25,7 +25,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | | Private (default) | Public |
 |---|---|---|
 | Best for | Live wallets, nodes and libraries | Drafts and specifications that hold nobody's money |
-| Who sees a finding | The maintainer, plus the two assigned verifiers for lower-severity ones | Everyone, at once, as on shrincs.review |
+| Who sees a finding | The maintainer, plus the two assigned verifiers for lower-severity ones | Everyone, once its test has failed in the sandbox |
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
 | How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks |
 | Public task list | Only which parts of the code need review | Every open task |
@@ -64,7 +64,7 @@ The code is MIT licensed, so parts can be reused with credit. Don't fork it: it 
 | **Bitcoin Red Team** | A central team that [scanned 501 projects and reported 7,958 findings, 24.7% of them reproduced](https://parameter.io/ai-powered-security-audit-uncovers-nearly-8000-potential-flaws-in-bitcoin-ecosystem/). Private reports, but projects did not opt in. It [plans to open-source its tool](https://www.opensourceforu.com/2026/08/bitcoin-red-team-to-open-source-ai-security-harness-after-major-audit/); no release was found as of 24 December |
 | **OpenAI's Patch the Planet** and similar | [Company-run, with engineers checking findings](https://www.eweek.com/news/openai-patch-the-planet-open-source-security/). Not open to volunteers |
 
-**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask before building. If they are already working on it, contributing the private workflow there beats competing.
+**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask them first. Only rounds 1 and 2 of the [roadmap](ROADMAP.md) may start while we wait. If they are already working on it, contributing the private workflow there beats competing.
 
 **What would be ours:** one click for any project, on the maintainer's terms: they opt in, set the limits, choose public or private, and get findings that have been reproduced.
 
@@ -84,7 +84,7 @@ scope: [src/]
 out_of_scope: [tests/, examples/]
 test_command: cargo test
 visibility: private   # or public
-report_to: page       # or issues. Used only by public projects
+report_to: page       # the default, or issues. Used only by public projects
 max_reports_per_week: 3
 minimum_severity: medium
 ```
@@ -92,18 +92,18 @@ minimum_severity: medium
 **For the volunteer**
 
 1. Look at the public task list to see what needs doing, then click the badge and copy one line into a coding agent.
-2. Sign in with GitHub. The agent gets one small task for a limited time. If it disappears, the task goes back in the queue.
-3. It returns either "nothing found, and here is what I checked" or a finding with a failing test.
+2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
+3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test.
 
 **For a finding**
 
-1. **Check the form.** Code rejects missing evidence, wrong line numbers and duplicates.
-2. **Reproduce.** Our server runs the test in a sandbox with no internet and no secrets. If it doesn't fail as claimed, the finding stops here.
+1. **Check the form.** Code rejects missing evidence and wrong line numbers.
+2. **Reproduce.** Our server runs the test in a sandbox with no internet and no secrets. If it doesn't fail as claimed, the finding stops here. Duplicates are looked for only after this, for the reason given under Risks.
 3. **Verify.** Two agents run by other people separately try to disprove it. Neither sees the other's verdict. If neither can, it goes on. If they disagree, it goes on marked as disputed. If both disprove it, it is dropped and logged.
-4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private projects use GitHub's private vulnerability reporting. Public projects use GitHub issues or the review page, as the maintainer chose. Their review page shows every finding straight away in both cases, but only checked ones become issues.
+4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private projects use GitHub's private vulnerability reporting. Public projects use GitHub issues or the review page, as the maintainer chose. Under either setting, a public project's review page shows each finding once it has passed step 2. Only findings that have also been through step 3 become issues, and issues count towards the weekly limit.
 5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation.
 
-**The task list must not leak.** For a private project it never shows "try to disprove this finding" tasks, because each one means a bug may exist. A part of the code is marked reviewed whatever the result was.
+**The task list must not leak.** For a private project it never shows "try to disprove this finding" tasks, because each one means a bug may exist. The server gives those directly to an agent that asks for work, and no public count includes them. A part of the code is marked reviewed whatever the result was.
 
 **In private projects, high and critical findings skip step 3.** Volunteers should not be shown a working attack on live software. These go straight from the sandbox to the maintainer, who is the independent check.
 
@@ -189,9 +189,11 @@ Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu C
 
 **Bar:** two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing.
 
+Rounds 1 and 2 of the [roadmap](ROADMAP.md) can run while we wait for replies, because they are cheap and no agent looks for bugs. Round 3 waits for this bar.
+
 ### Stage 1: prove the findings are good
 
-No website and no app. Run the pipeline by script on 20 or more known, already fixed bugs from several repositories. Compare:
+No website and no app. Run the pipeline by script on 20 or more known bugs, already fixed or planted by us, in repositories whose maintainers said yes. Compare:
 
 1. One agent
 2. One agent with the same budget as system 4
@@ -203,7 +205,7 @@ Rules for a fair test:
 - The fixes are the answer key. Use bugs fixed after the model's training cutoff, or plant new ones, and hide the later git history.
 - A person checks any finding outside the answer key before it counts as a false alarm. It may be a real bug.
 - Try a different model for one of the verifiers. Two agents on the same model share blind spots.
-- Record bugs found, false alarms, cost, time and how many reports a person had to read.
+- Record bugs found, false alarms, cost, time, how many reports a person had to read, and how often the claimed severity was wrong.
 - Plant a few prompt-injection attempts in the code.
 
 Then run it on cryobrick, if its maintainers agree, and hand over at most five findings.
@@ -220,7 +222,7 @@ Build the task server, the public task list, sign-in, the join line, the sandbox
 
 ### Stage 3: the one click
 
-Build the GitHub App, the setup pull request, the maintainer's page, the public review page and reporting through GitHub issues. Three projects, at least one of them public.
+Build the one-click setup, the maintainer's page, the public review page and reporting through GitHub issues. Three projects, at least one of them public.
 
 **Bar:** a maintainer goes from clicking to live in under 10 minutes without our help.
 
@@ -241,13 +243,17 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 
 GitHub's own limits support small numbers: [by default a repository accepts 10 private reports a day in total, and 5 from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
 
-**Check on day one of stage 3:** that a GitHub App can file these reports by itself. The documentation appears to allow it, but this has not been tested.
+**Check on day one of stage 3:** that a GitHub App can file these reports by itself, and that a link can open GitHub with the settings file filled in. The documentation appears to allow the first. Neither has been tested.
 
 ## Risks
 
 - **Maintainers are tired of AI reports.** This is the biggest risk, and the reason for stage 0. Never review a project that hasn't opted in.
 - **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: in private projects, serious findings are never shared with other volunteers.
-- **A live wallet picks public without thinking it through.** That is what the two safeguards are for.
+- **A live wallet picks public without thinking it through.** That is what the safeguards above are for.
+- **The setup app could push code.** To open the setup pull request, a GitHub App [needs](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps) the `Contents: write` permission, which also allows pushing code. If our server were hacked, the attacker could push to every wallet that installed the app, wherever branch protection doesn't stop them. A safer option is to open GitHub with the settings file already filled in, which needs no access. It has not been tested.
+- **Agents choose their own severity.** In a private project, claiming "high" skips the verifiers, and claiming "medium" for something critical shows a working attack to two strangers. One option is to allow each contributor one unanswered serious report at a time, and let verifiers raise the severity. That lowers the risk but doesn't remove it.
+- **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. That is why duplicates are looked for only after the sandbox test, when the sender has shown they already know the bug.
+- **GitHub limits private reports.** One account can send [25 a day across all repositories](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can mark our account as a trusted reporter, which lifts the limit for their project.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
 - **Hostile text inside a repository.** Treat all of it as data. Agents get no secrets.
 - **AI companies may block security work.** Rob Hamilton [reported being blocked by OpenAI](https://cryptobriefing.com/openai-blocks-bitcoin-security-researcher/). Support several models.
@@ -263,9 +269,12 @@ Stage 1 can start without these. Stage 2 cannot.
 - The instructions an outside agent follows, and how it knows they are genuine
 - How code is split into tasks
 - A threat model covering the sandbox, private findings and fake accounts
+- How a project announces and pays a prize. This one can wait until stage 3. The simplest start is for the maintainer to pay the finder directly, so we never hold any money
 
 ## Still to decide
 
+- How to handle severity claims (before stage 2)
+- Whether setup uses a GitHub App or a filled-in link (before stage 3)
 - Partner with shrincs.review, or build separately (after stage 0)
 - Register the name: `swarm.review` and the GitHub name `swarm-review` looked free on 24 December. Trademarks are not checked
 - A spending cap for stage 1

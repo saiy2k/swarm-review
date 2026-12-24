@@ -4,6 +4,8 @@
 
 Many agents check. You decide. One-click agent review for Bitcoin projects.
 
+Decentralized means that anyone can join with their own agent, and nobody checks their own work. One server still hands out the tasks, so this is not a peer-to-peer network.
+
 This project is at the planning stage and has no code yet. Read the [project plan](PLAN.md) and the [roadmap](ROADMAP.md).
 
 ## What is fixed and what is fluid
