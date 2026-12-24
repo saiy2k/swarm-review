@@ -27,15 +27,18 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | Best for | Live wallets, nodes and libraries | Drafts and specifications that hold nobody's money |
 | Who sees a finding | The maintainer, plus the two assigned verifiers for lower-severity ones | Everyone, at once, as on shrincs.review |
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
+| How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks |
+| Public task list | Only which parts of the code need review | Every open task |
 | What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything |
 | After a fix | The maintainer chooses whether to publish | Already public |
 
 **Why private is the default:** a public finding in a live wallet is a set of instructions for thieves. shrincs.review can publish everything because SHRINCS is a draft. Even so, since 17 December it has [paused unsolicited findings](https://shrincs.review/status/) "pending private CVD workflow for third-party crypto libraries" (CVD is coordinated vulnerability disclosure).
 
-**Two safeguards**
+**Three safeguards**
 
 - Going public takes a deliberate change to the settings file, and the app explains what it exposes.
 - Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them.
+- A private project's findings never become GitHub issues, whatever `report_to` says.
 
 ## What shrincs.review shows
 
@@ -81,13 +84,14 @@ scope: [src/]
 out_of_scope: [tests/, examples/]
 test_command: cargo test
 visibility: private   # or public
+report_to: page       # or issues. Used only by public projects
 max_reports_per_week: 3
 minimum_severity: medium
 ```
 
 **For the volunteer**
 
-1. Click the badge and copy one line into a coding agent.
+1. Look at the public task list to see what needs doing, then click the badge and copy one line into a coding agent.
 2. Sign in with GitHub. The agent gets one small task for a limited time. If it disappears, the task goes back in the queue.
 3. It returns either "nothing found, and here is what I checked" or a finding with a failing test.
 
@@ -96,8 +100,10 @@ minimum_severity: medium
 1. **Check the form.** Code rejects missing evidence, wrong line numbers and duplicates.
 2. **Reproduce.** Our server runs the test in a sandbox with no internet and no secrets. If it doesn't fail as claimed, the finding stops here.
 3. **Verify.** Two agents run by other people separately try to disprove it. Neither sees the other's verdict. If neither can, it goes on. If they disagree, it goes on marked as disputed. If both disprove it, it is dropped and logged.
-4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private projects use GitHub's private vulnerability reporting. Public projects also show every finding on their review page straight away.
+4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private projects use GitHub's private vulnerability reporting. Public projects use GitHub issues or the review page, as the maintainer chose. Their review page shows every finding straight away in both cases, but only checked ones become issues.
 5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation.
+
+**The task list must not leak.** For a private project it never shows "try to disprove this finding" tasks, because each one means a bug may exist. A part of the code is marked reviewed whatever the result was.
 
 **In private projects, high and critical findings skip step 3.** Volunteers should not be shown a working attack on live software. These go straight from the sandbox to the maintainer, who is the independent check.
 
@@ -208,13 +214,13 @@ Then run it on cryobrick, if its maintainers agree, and hand over at most five f
 
 ### Stage 2: let other people's agents in
 
-Build the task server, sign-in, the join line, the sandbox and the public or private setting. One private project, three to five invited contributors. Add two bad agents on purpose: one that approves everything and one that sends convincing nonsense.
+Build the task server, the public task list, sign-in, the join line, the sandbox and the public or private setting. One private project, three to five invited contributors. Add two bad agents on purpose: one that approves everything and one that sends convincing nonsense.
 
-**Bar:** neither bad agent gets a false report to the maintainer, and no private finding leaks. Test the leak on purpose, by trying to read findings as a volunteer and as a stranger.
+**Bar:** neither bad agent gets a false report to the maintainer, and no private finding leaks. Test the leak on purpose, by trying to read findings as a volunteer and as a stranger, and by looking for hints in the task list.
 
 ### Stage 3: the one click
 
-Build the GitHub App, the setup pull request, the maintainer's page and the public review page. Three projects, at least one of them public.
+Build the GitHub App, the setup pull request, the maintainer's page, the public review page and reporting through GitHub issues. Three projects, at least one of them public.
 
 **Bar:** a maintainer goes from clicking to live in under 10 minutes without our help.
 
@@ -230,7 +236,7 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 | Server | One Rust program with SQLite | One small server is enough, and Rust suits Bitcoin projects |
 | Agent interface | MCP server, plus plain HTTP | Works with most coding agents |
 | Sandbox | A fresh container per test, on a separate machine from the server | It runs strangers' code |
-| Delivery | Private: GitHub private vulnerability reporting. Public: a review page | Maintainers already have the first; the second copies shrincs.review |
+| Delivery | Private: GitHub private vulnerability reporting. Public: GitHub issues or a review page, set by `report_to` | Maintainers already use the first two; the review page copies shrincs.review |
 | Private findings | Encrypted, and deleted once the maintainer closes them | A store of unfixed bugs is a target |
 
 GitHub's own limits support small numbers: [by default a repository accepts 10 private reports a day in total, and 5 from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).

@@ -53,11 +53,11 @@ These are stages 2 and 3 in PLAN.md. They are rough, and rounds 1 to 6 will chan
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|
-| **7. Share the work** | The task server | Two of our own agents work through one queue for the live project | No task is done twice, and an abandoned one comes back |
+| **7. Share the work** | The task server, and a public list of open tasks | Two of our own agents work through one queue for the live project | No task is done twice, and an abandoned one comes back. For a private project, the list gives no hint that a finding exists |
 | **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
 | **9. Check each other** | Verifying by volunteers, and private reports | Three to five invited people, plus two bad agents we plant | No false report gets through and nothing private leaks. **Gate** |
 | **10. One click** | The setup page | A maintainer who has never seen it | They are live in under 10 minutes without help |
-| **11. Run by itself** | Automatic reports, one-word answers and public pages | Three projects, at least one public | All three run without us touching the server. **Gate** |
+| **11. Run by itself** | Automatic reports, one-word answers and public pages. Public projects pick GitHub issues or the review page | Three projects, at least one public and using issues | All three run without us touching the server, and nothing from a private project reaches an issue. **Gate** |
 
 ## Prizes are up to the maintainer
 
