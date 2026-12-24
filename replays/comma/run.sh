@@ -36,6 +36,7 @@ try "stopped from outside" "couldn't run" comma-before check.patch "node check-e
 TIMEOUT=5 try "freezes the timer and never ends" "couldn't run" comma-before check.patch 'kill -STOP $PPID; while :; do :; done'
 try "fails after 1 MB of output" "fails as claimed" comma-before check.patch "yes | head -c 1100000; node check-es2015.js"
 try "leaves 400 dead processes" "fails as claimed" comma-before check.patch 'for i in $(seq 400); do (true &); done; node check-es2015.js'
+try "failure text ends in a line break" "fails as claimed" comma-before check.patch "echo it broke; exit 1" $'it broke\n'
 # The second line alone is in the patch. That is fine, because the text is compared as a whole.
 try "claims two lines, one from each stream" "fails as claimed" comma-before check.patch \
 	"echo checking home.js; echo 'NOT ES2015: ' >&2; echo; echo >&2; exit 1" $'checking home.js\nNOT ES2015: '

@@ -7,13 +7,15 @@
 # TIMEOUT is the limit in seconds, 300 unless set. 0 means no limit.
 set -euo pipefail
 
-if [ $# -ne 4 ] || [ ! -f "$2" ] || [ -z "$3" ] || [ -z "$4" ]; then
+# $(...) drops line breaks at the end, here and for the patch and the output below, so all three match.
+failure=$(printf '%s' "${4:-}")
+if [ $# -ne 4 ] || [ ! -f "$2" ] || [ -z "$3" ] || [ -z "$failure" ]; then
 	sed -n '2,7s/^# *//p' "$0" >&2
 	exit 2
 fi
 
 # A test that crashes often prints its own source, so text from the patch would match without the test running.
-if [[ $(<"$2") == *"$4"* ]]; then
+if [[ $(<"$2") == *"$failure"* ]]; then
 	echo "refused: the patch contains the failure text" >&2
 	exit 2
 fi
@@ -35,5 +37,5 @@ printf '%s\n' "$output" "Exit code: $status"
 case $status in
 0) echo "doesn't fail" ;;
 125 | 126 | 127 | 137 | 143) echo "couldn't run" ;;
-*) if [[ $output == *"$4"* ]]; then echo "fails as claimed"; else echo "couldn't run"; fi ;;
+*) if [[ $output == *"$failure"* ]]; then echo "fails as claimed"; else echo "couldn't run"; fi ;;
 esac
