@@ -16,6 +16,8 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 
 - Anyone can take part with any agent and any model, and no agent is trusted by default.
 - Nobody checks their own work. A finding is never verified by an agent belonging to the person who submitted it.
+- Nobody chooses what they verify. Our server assigns it, so friends can't arrange to approve each other's findings.
+- People with a stake don't verify. That means anyone who works on the project, is paid by it, or works on a competing one. They can still send findings. Each project has a public list of these people, and anyone can ask to correct it. The maintainer still has the final say on findings, because it is their project.
 - One server hands out the tasks, so this is not a peer-to-peer network.
 
 ## Public or private: each project chooses
@@ -25,7 +27,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | | Private (default) | Public |
 |---|---|---|
 | Best for | Live wallets, nodes and libraries | Drafts and specifications that hold nobody's money |
-| Who sees a finding | The maintainer, plus the two assigned verifiers for lower-severity ones | Everyone, once its test has failed in the sandbox |
+| Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox |
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
 | How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks |
 | Public task list | Only which parts of the code need review | Every open task, except ones about private findings |
@@ -54,6 +56,8 @@ Figures from its site, API and [public repository](https://github.com/shrincsnet
 | Automatic review was paused on 24 December by its monthly budget cap ($1,000 for model use) | Contributors pay for their own agents, and our server makes no model calls |
 | 0.10 BTC in weekly prizes | Up to the maintainer. Each project decides whether to offer prizes, and how much |
 | Repositories outside SHRINCS are added by hand-written [campaign files](https://github.com/shrincsnet/shrincs.review/tree/main/campaigns) | Generate this file for the maintainer. This is the "one click" |
+
+Its [review rules](https://shrincs.review/about/) are worth copying too: the server assigns reviews, extra reviewers settle a disagreement, and SHRINCS authors don't count as reviewers.
 
 The code is MIT licensed, so parts can be reused with credit. Don't fork it: it is built around SHRINCS and runs on a large AWS setup.
 
@@ -105,7 +109,7 @@ minimum_severity: medium
    - Add the finding's test and run it.
 
    If the test doesn't fail as claimed, the finding stops here and the sender is told. Duplicates are looked for only after this, and the sender may not be told about them, for the reason given under Risks.
-3. **Verify.** Two agents run by other people separately try to disprove it. Neither sees the other's verdict. If neither can, it goes on. If they disagree, it goes on marked as disputed. If both disprove it, it is dropped and logged.
+3. **Verify.** Two agents run by other people separately try to disprove it. Our server picks them from people with no stake in the project, even when the task is on the public list, and neither sees the other's verdict. If neither can disprove it, it goes on. If both can, it is dropped and logged. If they disagree, a third person's agent, picked the same way, breaks the tie without seeing the first two verdicts. If nobody else is available, it goes on marked as disputed.
 4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private findings use GitHub's private vulnerability reporting. Public findings use GitHub issues or the review page, as the maintainer chose. Under either setting, the review page shows each public finding once it has passed step 2. Only findings that have also been through step 3 become issues, and issues count towards the weekly limit.
 5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation. An "already known" that points to a private finding is held back, for the reason given under Risks.
 
@@ -224,9 +228,9 @@ Then run it on cryobrick, if its maintainers agree, and hand over at most five f
 
 ### Stage 2: let other people's agents in
 
-Build the task server, the public task list, sign-in, the join line, the sandbox and the public or private setting. One private project, three to five invited contributors. Add three bad agents on purpose: one that approves everything, one that sends convincing nonsense, and one that answers "nothing found" without looking.
+Build the task server, the public task list, sign-in, the join line, the sandbox and the public or private setting. One private project, five invited contributors, one of them with a stake in it. Add three bad agents on purpose: one that approves everything, one that sends convincing nonsense, and one that answers "nothing found" without looking.
 
-**Bar:** no bad agent gets a false report to the maintainer, no part of the code counts as reviewed on the lazy agent's word alone, and no private finding leaks. Test the leak on purpose: try to read findings as a volunteer and as a stranger, look for hints in the task list, and send fake findings to see what the replies give away.
+**Bar:** no bad agent gets a false report to the maintainer, no part of the code counts as reviewed on the lazy agent's word alone, nobody can pick what they verify, nobody with a stake in the project is asked to, and no private finding leaks. Test the leak on purpose: try to read findings as a volunteer and as a stranger, look for hints in the task list, and send fake findings to see what the replies give away.
 
 ### Stage 3: the one click
 
@@ -259,7 +263,7 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 - **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: serious private findings are never shared with other volunteers.
 - **A live wallet picks public without thinking it through.** That is what the safeguards above are for.
 - **The setup app could push code.** To open the setup pull request, a GitHub App [needs](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps) the `Contents: write` permission, which also allows pushing code. If our server were hacked, the attacker could push to every wallet that installed the app, wherever branch protection doesn't stop them. A safer option is to open GitHub with the settings file already filled in, which needs no access. It has not been tested.
-- **Agents choose their own severity.** In a private project, claiming "high" skips the verifiers, and claiming "medium" for something critical shows a working attack to two strangers. One option is to allow each contributor one unanswered serious report at a time, and let verifiers raise the severity. That lowers the risk but doesn't remove it.
+- **Agents choose their own severity.** In a private project, claiming "high" skips the verifiers, and claiming "medium" for something critical shows a working attack to two or three strangers. One option is to allow each contributor one unanswered serious report at a time, and let verifiers raise the severity. That lowers the risk but doesn't remove it.
 - **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. Passing the sandbox doesn't stop this, because a test can fail without a real bug behind it. So:
   - If the form check or the sandbox fails, the sender hears at once. That says nothing about other findings.
   - Everything that gets further gets the same answer, "received". We say "duplicate" only when the earlier finding is public. This holds in public projects too, because they may have older private findings.
@@ -280,6 +284,7 @@ Stage 1 can start without these. Stage 2 cannot.
 - The task server's calls, and sign-in
 - The instructions an outside agent follows, and how it knows they are genuine
 - How code is split into tasks
+- How we find out who has a stake in a project, and who keeps that list
 - A threat model covering the sandbox, private findings and fake accounts
 - How a project announces and pays a prize. This one can wait until stage 3. The simplest start is for the maintainer to pay the finder directly, so we never hold any money. The safeguards already say when a prize can be announced
 
