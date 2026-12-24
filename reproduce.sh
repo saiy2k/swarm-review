@@ -13,13 +13,13 @@ if [ $# -ne 4 ] || [ ! -f "$2" ] || [ -z "$3" ] || [ -z "$4" ]; then
 fi
 
 # timeout is the container's first process, so everything the test started stops when it ends.
-# Only the first 1 MB of output is kept.
+# Only the first 1 MB of output is kept. Git's warnings are left out, because they can quote the patch.
 status=0
 output=$(
 	docker run --rm -i --pull never --network none --log-driver none \
 		--cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 1g \
 		--entrypoint timeout "$1" -s KILL "${TIMEOUT:-300}" \
-		sh -c 'git apply - || exit 125; exec sh -c "$1" </dev/null' sh "$3" <"$2" 2>&1 |
+		sh -c 'log=$(git apply - 2>&1) || { echo "$log"; exit 125; }; exec sh -c "$1" </dev/null' sh "$3" <"$2" 2>&1 |
 		{ head -c 1000000; cat >/dev/null; }
 ) || status=$?
 printf '%s\n' "$output" "Exit code: $status"
