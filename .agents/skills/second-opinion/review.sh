@@ -1,14 +1,14 @@
 #!/bin/sh
 # The commands of the second opinion. SKILL.md says when to run each. Run them in a checkout of the pull request's branch.
-#   review.sh round PR        start a round: the reviewer reads the PR's whole diff
+#   review.sh round PR [agy|codex]   start a round: the reviewer reads the PR's whole diff
 #   review.sh settle PR ID SEVERITY fix|fixed|noted|dismissed|asked NOTE   record a verdict, or change it
 #   review.sh discuss PR      send the round's verdicts to the reviewer, and print each disagreement
 #   review.sh settled PR      every verdict
 # Exit 3: the reviewer disagrees with a verdict. Exit 4: the pull request got a newer commit during the round.
 set -eu
 
-# The one reviewer: agy runs Gemini 4 Neon, and codex runs GPT-6.3 Astra, both at high. To change it, change this line.
-reviewer=agy
+# The reviewer of a round that names none: agy runs Gemini 4 Neon, and codex runs GPT-6.3 Astra, both at high.
+default_reviewer=agy
 
 usage() {
 	sed -n '2,7s/^# \{0,1\}//p' "$0" >&2
@@ -94,14 +94,25 @@ ask() {
 }
 
 start_round() {
+	[ $# -le 1 ] || usage
+	reviewer=${1:-$default_reviewer}
 	ready
 	base=$(gh pr view "$pr" --json baseRefName --jq .baseRefName)
 	git fetch -q origin "+refs/heads/$base:refs/remotes/origin/$base"
 
-	round=$dir/round-$(($(latest "$dir/round") + 1))
+	# The reviewer skips what is settled, so a verdict it never answered must not count, unless the fix is in.
+	n=$(latest "$dir/round")
+	if [ "$n" -gt 0 ] && [ ! -e "$dir/round-$n/discussed" ]; then
+		new=$(mktemp)
+		awk -F '\t' -v round="-$n-" '!index($1, round) || $3 == "fixed"' "$settled" >"$new"
+		mv "$new" "$settled"
+	fi
+
+	round=$dir/round-$((n + 1))
 	out=$round
 	mkdir "$out"
 	git rev-parse HEAD >"$out/commit"
+	echo "$reviewer" >"$out/reviewer"
 	git diff "origin/$base...HEAD" >"$out/diff.patch"
 	[ -s "$out/diff.patch" ] || die 1 "The pull request has no diff to review."
 	gh pr view "$pr" --json title,body --jq '"# " + .title + "\n\n" + .body' >"$out/pull-request.md"
@@ -121,10 +132,12 @@ finding_ids() {
 }
 
 discuss() {
-	ready
 	n=$(latest "$dir/round")
+	[ "$n" -gt 0 ] || die 1 "There is no round to discuss. Start one."
 	round=$dir/round-$n
-	[ "$(cat "$round/commit" 2>/dev/null)" = "$(git rev-parse HEAD)" ] || die 4 "$newer"
+	reviewer=$(cat "$round/reviewer")
+	[ "$(cat "$round/commit")" = "$(pr_head)" ] || die 4 "$newer"
+	ready
 	ids=$(finding_ids) || die 1 "The $reviewer report of round $n does not end with its count of findings. Start a new round."
 	for id in $ids; do
 		cut -f1 "$settled" | grep -qx "$id" || die 1 "$id has no verdict. Settle every finding of round $n first."
@@ -138,6 +151,7 @@ discuss() {
 	mkdir "$out"
 	printf '%s\n' "$verdicts" >"$out/verdicts.tsv"
 	ask discuss.md || die 1 "The reviewer did not answer."
+	touch "$round/discussed"
 
 	open=0
 	for id in $(printf '%s\n' "$verdicts" | cut -f1); do
@@ -166,7 +180,7 @@ settle() {
 }
 
 case "$command" in
-round) start_round ;;
+round) start_round "$@" ;;
 discuss) discuss ;;
 settle) settle "$@" ;;
 settled) cat "$settled" ;;

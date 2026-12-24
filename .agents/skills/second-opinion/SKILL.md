@@ -13,7 +13,7 @@ Work in a checkout of the pull request's branch, with no uncommitted changes. If
 
 | Command | What it does |
 |---|---|
-| `round` | Starts a round. The reviewer reads the whole diff. The report is in `var/second-opinion/<PR>/round-<n>/` |
+| `round` | Starts a round: `round <PR>`, or `round <PR> codex` for the other reviewer. The reviewer reads the whole diff. The report is in `var/second-opinion/<PR>/round-<n>/` |
 | `settle` | Records a verdict, or changes it: `settle <PR> <id> <severity> fix\|fixed\|noted\|dismissed\|asked "<why>"` |
 | `discuss` | Sends the round's verdicts to the reviewer, once every finding has one, and prints each one it does not agree with |
 | `settled` | Prints every verdict |
@@ -22,11 +22,11 @@ Run `round` and `discuss` in the background. Do not change the checkout while `r
 
 ## The reviewer
 
-One model reviews, never two at once. The `reviewer=` line in [`review.sh`](review.sh) names it, and only the user changes it:
+One model reviews, never two at once. Use the default unless the user names the other, as in "/second-opinion 15 codex", and then name it in every `round`:
 
-| `reviewer=` | Model | Read-only |
+| Reviewer | Model | Read-only |
 |---|---|---|
-| `agy`, the default | Gemini 4 Neon at high | Settings for the one run deny writing files and running commands |
+| `agy`, the default (`default_reviewer=` in [`review.sh`](review.sh)) | Gemini 4 Neon at high | Settings for the one run deny writing files and running commands |
 | `codex` | GPT-6.3 Astra at high | Codex's read-only sandbox |
 
 The script also stops if the checkout changed while the reviewer ran.
@@ -43,7 +43,7 @@ It needs `gh`, and `agy` or `codex`, installed and signed in. If the reviewer ca
 
 Change a verdict for evidence, not to end the discussion. After three exchanges, settle what is still open as `asked`, with each view in the reason, and go on.
 
-`DROPPED` means the reviewer failed twice. End the rounds, finish, and name the failure in the pull request comment and in the report. Never replace the reviewer with another model. On exit 4, pull, and start the round again.
+`DROPPED` means the reviewer failed twice. End the rounds, finish, and name the failure in the pull request comment and in the report. Never replace the reviewer with another model. On exit 4, pull, and start a new round. It drops the verdicts that the reviewer never answered, so those findings can come back.
 
 ## 2. Finish
 
