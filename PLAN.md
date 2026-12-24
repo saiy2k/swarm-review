@@ -8,7 +8,7 @@ Draft, 24 December 2026.
 
 BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each replicate what shrincs.review did, with a single click: a decentralized multi-agent system with independent verification and human-in-the-loop approval.
 
-## In one sentence
+## Current approach
 
 A maintainer installs a GitHub App, volunteers point their own AI agents at the project, other people's agents check what they find, and the maintainer has the final say.
 
@@ -16,7 +16,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 
 - Anyone can take part with any agent and any model, and no agent is trusted by default.
 - Nobody checks their own work. A finding is never verified by an agent belonging to the person who submitted it.
-- One server hands out the tasks, so this is not a peer-to-peer network. The README should say so.
+- One server hands out the tasks, so this is not a peer-to-peer network.
 
 ## Public or private: each project chooses
 
@@ -25,17 +25,21 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | | Private (default) | Public |
 |---|---|---|
 | Best for | Live wallets, nodes and libraries | Drafts and specifications that hold nobody's money |
-| Who sees a finding | The maintainer, plus the two assigned verifiers for lower-severity ones | Everyone, at once, as on shrincs.review |
+| Who sees a finding | The maintainer, plus the two assigned verifiers for lower-severity ones | Everyone, once its test has failed in the sandbox |
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
-| What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything |
+| How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks |
+| Public task list | Only which parts of the code need review | Every open task, except ones about private findings |
+| What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything, except private findings |
 | After a fix | The maintainer chooses whether to publish | Already public |
 
 **Why private is the default:** a public finding in a live wallet is a set of instructions for thieves. shrincs.review can publish everything because SHRINCS is a draft. Even so, since 17 December it has [paused unsolicited findings](https://shrincs.review/status/) "pending private CVD workflow for third-party crypto libraries" (CVD is coordinated vulnerability disclosure).
 
-**Two safeguards**
+**Safeguards**
 
-- Going public takes a deliberate change to the settings file, and the app explains what it exposes.
-- Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them.
+- Going public takes a deliberate change to the settings file, and the app explains what it exposes. If private findings are still open, the app warns the maintainer before the switch takes effect. Someone else could find the same bug, and that new finding would be public. The warning is private, because a public one would show that those findings exist.
+- **Privacy belongs to the finding, not the project.** Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them. Until then they stay off the review page and the task list, and they never become GitHub issues, whatever `report_to` says.
+- **Nothing we say gives a private finding away.** That covers replies to other senders and changes in reputation, as explained under Risks.
+- **Prizes wait too.** No winner and no amount is named until the finding itself is public. A public fix is not enough, because the maintainer may choose never to say it fixed a security bug. They can still pay the finder privately.
 
 ## What shrincs.review shows
 
@@ -48,7 +52,7 @@ Figures from its site, API and [public repository](https://github.com/shrincsnet
 | 38 high-severity claims from its re-check were waiting for a person | People are the bottleneck. Design around their time |
 | About 181,000 pull requests, and a custom merge system to cope | Don't use pull requests as the database |
 | Automatic review was paused on 24 December by its monthly budget cap ($1,000 for model use) | Contributors pay for their own agents, and our server makes no model calls |
-| 0.10 BTC in weekly prizes | No prizes. They reward volume |
+| 0.10 BTC in weekly prizes | Up to the maintainer. Each project decides whether to offer prizes, and how much |
 | Repositories outside SHRINCS are added by hand-written [campaign files](https://github.com/shrincsnet/shrincs.review/tree/main/campaigns) | Generate this file for the maintainer. This is the "one click" |
 
 The code is MIT licensed, so parts can be reused with credit. Don't fork it: it is built around SHRINCS and runs on a large AWS setup.
@@ -61,7 +65,7 @@ The code is MIT licensed, so parts can be reused with credit. Don't fork it: it 
 | **Bitcoin Red Team** | A central team that [scanned 501 projects and reported 7,958 findings, 24.7% of them reproduced](https://parameter.io/ai-powered-security-audit-uncovers-nearly-8000-potential-flaws-in-bitcoin-ecosystem/). Private reports, but projects did not opt in. It [plans to open-source its tool](https://www.opensourceforu.com/2026/08/bitcoin-red-team-to-open-source-ai-security-harness-after-major-audit/); no release was found as of 24 December |
 | **OpenAI's Patch the Planet** and similar | [Company-run, with engineers checking findings](https://www.eweek.com/news/openai-patch-the-planet-open-source-security/). Not open to volunteers |
 
-**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask before building. If they are already working on it, contributing the private workflow there beats competing.
+**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask them first. Only rounds 1 and 2 of the [roadmap](ROADMAP.md) may start while we wait. If they are already working on it, contributing the private workflow there beats competing.
 
 **What would be ours:** one click for any project, on the maintainer's terms: they opt in, set the limits, choose public or private, and get findings that have been reproduced.
 
@@ -81,25 +85,35 @@ scope: [src/]
 out_of_scope: [tests/, examples/]
 test_command: cargo test
 visibility: private   # or public
+report_to: page       # the default, or issues. Used only by public projects
 max_reports_per_week: 3
 minimum_severity: medium
 ```
 
 **For the volunteer**
 
-1. Click the badge and copy one line into a coding agent.
-2. Sign in with GitHub. The agent gets one small task for a limited time. If it disappears, the task goes back in the queue.
-3. It returns either "nothing found, and here is what I checked" or a finding with a failing test.
+1. Look at the public task list to see what needs doing, then click the badge and copy one line into a coding agent.
+2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
+3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test.
 
 **For a finding**
 
-1. **Check the form.** Code rejects missing evidence, wrong line numbers and duplicates.
-2. **Reproduce.** Our server runs the test in a sandbox with no internet and no secrets. If it doesn't fail as claimed, the finding stops here.
-3. **Verify.** Two agents run by other people separately try to disprove it. Neither sees the other's verdict. If neither can, it goes on. If they disagree, it goes on marked as disputed. If both disprove it, it is dropped and logged.
-4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private projects use GitHub's private vulnerability reporting. Public projects also show every finding on their review page straight away.
-5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation.
+1. **Check the form.** Code rejects missing evidence, wrong line numbers, and findings that don't say what the failure looks like.
+2. **Reproduce.** Our server runs the test in a sandbox with no secrets, in this order:
+   - Download the project's own dependencies, with internet access and none of the finding's code.
+   - Switch the internet off, and run the project's own tests if it has any. If they already fail, a new failure proves nothing, so the answer is "couldn't run".
+   - Add the finding's test and run it.
 
-**In private projects, high and critical findings skip step 3.** Volunteers should not be shown a working attack on live software. These go straight from the sandbox to the maintainer, who is the independent check.
+   If the test doesn't fail as claimed, the finding stops here and the sender is told. Duplicates are looked for only after this, and the sender may not be told about them, for the reason given under Risks.
+3. **Verify.** Two agents run by other people separately try to disprove it. Neither sees the other's verdict. If neither can, it goes on. If they disagree, it goes on marked as disputed. If both disprove it, it is dropped and logged.
+4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private findings use GitHub's private vulnerability reporting. Public findings use GitHub issues or the review page, as the maintainer chose. Under either setting, the review page shows each public finding once it has passed step 2. Only findings that have also been through step 3 become issues, and issues count towards the weekly limit.
+5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation. An "already known" that points to a private finding is held back, for the reason given under Risks.
+
+**The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
+
+**One "nothing found" is not enough.** Nothing checks that answer, so a part leaves the list only after two different people have reviewed it.
+
+**High and critical private findings skip step 3.** Volunteers should not be shown a working attack on live software. These go straight from the sandbox to the maintainer, who is the independent check.
 
 ## What about contributions?
 
@@ -112,7 +126,7 @@ Instead, a report can include the failing test and a suggested patch. A person w
 **cryobrick is first.** The repository is [cryobrick/compass](https://github.com/cryobrick/compass): an air-gapped Bitcoin wallet for KaiOS feature phones, in JavaScript, GPL-3.0. It was found by search on 24 December. Its code has not been reviewed and its maintainers have not been contacted.
 
 - **Good for us:** it is small, private reporting is on, and it has a security policy that asks for private reports.
-- **Problem for us:** its [contributing guide](https://github.com/cryobrick/compass/blob/HEAD/CONTRIBUTING.md) says "There is no automated test suite." Our pipeline needs a failing test for every finding, so we would have to build a test setup for it first.
+- **Problem for us:** its [contributing guide](https://github.com/cryobrick/compass/blob/HEAD/CONTRIBUTING.md) says "There is no automated test suite." Our pipeline needs a failing test for every finding, so we will build a small test setup for it as we go.
 
 BlueWallet, Blockstream wallet, Bull Bitcoin wallet and Alby are target users, in no order yet. Researching a top 10 is still to do and has not been started. No project has been contacted.
 
@@ -183,9 +197,11 @@ Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu C
 
 **Bar:** two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing.
 
+Rounds 1 and 2 of the [roadmap](ROADMAP.md) can run while we wait for replies, because they are cheap and no agent looks for bugs. Round 3 waits for this bar.
+
 ### Stage 1: prove the findings are good
 
-No website and no app. Run the pipeline by script on 20 or more known, already fixed bugs from several repositories. Compare:
+No website and no app. Run the pipeline by script on 20 or more known bugs, already fixed or planted by us, in repositories whose maintainers said yes. Compare:
 
 1. One agent
 2. One agent with the same budget as system 4
@@ -197,7 +213,7 @@ Rules for a fair test:
 - The fixes are the answer key. Use bugs fixed after the model's training cutoff, or plant new ones, and hide the later git history.
 - A person checks any finding outside the answer key before it counts as a false alarm. It may be a real bug.
 - Try a different model for one of the verifiers. Two agents on the same model share blind spots.
-- Record bugs found, false alarms, cost, time and how many reports a person had to read.
+- Record bugs found, false alarms, cost, time, how many reports a person had to read, and how often the claimed severity was wrong.
 - Plant a few prompt-injection attempts in the code.
 
 Then run it on cryobrick, if its maintainers agree, and hand over at most five findings.
@@ -208,13 +224,13 @@ Then run it on cryobrick, if its maintainers agree, and hand over at most five f
 
 ### Stage 2: let other people's agents in
 
-Build the task server, sign-in, the join line, the sandbox and the public or private setting. One private project, three to five invited contributors. Add two bad agents on purpose: one that approves everything and one that sends convincing nonsense.
+Build the task server, the public task list, sign-in, the join line, the sandbox and the public or private setting. One private project, three to five invited contributors. Add three bad agents on purpose: one that approves everything, one that sends convincing nonsense, and one that answers "nothing found" without looking.
 
-**Bar:** neither bad agent gets a false report to the maintainer, and no private finding leaks. Test the leak on purpose, by trying to read findings as a volunteer and as a stranger.
+**Bar:** no bad agent gets a false report to the maintainer, no part of the code counts as reviewed on the lazy agent's word alone, and no private finding leaks. Test the leak on purpose: try to read findings as a volunteer and as a stranger, look for hints in the task list, and send fake findings to see what the replies give away.
 
 ### Stage 3: the one click
 
-Build the GitHub App, the setup pull request, the maintainer's page and the public review page. Three projects, at least one of them public.
+Build the one-click setup, the maintainer's page, the public review page and reporting through GitHub issues. Three projects, at least one of them public.
 
 **Bar:** a maintainer goes from clicking to live in under 10 minutes without our help.
 
@@ -230,18 +246,26 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 | Server | One Rust program with SQLite | One small server is enough, and Rust suits Bitcoin projects |
 | Agent interface | MCP server, plus plain HTTP | Works with most coding agents |
 | Sandbox | A fresh container per test, on a separate machine from the server | It runs strangers' code |
-| Delivery | Private: GitHub private vulnerability reporting. Public: a review page | Maintainers already have the first; the second copies shrincs.review |
+| Delivery | Private: GitHub private vulnerability reporting. Public: GitHub issues or a review page, set by `report_to` | Maintainers already use the first two; the review page copies shrincs.review |
 | Private findings | Encrypted, and deleted once the maintainer closes them | A store of unfixed bugs is a target |
 
 GitHub's own limits support small numbers: [by default a repository accepts 10 private reports a day in total, and 5 from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
 
-**Check on day one of stage 3:** that a GitHub App can file these reports by itself. The documentation appears to allow it, but this has not been tested.
+**Check on day one of stage 3:** that a GitHub App can file these reports by itself, and that a link can open GitHub with the settings file filled in. The documentation appears to allow the first. Neither has been tested.
 
 ## Risks
 
 - **Maintainers are tired of AI reports.** This is the biggest risk, and the reason for stage 0. Never review a project that hasn't opted in.
-- **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: in private projects, serious findings are never shared with other volunteers.
-- **A live wallet picks public without thinking it through.** That is what the two safeguards are for.
+- **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: serious private findings are never shared with other volunteers.
+- **A live wallet picks public without thinking it through.** That is what the safeguards above are for.
+- **The setup app could push code.** To open the setup pull request, a GitHub App [needs](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps) the `Contents: write` permission, which also allows pushing code. If our server were hacked, the attacker could push to every wallet that installed the app, wherever branch protection doesn't stop them. A safer option is to open GitHub with the settings file already filled in, which needs no access. It has not been tested.
+- **Agents choose their own severity.** In a private project, claiming "high" skips the verifiers, and claiming "medium" for something critical shows a working attack to two strangers. One option is to allow each contributor one unanswered serious report at a time, and let verifiers raise the severity. That lowers the risk but doesn't remove it.
+- **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. Passing the sandbox doesn't stop this, because a test can fail without a real bug behind it. So:
+  - If the form check or the sandbox fails, the sender hears at once. That says nothing about other findings.
+  - Everything that gets further gets the same answer, "received". We say "duplicate" only when the earlier finding is public. This holds in public projects too, because they may have older private findings.
+  - If the earlier finding is private, only the maintainer is told about the match. The new finding still goes through the same steps as any other, so being treated differently doesn't give it away. An "already known" answer, and any change in reputation it brings, waits until that finding is public or the maintainer chooses to tell the sender.
+  - A long silence can still be a hint. The weekly limit makes waiting normal, which helps but doesn't remove it.
+- **GitHub limits private reports.** One account can send [25 a day across all repositories](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can mark our account as a trusted reporter, which lifts the limit for their project.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
 - **Hostile text inside a repository.** Treat all of it as data. Agents get no secrets.
 - **AI companies may block security work.** Rob Hamilton [reported being blocked by OpenAI](https://cryptobriefing.com/openai-blocks-bitcoin-security-researcher/). Support several models.
@@ -257,10 +281,13 @@ Stage 1 can start without these. Stage 2 cannot.
 - The instructions an outside agent follows, and how it knows they are genuine
 - How code is split into tasks
 - A threat model covering the sandbox, private findings and fake accounts
+- How a project announces and pays a prize. This one can wait until stage 3. The simplest start is for the maintainer to pay the finder directly, so we never hold any money. The safeguards already say when a prize can be announced
 
 ## Still to decide
 
-- Whether to build a test setup for cryobrick, which has none, or start with a project that already has tests
+- How to handle severity claims (before stage 2)
+- Whether setup uses a GitHub App or a filled-in link (before stage 3)
+- Whether two reviewers for each part of the code are enough (before stage 4)
 - Partner with shrincs.review, or build separately (after stage 0)
 - Register the name: `swarm.review` and the GitHub name `swarm-review` looked free on 24 December. Trademarks are not checked
 - A spending cap for stage 1
