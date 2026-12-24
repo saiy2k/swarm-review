@@ -1,6 +1,6 @@
 Find the defects this pull request causes or makes worse. Claude, who wrote it, checks each finding, gives it a verdict, and asks you whether you agree.
 
-You only read. Do not create, change, or delete a file. Open files with your file viewer if you have one, and not with a shell command, because a refused command can end your run and lose the report.
+You only read. Do not create, change, or delete a file. Open files with your file viewer if you have one, because shell commands may be refused.
 
 Read `AGENTS.md`, then these files in the round's folder named below:
 

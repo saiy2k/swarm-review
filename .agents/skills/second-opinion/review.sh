@@ -62,10 +62,11 @@ finding_count() {
 }
 
 # One run of the reviewer. Both print the answer on stdout and everything else on stderr.
-# Codex runs in a read-only sandbox. agy has no such option, so the prompt forbids edits, and ask checks for them.
+# Neither may write: Codex runs in its read-only sandbox, and agy is denied the tools that write files or run commands.
+# agy ignores a rule it does not know, without a word, so ask also checks that the checkout did not change.
 run_reviewer() {
 	case "$reviewer" in
-	agy) agy --model gemini-4-neon-high -p "$(cat "$out/prompt.md")" </dev/null ;;
+	agy) agy --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$(cat "$out/prompt.md")" </dev/null ;;
 	codex) codex exec --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --sandbox read-only --ephemeral - <"$out/prompt.md" ;;
 	esac >"$out/$reviewer.md" 2>"$out/$reviewer.log" &&
 		[ -s "$out/$reviewer.md" ] && { [ "$command" = discuss ] || [ -n "$(finding_count "$out/$reviewer.md")" ]; }

@@ -26,8 +26,10 @@ One model reviews, never two at once. The `reviewer=` line in [`review.sh`](revi
 
 | `reviewer=` | Model | Read-only |
 |---|---|---|
-| `agy`, the default | Gemini 4 Neon at high | The prompt forbids edits, and the script stops if the checkout changed. Antigravity's CLI has no read-only option |
+| `agy`, the default | Gemini 4 Neon at high | Settings for the one run deny writing files and running commands |
 | `codex` | GPT-6.3 Astra at high | Codex's read-only sandbox |
+
+The script also stops if the checkout changed while the reviewer ran.
 
 It needs `gh`, and `agy` or `codex`, installed and signed in. If the reviewer cannot run, say so to the user and stop.
 

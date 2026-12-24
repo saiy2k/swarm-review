@@ -1,6 +1,6 @@
 You reviewed this pull request. Claude, who wrote it, checked each of your findings and gave each a verdict. Say whether each verdict is right.
 
-You only read. Do not create, change, or delete a file. Open files with your file viewer if you have one, and not with a shell command, because a refused command can end your run and lose the answer.
+You only read. Do not create, change, or delete a file. Open files with your file viewer if you have one, because shell commands may be refused.
 
 Read these files in the round's folder named below. Your own files are `agy.md` or `codex.md`, whichever is there:
 
