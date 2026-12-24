@@ -1,6 +1,6 @@
 ---
 name: second-opinion
-description: Have one model from another company review an open pull request, either Gemini 4 Neon in agy (the default) or GPT-6.3 Astra in codex. Claude settles each finding with it, fixes the critical and major ones, and notes the rest in ISSUE.md. Use for "/second-opinion 15", "/second-opinion 15 codex", or "get a second opinion on this pull request".
+description: Have one model from another company review an open pull request, either Gemini 4 Neon in agy (the default) or GPT-6.3 Astra in codex. Claude settles each finding with it, fixes the major ones, notes the minor ones in ISSUE.md, and leaves the critical ones to the user. Use for "/second-opinion 15", "/second-opinion 15 codex", or "get a second opinion on this pull request".
 ---
 
 # Second opinion
@@ -28,9 +28,9 @@ Run both in the background, and change nothing until they end. If one fails, pul
 ## Finish
 
 1. This must print nothing: `grep -E '\| (fix|open) \|' var/second-opinion/<PR>/verdicts.md var/second-opinion/<PR>/private.md`. If the reviewer failed, change `open` to `not discussed`.
-2. Add the `noted` rows of `verdicts.md` to `ISSUE.md`, under `## Review notes`, and push.
-3. Ask the user before you comment on the pull request with `verdicts.md`. Leave out the numbers, because a gap shows that something is private. Report what was fixed, what waits for them, and everything in `private.md`. Do not merge.
+2. Add the `noted` rows of `verdicts.md` to `ISSUE.md`, under `## Review notes`, and push. Leave the numbers out, here and in the comment, because a gap shows that something is private.
+3. Ask the user before you comment on the pull request with `verdicts.md`. Report what was fixed, what waits for them, and everything in `private.md`. Do not merge.
 
 ## Private findings
 
-This repository is public. A critical finding, a leaked secret, or a live bug in any project goes in `private.md`, not in `verdicts.md`. Tell the user at once, and let them decide on the fix. Put nothing about it, not even that there is one, in a commit, `ISSUE.md`, or the pull request.
+This repository is public. A critical finding, a leaked secret, or a live bug in any project goes in `private.md`, not in `verdicts.md`, and its verdict is `asked` if it is real, never `fix`. Tell the user at once, and let them decide. Put nothing about it, not even that there is one, in a commit, `ISSUE.md`, or the pull request.

@@ -18,10 +18,12 @@ touch "$dir/verdicts.md" "$dir/private.md"
 
 # Without a name, the reviewer of the last run.
 reviewer=${3:-$(cat "$dir/reviewer" 2>/dev/null || echo agy)}
+case "$reviewer" in agy | codex) ;; *) die "The reviewer is agy or codex, not $reviewer." ;; esac
 
 # What must not change while the reviewer runs: the pull request's last commit, the checkout, and the verdicts.
 state() {
 	gh pr view "$pr" --json headRefOid --jq .headRefOid || die "gh failed."
+	git rev-parse HEAD
 	git status --porcelain
 	cksum "$dir/verdicts.md" "$dir/private.md"
 }
@@ -43,10 +45,10 @@ The folder is \`$dir\`."
 case "$reviewer" in
 agy) agy --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$prompt" </dev/null ;;
 codex) echo "$prompt" | codex exec --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --sandbox read-only --ephemeral - ;;
-*) die "The reviewer is agy or codex, not $reviewer." ;;
 esac >"$answer" || die "$reviewer failed."
 echo "$reviewer" >"$dir/reviewer"
 
-[ "$(state)" = "$before" ] || die "The pull request, the checkout, or the verdicts changed while $reviewer ran."
+after=$(state)
+[ "$after" = "$before" ] || die "The pull request, the checkout, or the verdicts changed while $reviewer ran."
 tail -n 3 "$answer" | grep -q DONE || die "$answer is not a whole answer."
 echo "$answer"
