@@ -36,7 +36,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 
 **Safeguards**
 
-- Going public takes a deliberate change to the settings file, and the app explains what it exposes.
+- Going public takes a deliberate change to the settings file, and the app explains what it exposes. If private findings are still open, the app warns the maintainer before the switch takes effect. Someone else could find the same bug, and that new finding would be public. The warning is private, because a public one would show that those findings exist.
 - **Privacy belongs to the finding, not the project.** Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them. Until then they stay off the review page and the task list, and they never become GitHub issues, whatever `report_to` says.
 - **Nothing we say gives a private finding away.** That covers replies to other senders and changes in reputation, as explained under Risks.
 - **Prizes wait too.** No winner and no amount is named until the finding itself is public. A public fix is not enough, because the maintainer may choose never to say it fixed a security bug. They can still pay the finder privately.
