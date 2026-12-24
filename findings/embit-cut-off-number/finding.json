@@ -1,0 +1,9 @@
+{
+  "commit": "eb6104fd85d3becabba628756cd5e1b75619f3a1",
+  "file": "src/embit/compact.py",
+  "line": 39,
+  "code": "int.from_bytes(stream.read(bytes_to_read), \"little\")",
+  "problem": "A number that is cut off is read as a smaller one, with no error. Lengths and counts in transactions and PSBTs are read this way.",
+  "command": "pytest -q --no-cov tests/tests/test_cut_off_number.py",
+  "failure": "read 1 from a number that was cut off"
+}

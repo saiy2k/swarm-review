@@ -1,0 +1,26 @@
+diff --git a/payjoin/src/core/receive/common/mod.rs b/payjoin/src/core/receive/common/mod.rs
+index 8425d46..0874cee 100644
+--- a/payjoin/src/core/receive/common/mod.rs
++++ b/payjoin/src/core/receive/common/mod.rs
+@@ -646,6 +646,21 @@ mod tests {
+     use super::*;
+     use crate::receive::tests::original_from_test_vector;
+ 
++    #[test]
++    fn huge_fee_is_an_error() {
++        let mut wants_fee_range = WantsOutputs::new(original_from_test_vector(), vec![0])
++            .commit_outputs()
++            .commit_inputs();
++        for vout in 0..2 {
++            let mut input = p2wpkh_input(vout, Amount::from_sat(100_000));
++            input.expected_weight = Weight::MAX_BLOCK;
++            wants_fee_range.proposal.receiver_inputs.push(input);
++        }
++        // At this rate, the fee for one block of inputs fits in a u64, but the fee for two doesn't.
++        let rate = FeeRate::from_sat_per_kwu(u64::MAX / Weight::MAX_BLOCK.to_wu());
++        assert!(wants_fee_range.calculate_psbt_with_fee_range(Some(rate), Some(rate)).is_err());
++    }
++
+     #[test]
+     fn empty_candidates_inputs() {
+         let original = original_from_test_vector();

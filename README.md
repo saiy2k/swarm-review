@@ -8,7 +8,10 @@ Decentralized means that anyone can join with their own agent, and nobody checks
 
 This project is at an early stage. Read the [project plan](PLAN.md) and the [roadmap](ROADMAP.md).
 
-The first piece works: [reproduce.sh](reproduce.sh) runs one finding's test in a container with no internet, and says whether it fails as claimed. With Docker running, `replays/comma/run.sh` tries it on a real bug.
+Two pieces work so far. With Docker running and `jq` installed, the scripts in `replays/` try them on real bugs that are already fixed.
+
+- [check.sh](check.sh) checks that a finding has the right form: a real file and line, what goes wrong, a test, and what its failure looks like. Then it hands the finding to `reproduce.sh`. [findings/](findings) has five examples.
+- [reproduce.sh](reproduce.sh) runs a finding's test in a container with no internet, and says whether it fails as claimed. If the project has its own tests, they must pass first.
 
 ## What is fixed and what is fluid
 

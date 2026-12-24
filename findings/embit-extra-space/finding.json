@@ -1,0 +1,9 @@
+{
+  "commit": "3f09c992b9ce08f7630454360737a43088811705",
+  "file": "src/embit/bip39.py",
+  "line": 13,
+  "code": "words = mnemonic.strip().split()",
+  "problem": "A recovery phrase with an extra space passes the check, but the seed is made from the text as typed. The user gets a different, empty wallet and no error.",
+  "command": "pytest -q --no-cov tests/tests/test_extra_space.py",
+  "failure": "!= '5eb00bbd'"
+}

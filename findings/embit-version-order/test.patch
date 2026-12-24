@@ -1,0 +1,29 @@
+diff --git a/tests/tests/test_version_order.py b/tests/tests/test_version_order.py
+new file mode 100644
+index 0000000..7af8fbe
+--- /dev/null
++++ b/tests/tests/test_version_order.py
+@@ -0,0 +1,23 @@
++from io import BytesIO
++from unittest import TestCase
++
++from embit.psbt import PSBT, PSBTError
++from embit.psbtview import PSBTView
++from embit.script import Script
++from embit.transaction import Transaction, TransactionInput, TransactionOutput
++
++
++def field(key, value):
++    return b"\x01" + key + bytes([len(value)]) + value
++
++
++class VersionOrderTest(TestCase):
++    def test_version_2_with_global_transaction(self):
++        tx = Transaction(
++            vin=[TransactionInput(bytes(32), 0)],
++            vout=[TransactionOutput(1000, Script(b"\x51"))],
++        )
++        fields = [field(b"\xfb", b"\x02\x00\x00\x00"), field(b"\x00", tx.serialize())]
++        for name, order in [("first", fields), ("last", fields[::-1])]:
++            with self.subTest("version " + name), self.assertRaises(PSBTError):
++                PSBTView.view(BytesIO(PSBT.MAGIC + b"".join(order) + b"\x00\x00\x00"))
