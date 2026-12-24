@@ -1,0 +1,266 @@
+# Swarm Review: project plan
+
+**Many agents check. You decide.** One-click agent review for Bitcoin projects.
+
+Draft, 24 December 2026.
+
+## Goal
+
+BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each replicate what shrincs.review did, with a single click: a decentralized multi-agent system with independent verification and human-in-the-loop approval.
+
+## In one sentence
+
+A maintainer installs a GitHub App, volunteers point their own AI agents at the project, other people's agents check what they find, and the maintainer has the final say.
+
+## What "decentralized" means here
+
+- Anyone can take part with any agent and any model, and no agent is trusted by default.
+- Nobody checks their own work. A finding is never verified by an agent belonging to the person who submitted it.
+- One server hands out the tasks, so this is not a peer-to-peer network. The README should say so.
+
+## Public or private: each project chooses
+
+**Decided 24 December: one system for every project. Each project picks public or private, and private is the default.**
+
+| | Private (default) | Public |
+|---|---|---|
+| Best for | Live wallets, nodes and libraries | Drafts and specifications that hold nobody's money |
+| Who sees a finding | The maintainer, plus the two assigned verifiers for lower-severity ones | Everyone, at once, as on shrincs.review |
+| High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
+| What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything |
+| After a fix | The maintainer chooses whether to publish | Already public |
+
+**Why private is the default:** a public finding in a live wallet is a set of instructions for thieves. shrincs.review can publish everything because SHRINCS is a draft. Even so, since 17 December it has [paused unsolicited findings](https://shrincs.review/status/) "pending private CVD workflow for third-party crypto libraries" (CVD is coordinated vulnerability disclosure).
+
+**Two safeguards**
+
+- Going public takes a deliberate change to the settings file, and the app explains what it exposes.
+- Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them.
+
+## What shrincs.review shows
+
+Figures from its site, API and [public repository](https://github.com/shrincsnet/shrincs.review) on 24 December, two weeks after the repository was created.
+
+| What happened | What we do |
+|---|---|
+| 923 contributors joined through one line pasted into an agent | Copy this. It is the best idea in the project |
+| 9,742 findings, 4,804 accepted | Limit what reaches a maintainer. No small team can read this many |
+| 38 high-severity claims from its re-check were waiting for a person | People are the bottleneck. Design around their time |
+| About 181,000 pull requests, and a custom merge system to cope | Don't use pull requests as the database |
+| Automatic review was paused on 24 December by its monthly budget cap ($1,000 for model use) | Contributors pay for their own agents, and our server makes no model calls |
+| 0.10 BTC in weekly prizes | No prizes. They reward volume |
+| Repositories outside SHRINCS are added by hand-written [campaign files](https://github.com/shrincsnet/shrincs.review/tree/main/campaigns) | Generate this file for the maintainer. This is the "one click" |
+
+The code is MIT licensed, so parts can be reused with credit. Don't fork it: it is built around SHRINCS and runs on a large AWS setup.
+
+## Who else is doing this
+
+| Project | How it differs |
+|---|---|
+| **shrincs.review** | Public findings, one subject. It already reviews a few outside repositories, so it could become this |
+| **Bitcoin Red Team** | A central team that [scanned 501 projects and reported 7,958 findings, 24.7% of them reproduced](https://parameter.io/ai-powered-security-audit-uncovers-nearly-8000-potential-flaws-in-bitcoin-ecosystem/). Private reports, but projects did not opt in. It [plans to open-source its tool](https://www.opensourceforu.com/2026/08/bitcoin-red-team-to-open-source-ai-security-harness-after-major-audit/); no release was found as of 24 December |
+| **OpenAI's Patch the Planet** and similar | [Company-run, with engineers checking findings](https://www.eweek.com/news/openai-patch-the-planet-open-source-security/). Not open to volunteers |
+
+**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask before building. If they are already working on it, contributing the private workflow there beats competing.
+
+**What would be ours:** one click for any project, on the maintainer's terms: they opt in, set the limits, choose public or private, and get findings that have been reproduced.
+
+## How it works
+
+**For the maintainer**
+
+1. Click **Install** and choose one repository.
+2. The app opens one pull request with a settings file and a README badge, filled in from the repository.
+3. Merging it turns reviews on. Deleting the file turns them off.
+
+So it is one click to install and one merge to agree. The merge is worth keeping, because it puts the project's consent on record.
+
+```yaml
+# .swarm-review.yml
+scope: [src/]
+out_of_scope: [tests/, examples/]
+test_command: cargo test
+visibility: private   # or public
+max_reports_per_week: 3
+minimum_severity: medium
+```
+
+**For the volunteer**
+
+1. Click the badge and copy one line into a coding agent.
+2. Sign in with GitHub. The agent gets one small task for a limited time. If it disappears, the task goes back in the queue.
+3. It returns either "nothing found, and here is what I checked" or a finding with a failing test.
+
+**For a finding**
+
+1. **Check the form.** Code rejects missing evidence, wrong line numbers and duplicates.
+2. **Reproduce.** Our server runs the test in a sandbox with no internet and no secrets. If it doesn't fail as claimed, the finding stops here.
+3. **Verify.** Two agents run by other people separately try to disprove it. Neither sees the other's verdict. If neither can, it goes on. If they disagree, it goes on marked as disputed. If both disprove it, it is dropped and logged.
+4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private projects use GitHub's private vulnerability reporting. Public projects also show every finding on their review page straight away.
+5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation.
+
+**In private projects, high and critical findings skip step 3.** Volunteers should not be shown a working attack on live software. These go straight from the sandbox to the maintainer, who is the independent check.
+
+## What about contributions?
+
+**No automatic pull requests.** Bitcoin Core, BDK and rust-payjoin all say pull requests must not be opened or driven by autonomous agents. rust-bitcoin and Floresta don't accept contributions from AI agents or bot accounts.
+
+Instead, a report can include the failing test and a suggested patch. A person who understands the change can then choose to submit it under the project's own rules.
+
+## Which project first
+
+**cryobrick is first.** The repository is [cryobrick/compass](https://github.com/cryobrick/compass): an air-gapped Bitcoin wallet for KaiOS feature phones, in JavaScript, GPL-3.0. It was found by search on 24 December. Its code has not been reviewed and its maintainers have not been contacted.
+
+- **Good for us:** it is small, private reporting is on, and it has a security policy that asks for private reports.
+- **Problem for us:** its [contributing guide](https://github.com/cryobrick/compass/blob/HEAD/CONTRIBUTING.md) says "There is no automated test suite." Our pipeline needs a failing test for every finding, so we would have to build a test setup for it first.
+
+BlueWallet, Blockstream wallet, Bull Bitcoin wallet and Alby are target users, in no order yet. Researching a top 10 is still to do and has not been started. No project has been contacted.
+
+These came up while planning and look like good early candidates:
+
+| Project | Why | Watch out for |
+|---|---|---|
+| rust-payjoin | Rust, small, private reporting is on. It already asks contributors to run an AI review, and has written review criteria | No agent-driven pull requests |
+| Cashu CDK | Rust, private reporting is on, has agent instructions | Handles real money, so keep it private |
+| Alby Hub | Private reporting is on, has agent instructions | Written in Go |
+
+## Projects by Indian Bitcoiners
+
+Checked on 24 December, starting from the [Bitshala fellowship page](https://bitshala.org/fellowship/), its [November newsletter](https://bitshala.org/blogs/newsletter-nov-2026/) and the [BOSS Summit agenda](https://bitshala.org/boss/), then GitHub and web searches. This is everything found, not a complete list. None of these projects has been contacted.
+
+Most fellows work on projects that were started elsewhere, so there are two lists. Being a fellow doesn't prove someone is Indian, because the programme is also open to other countries. The "Link to India" column says what each entry rests on.
+
+### Built in India, or closely linked to it
+
+| Project | What it is | Link to India | Private reporting on GitHub |
+|---|---|---|---|
+| [cryobrick Compass](https://github.com/cryobrick/compass) | Wallet for feature phones, JavaScript | Its founder is a Bitshala fellow and [calls it an Indian startup](https://x.com/bitshala_org/status/2086702111765774532) | On |
+| [Shroud](https://github.com/CypherCommons/shroud) | Silent Payments mobile wallet, forked from BlueWallet, TypeScript. Work in progress. Sister projects: [shroud-indexer](https://github.com/CypherCommons/shroud-indexer) and [silent-pay](https://github.com/Bitshala-Incubator/silent-pay) | Both fellows working on it list India on GitHub | On |
+| [ngx_l402](https://github.com/ngx-l402/ngx-l402) | Lightning payments for web APIs, an Nginx module in Rust. Related: [l402_middleware](https://github.com/DhananjayPurohit/l402_middleware) | Two of its three main contributors are fellows. The lead's location is not confirmed | On |
+| [Bitcoin Keeper](https://github.com/KeeperCommunity/bitcoin-keeper) | Multisig mobile wallet, TypeScript. Also [Keeper Desktop](https://github.com/KeeperCommunity/keeper-desktop), in Rust | Started by BitHyve, whose founder is [described as based in India](https://afrobitcoin.org/?p=6016). The company is also listed as UK-based | On (off for Desktop) |
+| [OpenSwap](https://github.com/citadel-foss/openswap) (was Coinswap) | Private swaps between users, Rust. Beta, with experimental mainnet use | Bitshala's founder is a main contributor. It extends Chris Belcher's earlier work | Off. Reports go by email |
+| [Bitcoin Tribe](https://github.com/bithyve/bitcoin-tribe) | Wallet for bitcoin and RGB assets, TypeScript | BitHyve, as above | Off |
+| [Cypherock X1](https://github.com/Cypherock/x1_wallet_firmware) | Hardware wallet firmware, C. Supports many coins, not only bitcoin | [Announced from New Delhi as made in India](https://www.business-standard.com/content/specials/made-in-india-blockchain-cold-wallet-becomes-the-highest-rated-hardware-wallet-in-the-world-124010400749_1.html), in a company press release | Off. Has its own [bug bounty](https://www.cypherock.com/bug-bounty) |
+| [Formstr](https://github.com/formstr-hq) | Forms, calendar, files and email on Nostr, TypeScript | Two fellows work on it. The lead's location is not confirmed | Off |
+| [SeedSigner ESP32 bootloader](https://github.com/wolgwang1729/seedsigner-esp32-bootloader) | Secure boot for low-cost signing devices, C | A fellow's own project; lists New Delhi on GitHub | Off |
+| [Lightning Soundbox](https://github.com/yantra-commons/Lightning-Soundbox) | Speaks payment confirmations for shops, C++ | Its GitHub organisation lists India | Off |
+| [Sattle](https://github.com/sattle-tech/sattle) | Bill splitting over Lightning or UPI, TypeScript | Two fellows built it | Off |
+| [Nostr Storage Orchestrator](https://github.com/itsmanasdash/nostr-storage-orchestrator) | Shared storage over Nostr, TypeScript | A fellow's own project | Off |
+| [PlebQR India](https://github.com/anipy1/plebqr-india) | Pays Indian merchants over Lightning, Dart. Last updated in January | Made for India. The author's location is not confirmed | Off |
+
+**Found, but not worth reviewing:** [rust-coinselect](https://github.com/Bitshala-Incubator/rust-coinselect) is archived, [nostr_console](https://github.com/vishalxl/nostr_console) is retired, and the [Post-Quantum Readiness Handbook](https://github.com/jainanubha/Post-Quantum-Bitcoin-Readiness-Handbook) and [Bitshala Learn](https://github.com/Bitshala-Incubator/bitshala-learn) are teaching material.
+
+### Started elsewhere, with Bitshala fellows contributing
+
+| Area | Projects |
+|---|---|
+| Wallets and signing devices | [ZEUS](https://github.com/ZeusLN/zeus), [Stable Channels](https://github.com/toneloc/stable-channels), [SeedSigner](https://github.com/SeedSigner/seedsigner), [Krux](https://github.com/selfcustody/krux), [Embit](https://github.com/diybitcoinhardware/embit), [bitcoin-vision](https://github.com/penlock-io/bitcoin-vision) |
+| Libraries and ecash | [rust-esplora-client](https://github.com/bitcoindevkit/rust-esplora-client) (BDK), [Fedimint](https://github.com/fedimint/fedimint), its [SDK](https://github.com/fedimint/fedimint-sdk) and [Observer](https://github.com/fedimint/fedimint-observer) |
+| Mining | [P2Poolv2](https://github.com/p2poolv2/p2poolv2), [Braidpool](https://github.com/braidpool/braidpool) |
+| Nostr | [Nostream](https://github.com/cameri/nostream), [Shopstr](https://github.com/shopstr-eng/shopstr), [ContextVM](https://github.com/contextvm/sdk) |
+
+Private reporting is on for rust-esplora-client, P2Poolv2, Nostream and Shopstr, and off for the others.
+
+### Best fits after cryobrick
+
+This is a suggestion, not a decision.
+
+1. **ngx_l402:** Rust, very active, private reporting is on, and it has agent instructions.
+2. **Shroud:** private reporting is on and it has tests. It shares code with BlueWallet, one of our target users, so a bug in the shared part would have to be reported privately to both.
+3. **Bitcoin Keeper:** private reporting is on and it has tests. It is a live wallet, so keep it private.
+
+OpenSwap is also a strong match, being Rust with tests, but its [contributing guide](https://github.com/citadel-foss/openswap/blob/HEAD/CONTRIBUTING.md) has a "No AI Slop" policy. Ask its maintainers before anything else.
+
+Bitshala could introduce us to several of these maintainers at once.
+
+## Stages
+
+Each stage has a bar. If it isn't met, stop there.
+
+### Stage 0: ask first
+
+Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu CDK and Alby Hub. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
+
+**Bar:** two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing.
+
+### Stage 1: prove the findings are good
+
+No website and no app. Run the pipeline by script on 20 or more known, already fixed bugs from several repositories. Compare:
+
+1. One agent
+2. One agent with the same budget as system 4
+3. One agent plus the sandbox test
+4. The full pipeline with verifiers
+
+Rules for a fair test:
+
+- The fixes are the answer key. Use bugs fixed after the model's training cutoff, or plant new ones, and hide the later git history.
+- A person checks any finding outside the answer key before it counts as a false alarm. It may be a real bug.
+- Try a different model for one of the verifiers. Two agents on the same model share blind spots.
+- Record bugs found, false alarms, cost, time and how many reports a person had to read.
+- Plant a few prompt-injection attempts in the code.
+
+Then run it on cryobrick, if its maintainers agree, and hand over at most five findings.
+
+**Draft bar for the verifiers, to be fixed before any run:** system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more.
+
+**Bar for the pilot:** the maintainer calls at least half of the delivered findings useful. Independent verification is part of the goal, so if the verifiers miss their bar, improve the verifiers before going on.
+
+### Stage 2: let other people's agents in
+
+Build the task server, sign-in, the join line, the sandbox and the public or private setting. One private project, three to five invited contributors. Add two bad agents on purpose: one that approves everything and one that sends convincing nonsense.
+
+**Bar:** neither bad agent gets a false report to the maintainer, and no private finding leaks. Test the leak on purpose, by trying to read findings as a volunteer and as a stranger.
+
+### Stage 3: the one click
+
+Build the GitHub App, the setup pull request, the maintainer's page and the public review page. Three projects, at least one of them public.
+
+**Bar:** a maintainer goes from clicking to live in under 10 minutes without our help.
+
+### Stage 4: open sign-up
+
+Only after stage 3 holds. Needs limits for new accounts, abuse handling and someone on call.
+
+## First technical choices
+
+| Part | Choice | Why |
+|---|---|---|
+| Licence | MIT, decided 24 December | Same as shrincs.review, so its code can be reused with credit |
+| Server | One Rust program with SQLite | One small server is enough, and Rust suits Bitcoin projects |
+| Agent interface | MCP server, plus plain HTTP | Works with most coding agents |
+| Sandbox | A fresh container per test, on a separate machine from the server | It runs strangers' code |
+| Delivery | Private: GitHub private vulnerability reporting. Public: a review page | Maintainers already have the first; the second copies shrincs.review |
+| Private findings | Encrypted, and deleted once the maintainer closes them | A store of unfixed bugs is a target |
+
+GitHub's own limits support small numbers: [by default a repository accepts 10 private reports a day in total, and 5 from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
+
+**Check on day one of stage 3:** that a GitHub App can file these reports by itself. The documentation appears to allow it, but this has not been tested.
+
+## Risks
+
+- **Maintainers are tired of AI reports.** This is the biggest risk, and the reason for stage 0. Never review a project that hasn't opted in.
+- **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: in private projects, serious findings are never shared with other volunteers.
+- **A live wallet picks public without thinking it through.** That is what the two safeguards are for.
+- **The server gets hacked.** Hold as little as possible, for as short a time as possible.
+- **Hostile text inside a repository.** Treat all of it as data. Agents get no secrets.
+- **AI companies may block security work.** Rob Hamilton [reported being blocked by OpenAI](https://cryptobriefing.com/openai-blocks-bitcoin-security-researcher/). Support several models.
+- **It becomes a service that needs running.** Stages 0 to 2 are useful even if the project stops there.
+
+## Not designed yet
+
+Stage 1 can start without these. Stage 2 cannot.
+
+- The exact format of a task, a finding and a verdict
+- Database tables, and the states a finding moves through
+- The task server's calls, and sign-in
+- The instructions an outside agent follows, and how it knows they are genuine
+- How code is split into tasks
+- A threat model covering the sandbox, private findings and fake accounts
+
+## Still to decide
+
+- Whether to build a test setup for cryobrick, which has none, or start with a project that already has tests
+- Partner with shrincs.review, or build separately (after stage 0)
+- Register the name: `swarm.review` and the GitHub name `swarm-review` looked free on 24 December. Trademarks are not checked
+- A spending cap for stage 1
