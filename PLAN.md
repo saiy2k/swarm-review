@@ -249,10 +249,10 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 
 ## Not designed yet
 
-Stage 1 can start without these. Stage 2 cannot.
+Stage 1 can start without these. Stage 2 cannot. [BUILD-PLAN.md](BUILD-PLAN.md) says which step settles each one.
 
 - The exact format of a task, a finding and a verdict
-- Database tables, and the states a finding moves through
+- Database tables. The states a finding moves through are now drafted in [ARCHITECTURE.md](ARCHITECTURE.md)
 - The task server's calls, and sign-in
 - The instructions an outside agent follows, and how it knows they are genuine
 - How code is split into tasks

@@ -2,7 +2,11 @@
 
 **Many agents check. You decide.** One-click agent review for Bitcoin projects.
 
-This project is at the planning stage and has no code yet. Read the [project plan](PLAN.md).
+This project is at the planning stage and has no code yet.
+
+- [Project plan](PLAN.md): what we are building and why
+- [Architecture](ARCHITECTURE.md): the parts, how they fit together, and how a maintainer uses it
+- [Build plan](BUILD-PLAN.md): the steps, in order
 
 ## Credits
 
