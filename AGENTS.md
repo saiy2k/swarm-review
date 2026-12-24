@@ -5,3 +5,9 @@
 Credit only people. Leave AI assistants (Claude, Cursor, Codex, Copilot and any other) out of commit messages and pull requests, with no `Co-Authored-By` line and no "Generated with" line.
 
 Many tools add these lines by default. Read the final commit message before you push, and remove any that slipped in.
+
+## Merging
+
+Pull requests are squash merged, and the pull request title becomes the whole commit message on `main`. Write the title as that message: one short line that starts with a verb and says what changes, like `Add roadmap and AGENTS.md`. Update it if the pull request changes.
+
+Put the details and reasons in the pull request description. GitHub adds the pull request number to the commit, so readers can find them.
