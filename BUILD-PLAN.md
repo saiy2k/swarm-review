@@ -11,14 +11,6 @@ This breaks the stages in [PLAN.md](PLAN.md) into small steps. The stages and th
 - **Every stage ends at a gate.** If the bar in PLAN.md isn't met, we stop or fix it. We don't build the next stage on top.
 - **Stage 1 is detailed and later stages are rough**, because what stage 1 shows will change them.
 
-```mermaid
-flowchart LR
-    S0["Stage 0<br/>Ask first"] --> S1["Stage 1<br/>Are the findings<br/>any good?"]
-    S1 --> S2["Stage 2<br/>Let other people's<br/>agents in"]
-    S2 --> S3["Stage 3<br/>One click"]
-    S3 --> S4["Stage 4<br/>Open sign-up"]
-```
-
 Steps 1 to 8 need nobody's permission, because they use bugs that are already public and fixed. They can run while stage 0 waits for replies.
 
 ## Stage 0: ask first

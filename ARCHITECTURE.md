@@ -9,19 +9,12 @@ Draft for review, 24 December 2026. No code exists yet.
 ## The whole system in one picture
 
 ```mermaid
-flowchart LR
-    M(["Maintainer"])
-    F["Settings file in the<br/>project's repository"]
-    S["Task server"]
-    A(["Volunteers' agents"])
-    X["Sandbox"]
-
-    M -->|"adds"| F
-    F -->|"turns reviews on"| S
-    S <-->|"tasks and results"| A
-    S <-->|"tests and outcomes"| X
-    S -->|"checked findings"| M
-    M -->|"useful or not"| S
+flowchart TD
+    M(["Maintainer"]) -->|"adds"| F["Settings file"]
+    F -->|"turns reviews on"| S["Task server"]
+    S <-->|"reports and answers"| M
+    S <-->|"tasks and results"| A(["Volunteers' agents"])
+    S <-->|"tests and outcomes"| X["Sandbox"]
 ```
 
 Rounded boxes are people and their tools. Square boxes are ours to define or build.
@@ -68,19 +61,18 @@ Agents always ask the server for work. The server never contacts an agent. A vol
 
 ```mermaid
 flowchart TD
-    A["Agent submits a finding"] --> B{"Is the form<br/>complete?"}
-    B -->|"no"| Z["Dropped, with the<br/>reason logged"]
-    B -->|"yes"| C{"Does its test fail<br/>in the sandbox?"}
-    C -->|"no"| Z
-    C -->|"yes"| D{"Private project, and<br/>high or critical?"}
-    D -->|"yes"| Q["Waits its turn,<br/>most serious first"]
-    D -->|"no"| E{"Can two other<br/>agents disprove it?"}
-    E -->|"both can"| Z
-    E -->|"only one can:<br/>marked disputed"| Q
-    E -->|"neither can"| Q
-    Q -->|"within the<br/>weekly limit"| M["Maintainer reads it"]
-    M --> R["Useful, already known,<br/>intended or wrong"]
+    A["Agent submits a finding"] --> B["1. Form check"]
+    B -->|"complete"| C["2. Sandbox runs its test"]
+    C -->|"fails as claimed"| D["3. Two other agents<br/>try to disprove it"]
+    C -->|"same, but private and<br/>high or critical"| E["4. Waits its turn,<br/>most serious first"]
+    D -->|"at least one can't"| E
+    E -->|"within the weekly limit"| F["5. Maintainer decides"]
+    B -->|"incomplete"| Z["Dropped"]
+    C -->|"doesn't fail"| Z
+    D -->|"both can"| Z
 ```
+
+If the two agents disagree, the finding goes on, marked as disputed.
 
 Each check costs more than the one before it, so the cheap ones come first. The form check is plain code. The sandbox costs us some computer time. Verifiers cost two volunteers' tokens. The maintainer's attention is the scarcest, so it comes last.
 
@@ -152,14 +144,15 @@ Some facts are labels on a finding, not states:
 ## How a maintainer uses it
 
 ```mermaid
-flowchart LR
-    A["Click<br/>Add my project"] --> B["We suggest settings<br/>from the public code"]
-    B --> C["Maintainer edits and<br/>merges the file"]
-    C --> D["Volunteers'<br/>agents review"]
-    D --> E["Report arrives<br/>on GitHub"]
-    E --> F["Maintainer answers<br/>with one word"]
-    F --> D
+flowchart TD
+    A["Click Add my project"] --> B["Review and merge<br/>the settings file"]
+    B --> C["Volunteers' agents review"]
+    C --> D["Report arrives on GitHub"]
+    D --> E["Answer with one word"]
+    E --> C
 ```
+
+The settings file arrives already filled in from the project's public code. The maintainer can change anything before merging.
 
 **What changes in their project:** one settings file, and a README badge if they want it. There are no changes to their code, their CI or their release process, and no secrets to hand over.
 
