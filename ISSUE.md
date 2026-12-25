@@ -7,3 +7,7 @@
 - **Minor:** `reproduce.sh` answers "couldn't run" for an empty image name, not the usage text.
 - **Minor:** README.md still says "One server still hands out the tasks". With self-hosting, it is one server for each project.
 - **Minor:** some general rules in PLAN.md say "Our server", though a self-hosted project uses its own.
+- **Minor:** FLOW.md says what round 3 waits for, but leaves out that one of the two maintainers must be cryobrick, and the spending cap for AI use.
+- **Minor:** the boxes of FLOW.md's first chart don't list rounds the same way. Verify and Deliver show every round, Reproduce leaves out rounds 2 and 8, and Decide shows none.
+- **Minor:** in FLOW.md's first chart, the arrow for a refused finding gives two reasons. PLAN.md gives a third: the finding doesn't say what the failure looks like.
+- **Minor:** FLOW.md's first chart has no check for duplicates, which PLAN.md makes after Reproduce.
