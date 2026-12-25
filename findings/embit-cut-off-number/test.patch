@@ -1,0 +1,19 @@
+diff --git a/tests/tests/test_cut_off_number.py b/tests/tests/test_cut_off_number.py
+new file mode 100644
+index 0000000..81ba512
+--- /dev/null
++++ b/tests/tests/test_cut_off_number.py
+@@ -0,0 +1,13 @@
++from unittest import TestCase
++
++from embit import compact
++
++
++class CutOffNumberTest(TestCase):
++    def test_cut_off_number(self):
++        # 0xfd says that two bytes follow, but there is only one.
++        try:
++            number = compact.from_bytes(b"\xfd\x01")
++        except RuntimeError:
++            return
++        self.fail("read %d from a number that was cut off" % number)

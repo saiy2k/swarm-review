@@ -1,0 +1,19 @@
+diff --git a/tests/tests/test_extra_space.py b/tests/tests/test_extra_space.py
+new file mode 100644
+index 0000000..491b63c
+--- /dev/null
++++ b/tests/tests/test_extra_space.py
+@@ -0,0 +1,13 @@
++from unittest import TestCase
++
++from embit.bip39 import mnemonic_to_seed
++
++
++class ExtraSpaceTest(TestCase):
++    def test_extra_space(self):
++        phrase = "abandon " * 11 + "about"
++        try:
++            seed = mnemonic_to_seed(phrase.replace(" ", "  ", 1))
++        except ValueError:
++            return
++        self.assertEqual(seed[:4].hex(), mnemonic_to_seed(phrase)[:4].hex())

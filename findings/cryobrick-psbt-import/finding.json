@@ -1,0 +1,9 @@
+{
+  "commit": "6375850d9d498474f72039f10c7e53b9faee6d3d",
+  "file": "js/screens/ready-to-sign.js",
+  "line": 1115,
+  "code": "reader.readAsText(file);",
+  "problem": "A PSBT file is always read as text. Sparrow and most desktop wallets save raw bytes, which reading as text corrupts, so the import fails.",
+  "command": "node test-import-psbt.js",
+  "failure": "raw bytes: Failed to parse PSBT"
+}

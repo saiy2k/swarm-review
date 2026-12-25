@@ -1,0 +1,9 @@
+{
+  "commit": "a4190f5564ecb6c1ea639112cf0710487c845b90",
+  "file": "src/embit/psbtview.py",
+  "line": 243,
+  "code": "if version == 2:",
+  "problem": "A version 2 PSBT must not have a global transaction. PSBTView only notices when the version comes before the transaction, so putting it after gets past the check.",
+  "command": "pytest -q --no-cov tests/tests/test_version_order.py",
+  "failure": "PSBTError not raised"
+}

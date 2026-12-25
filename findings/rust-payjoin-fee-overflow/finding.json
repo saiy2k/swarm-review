@@ -1,0 +1,9 @@
+{
+  "commit": "5e5a6bd92852b699ab2978ba7b6ba3c34948748b",
+  "file": "payjoin/src/core/receive/common/mod.rs",
+  "line": 522,
+  "code": "input_contribution_weight * min_fee_rate",
+  "problem": "Heavy receiver inputs at a high fee rate push the fee past what a u64 holds. A debug build panics, and a release build wraps around to a tiny fee.",
+  "command": "cargo test -q --offline --locked -p payjoin --lib huge_fee_is_an_error",
+  "failure": "attempt to multiply with overflow"
+}

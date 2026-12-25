@@ -1,0 +1,45 @@
+diff --git a/test-import-psbt.js b/test-import-psbt.js
+new file mode 100644
+index 0000000..6a9020c
+--- /dev/null
++++ b/test-import-psbt.js
+@@ -0,0 +1,39 @@
++// Import the same PSBT twice: as base64 text, like Blue Wallet saves it, and as raw bytes, like Sparrow does.
++const fs = require("fs");
++const vm = require("vm");
++
++// The library bundle replaces process with its own, which has no exit.
++const { exit } = process;
++global.window = global;
++global.FileReader = class {
++  readAsText(bytes) {
++    this.onload({ target: { result: new TextDecoder().decode(bytes) } });
++  }
++  readAsArrayBuffer(bytes) {
++    this.onload({ target: { result: new Uint8Array(bytes).buffer } });
++  }
++};
++for (const file of ["lib/address-bundle.js", "services/psbt-alternative.js", "screens/ready-to-sign.js"]) {
++  vm.runInThisContext(fs.readFileSync("js/" + file, "utf8"), file);
++}
++
++// One input of 100,000 sats and one output of 90,000.
++const script = "160014" + "11".repeat(20);
++const tx = "0200000001" + "22".repeat(32) + "0000000000ffffffff01" + "905f010000000000" + script + "00000000";
++const utxo = "a086010000000000" + script;
++const field = (key, value) => "01" + key + (value.length / 2).toString(16) + value;
++const psbt = Buffer.from("70736274ff" + field("00", tx) + "00" + field("01", utxo) + "00" + "00", "hex");
++
++let failed = false;
++function importFile(name, bytes) {
++  let result = "nothing happened";
++  ReadyToSignScreen.hideError = () => {};
++  ReadyToSignScreen.showError = (message) => (result = message);
++  ReadyToSignScreen.showReviewState = () => (result = "ok");
++  ReadyToSignScreen.readPSBTFile(bytes);
++  console.log(name + ": " + result);
++  failed = failed || result !== "ok";
++}
++importFile("base64 text", Buffer.from(psbt.toString("base64")));
++importFile("raw bytes", psbt);
++exit(failed ? 1 : 0);

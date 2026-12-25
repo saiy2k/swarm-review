@@ -294,7 +294,7 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 
 Stage 1 can start without these. Stage 2 cannot.
 
-- The exact format of a task, a finding and a verdict
+- The exact format of a task and a verdict. [check.sh](check.sh) has the format of a finding
 - Database tables, and the states a finding moves through
 - The task server's calls, and sign-in
 - The instructions an outside agent follows, and how it knows they are genuine, including on a self-hosted server

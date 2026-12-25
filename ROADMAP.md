@@ -1,6 +1,6 @@
 # Swarm Review: roadmap
 
-Draft for review, 25 December 2026. Round 1 works on cryobrick.
+Draft for review, 25 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
 
 We build one small module, try it on a real project, learn from it, then build the next. **[cryobrick](https://github.com/cryobrick/compass) is the first project**, from round 1.
 
@@ -49,7 +49,7 @@ This is stage 1 in PLAN.md. The stage 0 messages go out first, and rounds 1 and 
 
 In rounds 3 to 5 the agents can't browse the web or see later git history, or they could look up the fix. A bug must also be planted by us, or fixed after the model's training cutoff. cryobrick's public fixes are from July and August 2026, so a recent model may already know them. That is why rounds 3 and 4 use planted ones.
 
-**Needed first:** Docker and a Rust toolchain before round 1. The stage 0 bar and a spending cap for AI use before round 3.
+**Needed first:** Docker before round 1, and `jq` before round 2. The stage 0 bar and a spending cap for AI use before round 3.
 
 ### Rounds 7 to 11: open it to other people
 
@@ -76,3 +76,7 @@ These are stages 2 and 3 in PLAN.md. They are rough, and rounds 1 to 6 will chan
 | 1 | cryobrick | The fix commit also added the check, so the check's patch didn't fit the fixed code | A replay removes the fix's own test from the code first |
 | 1 | cryobrick | A test can print the claimed failure itself and exit with an error, and we would say "fails as claimed" | "Fails as claimed" isn't proof that the bug is real, so one of round 4's false findings has a faked test |
 | 1 | cryobrick | A test that never ran could get "fails as claimed", because Git and Node print lines of the test itself, and those held the failure text | The failure text can't be text from the patch, and Git's messages don't count as output |
+| 2 | embit | One commit called "fix" changed nothing we could see. The tests it added also pass on the code before it | A replay counts only if the test fails before the fix and passes after it. We used another bug |
+| 2 | embit | A wrong line number still points at some line, so checking that the line exists proves little | A finding quotes text from the line, and the form check compares them |
+| 2 | cryobrick | A library the app needs isn't in its repository, and the instructions for building it leave out three packages | Setting up a project is our work, not the finder's. It lives in one Dockerfile per project |
+| 2 | rust-payjoin | A patch can also change the code it tests. Rust tests sit in those same files, so the form check can't refuse it | Round 4's agents must read the patch, not only the finding |

@@ -3,8 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-docker build -q -t comma-before --build-arg COMMIT=33410260e6949ef86e388f428bcf63e6200dcc51 - <Dockerfile
-docker build -q -t comma-after --build-arg COMMIT=089235ee1642487b5d4f24394997f7ff99985a49 - <Dockerfile
+docker build -q -t comma-before --build-arg COMMIT=33410260e6949ef86e388f428bcf63e6200dcc51 - <../projects/cryobrick.Dockerfile
+docker build -q -t comma-after --build-arg COMMIT=089235ee1642487b5d4f24394997f7ff99985a49 - <../projects/cryobrick.Dockerfile
+# The fix added the check. Remove it, so the test's patch applies before and after the fix.
+printf 'FROM comma-after\nRUN rm check-es2015.js\n' | docker build -q -t comma-after -
 
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
@@ -16,7 +18,7 @@ printf '%s\n' "--- /dev/null" "+++ b/note.js" "@@ -0,0 +1 @@" "+// NOT ES2015: j
 wrong=0
 # try NAME ANSWER IMAGE PATCH COMMAND [FAILURE]
 try() {
-	got=$(../../reproduce.sh "$3" "$work/$4" "$5" "${6:-NOT ES2015: js/screens/home.js:113}" 2>&1 | tee "$work/log" | tail -n 1) || true
+	got=$(../reproduce.sh "$3" "$work/$4" "$5" "${6:-NOT ES2015: js/screens/home.js:113}" 2>&1 | tee "$work/log" | tail -n 1) || true
 	if [ "$got" = "$2" ]; then echo "ok     $1: $got"; else
 		echo "WRONG  $1: $got, not $2"
 		cat "$work/log"
