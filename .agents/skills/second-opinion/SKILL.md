@@ -12,7 +12,7 @@ Work in a clean checkout of the pull request's branch. Only review a branch of t
 .agents/skills/second-opinion/review.sh discuss <PR>
 ```
 
-Each command asks the model from the other company. When it has given an answer, ask Fable the same: a subagent with `model: fable` that can't edit files, given the absolute path of this checkout to work in, `find.md` or `discuss.md`, and the folder `var/second-opinion/<PR>`. Tell it not to open the answers of the same run, and to change nothing through the shell either, here or on GitHub. Save its answer as the next number, like `find-2.md`, but only if it ends with `DONE` and the checkout is still clean and at the pull request's last commit. If not, Fable failed.
+Each command asks the model from the other company. When it has given an answer, ask Fable the same: a subagent with `model: fable` that can't edit files, given the absolute path of this checkout to work in, `find.md` or `discuss.md`, and the folder `var/second-opinion/<PR>`. Tell it not to open any `find-*.md` when it looks for defects, or any `discuss-*.md` when it answers verdicts, and to change nothing through the shell either, here or on GitHub. Save its answer as the next number, like `find-2.md`, but only if it ends with `DONE` and the checkout is still clean and at the pull request's last commit. If not, Fable failed.
 
 Run everything in the background, and change nothing until both end. If one fails, run it once more, or if the branch moved, pull and run both again. If one fails twice, tell the user, and never switch to another model yourself.
 
