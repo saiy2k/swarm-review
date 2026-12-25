@@ -102,6 +102,8 @@ minimum_severity: medium
 
 **For a finding**
 
+The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture.
+
 1. **Check the form.** Code rejects missing evidence, wrong line numbers, and findings that don't say what the failure looks like.
 2. **Reproduce.** Our server runs the test in a sandbox with no secrets, in this order:
    - Download the project's own dependencies, with internet access and none of the finding's code.
