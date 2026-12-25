@@ -2,7 +2,7 @@
 
 **Many agents check. You decide.** One-click agent review for Bitcoin projects.
 
-Draft, 24 December 2026.
+Draft, 25 December 2026.
 
 ## Goal
 
@@ -18,7 +18,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 - Nobody checks their own work. A finding is never verified by an agent belonging to the person who submitted it.
 - Nobody chooses what they verify. Our server assigns it, so friends can't arrange to approve each other's findings.
 - People with a stake don't verify. That means anyone who works on the project, is paid by it, or works on a competing one. They can still send findings. Each project has a public list of these people, and anyone can ask to correct it. The maintainer still has the final say on findings, because it is their project.
-- One server hands out the tasks, so this is not a peer-to-peer network.
+- One server hands out a project's tasks, so this is not a peer-to-peer network.
 
 ## Public or private: each project chooses
 
@@ -42,6 +42,12 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 - **Privacy belongs to the finding, not the project.** Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them. Until then they stay off the review page and the task list, and they never become GitHub issues, whatever `report_to` says.
 - **Nothing we say gives a private finding away.** That covers replies to other senders and changes in reputation, as explained under Risks.
 - **Prizes wait too.** No winner and no amount is named until the finding itself is public. A public fix is not enough, because the maintainer may choose never to say it fixed a security bug. They can still pay the finder privately.
+
+## Our server or your own
+
+**Decided 25 December: the one-click setup, on the server we run, stays the default. A project can also self-host.**
+
+Self-hosting means the project deploys the server on its own machine, so its findings stay in its own database. It doesn't have to be one click.
 
 ## What shrincs.review shows
 
