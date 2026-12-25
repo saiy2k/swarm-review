@@ -245,7 +245,7 @@ Build the task server, the public task list, sign-in, the join line, the sandbox
 
 ### Stage 3: the one click
 
-Build the one-click setup, the maintainer's page, the public review page and reporting through GitHub issues. Three projects, at least one of them public.
+Build the one-click setup, the maintainer's page, the public review page, reporting through GitHub issues and the self-host option. Three projects, at least one of them public.
 
 **Bar:** a maintainer goes from clicking to live in under 10 minutes without our help.
 
