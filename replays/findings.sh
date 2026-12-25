@@ -52,7 +52,7 @@ bad "line 9999 of src/embit/bip39.py doesn't say: words = mnemonic.strip().split
 bad "line 13 of src/embit/bip39.py doesn't say: x fails as claimed" '.code = "x\nfails as claimed"'
 bad "line is missing, or isn't a line number" '.line = "13"'
 bad "failure is missing, or isn't text" 'del(.failure)'
-bad "failure is missing, or isn't text" '.failure = " "'
+bad "failure is missing, or isn't text" '.failure = "\u0000 "'
 bad "commit isn't the one in the image" '.commit = "9c305f1bb77491bd91f66f89cabe64f720b7ef45"'
 bad "finding.json is missing, or isn't a JSON object" '"no finding"'
 mkdir "$work/no-test"
