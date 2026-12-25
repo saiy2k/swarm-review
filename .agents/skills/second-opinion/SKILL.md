@@ -12,9 +12,9 @@ Work in a clean checkout of the pull request's branch. Only review a branch of t
 .agents/skills/second-opinion/review.sh discuss <PR>
 ```
 
-Each command asks the model from the other company. Once it has started, ask Fable the same: a subagent with `model: fable` that can't edit files, given `find.md` or `discuss.md` and the folder `var/second-opinion/<PR>`. Tell it not to open the answers of the same run. When both have ended, save Fable's answer as the next number, like `find-2.md`.
+Each command asks the model from the other company. When it has given an answer, ask Fable the same: a subagent with `model: fable` that can't edit files, given the absolute path of this checkout to work in, `find.md` or `discuss.md`, and the folder `var/second-opinion/<PR>`. Tell it not to open the answers of the same run, and to change nothing through the shell either, here or on GitHub. Save its answer as the next number, like `find-2.md`, but only if it ends with `DONE` and the checkout is still clean and at the pull request's last commit. If not, Fable failed.
 
-Run everything in the background, and change nothing until both end. If one fails, pull if the branch moved, and run it once more. If it fails again, tell the user, and never switch to another model yourself.
+Run everything in the background, and change nothing until both end. If one fails, run it once more, or if the branch moved, pull and run both again. If one fails twice, tell the user, and never switch to another model yourself.
 
 ## Each round, up to three
 
@@ -25,14 +25,14 @@ Run everything in the background, and change nothing until both end. If one fail
 
    That is finding 2 of `find-1.md`, its severity, the verdict, and whether both reviewers agreed. [`discuss.md`](discuss.md) says what the verdicts mean.
 3. Run `discuss`, and change `open` to `agreed` where both agree. Where one disagrees and is right, change the verdict. Where it is wrong, answer it in the reason. Then run `discuss` again, because all three must agree on the same verdict. After three times, make the verdict `asked` and the state `disputed`.
-4. Fix every `fix`, push once, and change it to `fixed` with the commit. If you fixed anything, start the next round.
+4. Fix every `fix` that is `agreed`, push once, and change it to `fixed` with the commit. If you fixed anything, start the next round.
 
 ## Finish
 
-1. This must print nothing: `grep -E '\| (fix|open) \|' var/second-opinion/<PR>/verdicts.md var/second-opinion/<PR>/private.md`. If a reviewer failed, change `open` to `not discussed`.
+1. This must print nothing: `grep -E '\| (fix|open) \|' var/second-opinion/<PR>/verdicts.md var/second-opinion/<PR>/private.md`. If a reviewer failed, make the verdict of every `open` row `asked`, and its state `not discussed`.
 2. Add the `noted` rows of `verdicts.md` to `ISSUE.md`, under `## Review notes`, and push. Leave the numbers out, here and in the comment, because a gap shows that something is private.
 3. Ask the user before you comment on the pull request with `verdicts.md`. Report what was fixed, what waits for them, and everything in `private.md`. Do not merge.
 
 ## Private findings
 
-This repository is public. A critical finding, a leaked secret, or a live bug in any project goes in `private.md`, not in `verdicts.md`, and its verdict is `asked` if it is real, never `fix`. Tell the user at once, and let them decide. Put nothing about it, not even that there is one, in a commit, `ISSUE.md`, or the pull request.
+This repository is public. A critical finding, a leaked secret, or a live bug in any project goes in `private.md`, not in `verdicts.md`, and its verdict is `asked` if it is real, never `fix`. Every other report of the same defect goes there too, whatever its severity. Tell the user at once, and let them decide. Put nothing about it, not even that there is one, in a commit, `ISSUE.md`, or the pull request.
