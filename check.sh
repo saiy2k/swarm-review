@@ -24,13 +24,13 @@ refuse() {
 }
 git_in_image() { docker run --rm --pull never --network none --entrypoint git "$image" "$@"; }
 
-jq -e 'type == "object"' "$finding/finding.json" >/dev/null 2>&1 || refuse "finding.json is missing, or isn't a JSON object"
+jq -es 'length == 1 and (.[0] | type == "object")' "$finding/finding.json" >/dev/null 2>&1 || refuse "finding.json is missing, or isn't one JSON object"
 for field in commit file code problem command failure; do
 	value=$(jq -er ".$field | strings | select(test(\"[^\\\\s\\\\x00]\"))" "$finding/finding.json") || refuse "$field is missing, or isn't text"
 	declare "$field=$value"
 done
 line=$(jq -er '.line | numbers | select(. >= 1 and . == floor and . < 1e9) | floor' "$finding/finding.json") || refuse "line is missing, or isn't a line number"
-[ -s "$finding/test.patch" ] || refuse "test.patch is missing or empty"
+[ -f "$finding/test.patch" ] && [ -s "$finding/test.patch" ] || refuse "test.patch isn't a file, or is empty"
 
 head=$(git_in_image rev-parse HEAD) || exit 2
 [ "$head" = "$commit" ] || refuse "commit isn't the one in the image"

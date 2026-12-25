@@ -17,23 +17,26 @@ block-beta
     space:4
     space form["Check the form<br/>round 2"] space refused(["Refused, and the sender is told"])
     space:4
-    space reproduce["Reproduce<br/>round 1"] space stops(["Stops, and the sender is told"])
+    space reproduce["Reproduce<br/>rounds 1, 2 and 8"] space stops(["Stops, and the sender is told"])
+    space:4
+    space duplicates["Look for duplicates<br/>no round yet"] space:2
     space:4
     skip["High or critical<br/>private finding"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
     space:4
     space deliver["Deliver<br/>rounds 6, 9 and 11"] space:2
     space:4
-    space decide["Decide<br/>the maintainer"] space:2
+    space decide["Decide<br/>rounds 6 and 11"] space:2
 
     find --> form
     form -- "passes" --> reproduce
-    form -- "evidence missing, or a wrong line" --> refused
-    reproduce -- "fails as claimed" --> verify
+    form -- "evidence missing, wrong line, or no failure described" --> refused
+    reproduce -- "fails as claimed" --> duplicates
     reproduce -- "doesn't fail, or couldn't run" --> stops
+    duplicates --> verify
     verify -- "not disproved" --> deliver
     verify -- "disproved" --> dropped
     deliver --> decide
-    reproduce -.-> skip
+    duplicates -.-> skip
     skip -.-> deliver
     style skip fill:none,stroke-dasharray:4
 ```
@@ -43,6 +46,7 @@ block-beta
 | **Find** | An agent takes one small task. It returns "nothing found" or a finding with a failing test | [Round 3][early] | [How it works][how], for the volunteer |
 | **Check the form** | Code refuses a finding with missing evidence, a wrong line number, or no description of the failure | [Round 2][early] | [How it works][how], step 1 for a finding |
 | **Reproduce** | The finding's test runs in a sandbox with no internet. Only "fails as claimed" lets the finding go on | [Round 1][early]. [Round 2][early] runs the project's own tests first, and [round 8][late] moves the sandbox to its own machine | [How it works][how], step 2 |
+| **Look for duplicates** | The finding is compared with earlier ones. The sender hears about a match only if the earlier finding is public. If it is private, only the maintainer is told | No round yet | [How it works][how], step 2, and [Risks][risks] |
 | **Verify** | Two agents run by other people try to disprove it, and a third breaks a tie | [Round 4][early] with our own agents, [round 9][late] with volunteers | [How it works][how], step 3 |
 | **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
@@ -66,7 +70,7 @@ flowchart LR
     one --> two
 ```
 
-The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 waits for the bar of [stage 0][s0], which is that two maintainers agree to a pilot and Rob Hamilton isn't already building the same thing.
+The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 waits for the bar of [stage 0][s0]: two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing. One of the two must be cryobrick, and there must be a spending cap for AI use.
 
 | Round | What it builds | Described in |
 |---|---|---|
@@ -83,6 +87,7 @@ The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 wait
 | **11. Run by itself** (gate) | Automatic reports, one-word answers and public pages | [Roadmap][late], [stage 3][s3] |
 
 [how]: PLAN.md#how-it-works
+[risks]: PLAN.md#risks
 [early]: ROADMAP.md#rounds-1-to-6-are-the-findings-any-good
 [late]: ROADMAP.md#rounds-7-to-11-open-it-to-other-people
 [s0]: PLAN.md#stage-0-ask-first
