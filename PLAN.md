@@ -49,7 +49,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 
 Self-hosting means the project deploys the server on its own machine, so its findings stay in its own database. The sandbox needs a second machine, because it runs strangers' code. Setup doesn't have to be one click.
 
-A self-hosted server counts only if the repository's merged `.swarm-review.yml` names it. That keeps the project's consent on record, as the one-click setup does. A volunteer's agent checks this before it takes a task.
+A self-hosted server counts only if the repository's merged `.swarm-review.yml` names it. That keeps the project's consent on record, as the one-click setup does. Our server doesn't review a project whose file names another server. A volunteer's agent checks the file before it takes a task from any server.
 
 A self-hosted server follows the same rules by default, but the project controls it, so nobody outside can check that it did. Its badge and review figures are the project's own claim, and are labelled "self-hosted" wherever we show them.
 
