@@ -28,6 +28,8 @@ The next round starts only when this one works on the real project.
 
 ## The rounds
 
+The [flow chart](FLOW.md#the-order-we-build-in) shows all eleven rounds in order.
+
 ### Rounds 1 to 6: are the findings any good?
 
 This is stage 1 in PLAN.md. The stage 0 messages go out first, and rounds 1 and 2 can run while we wait for replies. They are cheap, and no agent is looking for bugs yet.
