@@ -2,7 +2,7 @@
 
 **Many agents check. You decide.** One-click agent review for Bitcoin projects.
 
-Draft, 24 December 2026.
+Draft, 25 December 2026.
 
 ## Goal
 
@@ -18,7 +18,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 - Nobody checks their own work. A finding is never verified by an agent belonging to the person who submitted it.
 - Nobody chooses what they verify. Our server assigns it, so friends can't arrange to approve each other's findings.
 - People with a stake don't verify. That means anyone who works on the project, is paid by it, or works on a competing one. They can still send findings. Each project has a public list of these people, and anyone can ask to correct it. The maintainer still has the final say on findings, because it is their project.
-- One server hands out the tasks, so this is not a peer-to-peer network.
+- One server hands out a project's tasks, so this is not a peer-to-peer network.
 
 ## Public or private: each project chooses
 
@@ -42,6 +42,16 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 - **Privacy belongs to the finding, not the project.** Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them. Until then they stay off the review page and the task list, and they never become GitHub issues, whatever `report_to` says.
 - **Nothing we say gives a private finding away.** That covers replies to other senders and changes in reputation, as explained under Risks.
 - **Prizes wait too.** No winner and no amount is named until the finding itself is public. A public fix is not enough, because the maintainer may choose never to say it fixed a security bug. They can still pay the finder privately.
+
+## Our server or your own
+
+**Decided 25 December: the one-click setup, on the server we run, stays the default. A project can also self-host.**
+
+Self-hosting means the project deploys the server on its own machine, so its findings stay in its own database. The sandbox needs a second machine, because it runs strangers' code. Setup doesn't have to be one click.
+
+A self-hosted server counts only if the repository's merged `.swarm-review.yml` names it. That keeps the project's consent on record, as the one-click setup does. Our server doesn't review a project whose file names another server. A volunteer's agent checks the file before it takes a task from any server.
+
+A self-hosted server follows the same rules by default, but the project controls it, so nobody outside can check that it did. Its badge and review figures are the project's own claim, and are labelled "self-hosted" wherever we show them.
 
 ## What shrincs.review shows
 
@@ -92,6 +102,7 @@ visibility: private   # or public
 report_to: page       # the default, or issues. Used only by public projects
 max_reports_per_week: 3
 minimum_severity: medium
+# server: https://review.example.org   # only for self-hosting
 ```
 
 **For the volunteer**
@@ -234,7 +245,7 @@ Build the task server, the public task list, sign-in, the join line, the sandbox
 
 ### Stage 3: the one click
 
-Build the one-click setup, the maintainer's page, the public review page and reporting through GitHub issues. Three projects, at least one of them public.
+Build the one-click setup, the maintainer's page, the public review page, reporting through GitHub issues and the self-host option. Three projects, at least one of them public.
 
 **Bar:** a maintainer goes from clicking to live in under 10 minutes without our help.
 
@@ -271,6 +282,8 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
   - A long silence can still be a hint. The weekly limit makes waiting normal, which helps but doesn't remove it.
 - **GitHub limits private reports.** One account can send [25 a day across all repositories](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can mark our account as a trusted reporter, which lifts the limit for their project.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
+- **A self-hosted project puts the sandbox and the server on one machine.** A test that escapes the sandbox could then reach the unfixed findings and the server's GitHub credentials. The self-host instructions must ask for two machines.
+- **Someone runs a fake server.** Its join line could send a volunteer's agent harmful tasks, or collect findings on a project that never opted in. Checking the settings file catches a server the project didn't name. It doesn't help if the attacker owns the repository, or if the join line leaves the check out, so the check can't depend on the join line alone.
 - **Hostile text inside a repository.** Treat all of it as data. Agents get no secrets.
 - **AI companies may block security work.** Rob Hamilton [reported being blocked by OpenAI](https://cryptobriefing.com/openai-blocks-bitcoin-security-researcher/). Support several models.
 - **It becomes a service that needs running.** Stages 0 to 2 are useful even if the project stops there.
@@ -282,7 +295,7 @@ Stage 1 can start without these. Stage 2 cannot.
 - The exact format of a task, a finding and a verdict
 - Database tables, and the states a finding moves through
 - The task server's calls, and sign-in
-- The instructions an outside agent follows, and how it knows they are genuine
+- The instructions an outside agent follows, and how it knows they are genuine, including on a self-hosted server
 - How code is split into tasks
 - How we find out who has a stake in a project, and who keeps that list
 - A threat model covering the sandbox, private findings and fake accounts
