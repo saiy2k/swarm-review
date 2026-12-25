@@ -58,7 +58,7 @@ bad "finding.json is missing, or isn't one JSON object" '"no finding"'
 bad "finding.json is missing, or isn't one JSON object" '{}, .'
 mkdir "$work/no-test"
 cp findings/$name/finding.json "$work/no-test"
-try "no test.patch" "refused: test.patch is missing or empty" ./check.sh $name:before "$work/no-test"
+try "no test.patch" "refused: test.patch isn't a file, or is empty" ./check.sh $name:before "$work/no-test"
 mkdir "$work/no-test/test.patch"
-try "test.patch is a folder" "refused: test.patch is missing or empty" ./check.sh $name:before "$work/no-test"
+try "test.patch is a folder" "refused: test.patch isn't a file, or is empty" ./check.sh $name:before "$work/no-test"
 exit $wrong

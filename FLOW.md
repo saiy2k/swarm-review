@@ -46,7 +46,7 @@ block-beta
 | **Find** | An agent takes one small task. It returns "nothing found" or a finding with a failing test | [Round 3][early] | [How it works][how], for the volunteer |
 | **Check the form** | Code refuses a finding with missing evidence, a wrong line number, or no description of the failure | [Round 2][early] | [How it works][how], step 1 for a finding |
 | **Reproduce** | The finding's test runs in a sandbox with no internet. Only "fails as claimed" lets the finding go on | [Round 1][early]. [Round 2][early] runs the project's own tests first, and [round 8][late] moves the sandbox to its own machine | [How it works][how], step 2 |
-| **Look for duplicates** | The finding is compared with earlier ones. The sender hears about a match only if the earlier finding is public. If it is private, only the maintainer is told | No round yet | [How it works][how], step 2 |
+| **Look for duplicates** | The finding is compared with earlier ones. The sender hears about a match only if the earlier finding is public. If it is private, only the maintainer is told | No round yet | [How it works][how], step 2, and [Risks][risks] |
 | **Verify** | Two agents run by other people try to disprove it, and a third breaks a tie | [Round 4][early] with our own agents, [round 9][late] with volunteers | [How it works][how], step 3 |
 | **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
@@ -87,6 +87,7 @@ The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 wait
 | **11. Run by itself** (gate) | Automatic reports, one-word answers and public pages | [Roadmap][late], [stage 3][s3] |
 
 [how]: PLAN.md#how-it-works
+[risks]: PLAN.md#risks
 [early]: ROADMAP.md#rounds-1-to-6-are-the-findings-any-good
 [late]: ROADMAP.md#rounds-7-to-11-open-it-to-other-people
 [s0]: PLAN.md#stage-0-ask-first
