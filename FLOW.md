@@ -6,17 +6,36 @@ Two pictures of the plan. The first follows one finding through the system. The 
 
 ## The path of one finding
 
+The steps run down the middle. Where a finding can stop, an arrow leaves to the right.
+
 ```mermaid
-flowchart TD
-    find["Find<br/>round 3"] --> form["Check the form<br/>round 2"]
-    form -->|"passes"| reproduce["Reproduce<br/>round 1"]
-    form -->|"evidence missing, or a wrong line"| refused(["Refused, and the sender is told"])
-    reproduce -->|"fails as claimed"| verify["Verify<br/>rounds 4 and 9"]
-    reproduce -->|"doesn't fail, or couldn't run"| stops(["Stops, and the sender is told"])
-    reproduce -.->|"high or critical, in a private project"| deliver
-    verify -->|"not disproved"| deliver["Deliver<br/>rounds 6 and 11"]
-    verify -->|"disproved"| dropped(["Dropped and logged"])
-    deliver --> decide["Decide<br/>the maintainer"]
+block-beta
+    %% Four columns: the skip, the steps, room for the labels, and where a finding stops.
+    %% The empty rows make room for the arrows.
+    columns 4
+    space find["Find<br/>round 3"] space:2
+    space:4
+    space form["Check the form<br/>round 2"] space refused(["Refused, and the sender is told"])
+    space:4
+    space reproduce["Reproduce<br/>round 1"] space stops(["Stops, and the sender is told"])
+    space:4
+    skip["High or critical,<br/>in a private project"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
+    space:4
+    space deliver["Deliver<br/>rounds 6 and 11"] space:2
+    space:4
+    space decide["Decide<br/>the maintainer"] space:2
+
+    find --> form
+    form -- "passes" --> reproduce
+    form -- "evidence missing, or a wrong line" --> refused
+    reproduce -- "fails as claimed" --> verify
+    reproduce -- "doesn't fail, or couldn't run" --> stops
+    verify -- "not disproved" --> deliver
+    verify -- "disproved" --> dropped
+    deliver --> decide
+    reproduce -.-> skip
+    skip -.-> deliver
+    style skip fill:none,stroke-dasharray:4
 ```
 
 | Step | What happens | Built in | Described in |
@@ -28,7 +47,7 @@ flowchart TD
 | **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
-The dotted arrow is for high and critical findings in a private project. They skip Verify, so volunteers are never shown a working attack on live software.
+The dotted arrows on the left are for high and critical findings in a private project. They skip Verify, so volunteers are never shown a working attack on live software.
 
 The other rounds build what surrounds this path. Round 5 measures it, round 7 hands out the tasks, and round 10 is the setup page.
 
