@@ -70,7 +70,7 @@ flowchart LR
     one --> two
 ```
 
-The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 waits for the bar of [stage 0][s0]: two maintainers agree to a pilot, one of them cryobrick's, and Rob Hamilton isn't already building the same thing. It also needs a spending cap for AI use.
+The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 waits for the bar of [stage 0][s0]: two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing. One of the two must be cryobrick, and there must be a spending cap for AI use.
 
 | Round | What it builds | Described in |
 |---|---|---|
