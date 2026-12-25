@@ -19,7 +19,7 @@ fi
 image=$1 finding=$2
 
 refuse() {
-	echo "refused: ${*//[[:cntrl:]]/ }" >&2
+	printf 'refused: %s\n' "${*//[[:cntrl:]]/ }" >&2
 	exit 2
 }
 git_in_image() { docker run --rm --pull never --network none --entrypoint git "$image" "$@"; }
