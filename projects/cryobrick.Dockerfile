@@ -8,5 +8,3 @@ WORKDIR compass
 ARG COMMIT
 RUN git init -q && git fetch -q --depth 1 https://github.com/cryobrick/compass $COMMIT && git checkout -q FETCH_HEAD
 RUN ./bundle-address.sh
-# The comma fix added this check. Remove it, so the test's patch applies before and after the fix.
-RUN rm -f check-es2015.js
