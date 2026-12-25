@@ -42,7 +42,7 @@ try "the project's own tests fail" "couldn't run" ./check.sh own-tests-fail find
 bad() {
 	rm -rf "$work/bad"
 	cp -r findings/$name "$work/bad"
-	get "$2" >"$work/bad/finding.json"
+	jq "$2" "findings/$name/finding.json" >"$work/bad/finding.json"
 	try "$2" "refused: $1" ./check.sh $name:before "$work/bad"
 }
 bad "there is no file src/embit/bip93.py" '.file = "src/embit/bip93.py"'
@@ -54,8 +54,11 @@ bad "line is missing, or isn't a line number" '.line = "13"'
 bad "failure is missing, or isn't text" 'del(.failure)'
 bad "failure is missing, or isn't text" '.failure = "\u0000 "'
 bad "commit isn't the one in the image" '.commit = "9c305f1bb77491bd91f66f89cabe64f720b7ef45"'
-bad "finding.json is missing, or isn't a JSON object" '"no finding"'
+bad "finding.json is missing, or isn't one JSON object" '"no finding"'
+bad "finding.json is missing, or isn't one JSON object" '{}, .'
 mkdir "$work/no-test"
 cp findings/$name/finding.json "$work/no-test"
 try "no test.patch" "refused: test.patch is missing or empty" ./check.sh $name:before "$work/no-test"
+mkdir "$work/no-test/test.patch"
+try "test.patch is a folder" "refused: test.patch is missing or empty" ./check.sh $name:before "$work/no-test"
 exit $wrong
