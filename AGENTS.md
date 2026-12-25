@@ -14,7 +14,7 @@ Put the details and reasons in the pull request description. GitHub adds the pul
 
 ## Review
 
-Right after you open a pull request, run the [second-opinion](.agents/skills/second-opinion/SKILL.md) skill on it. Don't wait to be asked.
+If you are Claude, run the [second-opinion](.agents/skills/second-opinion/SKILL.md) skill on each pull request right after you open it. Don't wait to be asked.
 
 ## Keep it small
 

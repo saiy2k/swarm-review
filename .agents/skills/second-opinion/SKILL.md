@@ -12,7 +12,7 @@ Work in a clean checkout of the pull request's branch. Only review a branch of t
 .agents/skills/second-opinion/review.sh discuss <PR>
 ```
 
-Each command asks the model from the other company, and Fable answers the same at the same time. Start the command in the background. It writes the files both read, then creates its own empty answer file, like `find-1.md`. As soon as that new file is there, start Fable in the background too: a subagent with `model: fable` that can't edit files, given the absolute path of this checkout to work in, `find.md` or `discuss.md`, and the folder `var/second-opinion/<PR>`. Tell it not to open any `find-*.md` when it looks for defects, or any `discuss-*.md` when it answers verdicts, and to change nothing through the shell either, here or on GitHub.
+Each command asks the model from the other company, and Fable answers the same at the same time. Start the command in the background. It writes the files both read, then creates its own empty answer file, like `find-1.md`. As soon as that new file is there, start Fable in the background too: the `fable-reviewer` subagent, which can only read and search, given the absolute path of this checkout to work in, `find.md` or `discuss.md`, and the folder `var/second-opinion/<PR>`. Tell it not to open any `find-*.md` when it looks for defects, or the new file when it answers verdicts.
 
 Change nothing until both end, any second try included, and only then save Fable's answer as the next number, like `find-2.md`, so that the other model can't read it. Save it only if it ends with `DONE` and the checkout is still clean and at the pull request's last commit. If not, Fable failed. If one fails, run it once more, or if the branch moved, pull and run both again. If one fails twice, tell the user, and never switch to another model yourself.
 
@@ -24,7 +24,7 @@ Change nothing until both end, any second try included, and only then save Fable
    `| 1.2 | major | fix | open | <the finding> | <why> |`
 
    That is finding 2 of `find-1.md`, its severity, the verdict, and whether both reviewers agreed. [`discuss.md`](discuss.md) says what the verdicts mean.
-3. Run `discuss`, and change `open` to `agreed` where both agree. Where one disagrees and is right, change the verdict. Where it is wrong, answer it in the reason. Then run `discuss` again, because all three must agree on the same verdict. After three times, make the verdict `asked` and the state `disputed`.
+3. Run `discuss`, and change `open` to `agreed` where both agree. Where one disagrees and is right, change the verdict. Where it is wrong, answer it in the reason. While a row is `open`, run `discuss` again, because all three must agree on the same verdict. After three times, make the verdict `asked` and the state `disputed`.
 4. Fix every `fix` that is `agreed`, push once, and change it to `fixed` with the commit. If you fixed anything, start the next round.
 
 ## Finish
