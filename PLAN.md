@@ -51,6 +51,8 @@ Self-hosting means the project deploys the server on its own machine, so its fin
 
 A self-hosted server counts only if the repository's merged `.swarm-review.yml` names it. That keeps the project's consent on record, as the one-click setup does. A volunteer's agent checks this before it takes a task.
 
+A self-hosted server follows the same rules by default, but the project controls it, so nobody outside can check that it did. Its badge and review figures are the project's own claim, and are labelled "self-hosted" wherever we show them.
+
 ## What shrincs.review shows
 
 Figures from its site, API and [public repository](https://github.com/shrincsnet/shrincs.review) on 24 December, two weeks after the repository was created.
