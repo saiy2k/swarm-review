@@ -47,7 +47,7 @@ bad() {
 }
 bad "there is no file src/embit/bip93.py" '.file = "src/embit/bip93.py"'
 bad "there is no file src/embit" '.file = "src/embit"'
-bad "line 14 of src/embit/bip39.py doesn't say: words = mnemonic.strip().split()" '.line = 14'
+bad "line 14 of src/embit/bip39.py doesn't say: words = mnemonic.strip().split()" '.line = 14.0'
 bad "line 9999 of src/embit/bip39.py doesn't say: words = mnemonic.strip().split()" '.line = 9999'
 bad "line 13 of src/embit/bip39.py doesn't say: x fails as claimed" '.code = "x\nfails as claimed"'
 bad "line is missing, or isn't a line number" '.line = "13"'

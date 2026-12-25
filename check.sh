@@ -29,7 +29,7 @@ for field in commit file code problem command failure; do
 	value=$(jq -er ".$field | strings | select(test(\"\\\\S\"))" "$finding/finding.json") || refuse "$field is missing, or isn't text"
 	declare "$field=$value"
 done
-line=$(jq -er '.line | numbers | select(. >= 1 and . == floor and . < 1e9)' "$finding/finding.json") || refuse "line is missing, or isn't a line number"
+line=$(jq -er '.line | numbers | select(. >= 1 and . == floor and . < 1e9) | floor' "$finding/finding.json") || refuse "line is missing, or isn't a line number"
 [ -s "$finding/test.patch" ] || refuse "test.patch is missing or empty"
 
 head=$(git_in_image rev-parse HEAD) || exit 2
