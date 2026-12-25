@@ -21,7 +21,7 @@ block-beta
     space:4
     skip["High or critical,<br/>in a private project"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
     space:4
-    space deliver["Deliver<br/>rounds 6 and 11"] space:2
+    space deliver["Deliver<br/>rounds 6, 9 and 11"] space:2
     space:4
     space decide["Decide<br/>the maintainer"] space:2
 
@@ -44,7 +44,7 @@ block-beta
 | **Check the form** | Code refuses a finding with missing evidence, a wrong line number, or no description of the failure | [Round 2][early] | [How it works][how], step 1 for a finding |
 | **Reproduce** | The finding's test runs in a sandbox with no internet. Only "fails as claimed" lets the finding go on | [Round 1][early]. [Round 2][early] runs the project's own tests first, and [round 8][late] moves the sandbox to its own machine | [How it works][how], step 2 |
 | **Verify** | Two agents run by other people try to disprove it, and a third breaks a tie | [Round 4][early] with our own agents, [round 9][late] with volunteers | [How it works][how], step 3 |
-| **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 11][late] automatically | [How it works][how], step 4 |
+| **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
 The dotted arrows on the left are for high and critical findings in a private project. They skip Verify, so volunteers are never shown a working attack on live software.
