@@ -19,7 +19,7 @@ block-beta
     space:4
     space reproduce["Reproduce<br/>round 1"] space stops(["Stops, and the sender is told"])
     space:4
-    skip["High or critical,<br/>in a private project"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
+    skip["High or critical<br/>private finding"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
     space:4
     space deliver["Deliver<br/>rounds 6, 9 and 11"] space:2
     space:4
@@ -47,7 +47,7 @@ block-beta
 | **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
-The dotted arrows on the left are for high and critical findings in a private project. They skip Verify, so volunteers are never shown a working attack on live software.
+The dotted arrows on the left are for high and critical private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software.
 
 The other rounds build what surrounds this path. Round 5 measures it, round 7 hands out the tasks, and round 10 is the setup page.
 
