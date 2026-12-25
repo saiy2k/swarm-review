@@ -47,7 +47,9 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 
 **Decided 25 December: the one-click setup, on the server we run, stays the default. A project can also self-host.**
 
-Self-hosting means the project deploys the server on its own machine, so its findings stay in its own database. It doesn't have to be one click.
+Self-hosting means the project deploys the server on its own machine, so its findings stay in its own database. The sandbox needs a second machine, because it runs strangers' code. Setup doesn't have to be one click.
+
+A self-hosted server counts only if the repository's merged `.swarm-review.yml` names it. That keeps the project's consent on record, as the one-click setup does. A volunteer's agent checks this before it takes a task.
 
 ## What shrincs.review shows
 
@@ -98,6 +100,7 @@ visibility: private   # or public
 report_to: page       # the default, or issues. Used only by public projects
 max_reports_per_week: 3
 minimum_severity: medium
+# server: https://review.example.org   # only for self-hosting
 ```
 
 **For the volunteer**
@@ -277,6 +280,8 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
   - A long silence can still be a hint. The weekly limit makes waiting normal, which helps but doesn't remove it.
 - **GitHub limits private reports.** One account can send [25 a day across all repositories](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can mark our account as a trusted reporter, which lifts the limit for their project.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
+- **A self-hosted project puts the sandbox and the server on one machine.** A test that escapes the sandbox could then reach the unfixed findings and the server's GitHub credentials. The self-host instructions must ask for two machines.
+- **Someone runs a fake server.** Its join line could send a volunteer's agent harmful tasks, or collect findings on a project that never opted in. Checking the settings file catches a server the project didn't name. It doesn't help if the attacker owns the repository, or if the join line leaves the check out, so the check can't depend on the join line alone.
 - **Hostile text inside a repository.** Treat all of it as data. Agents get no secrets.
 - **AI companies may block security work.** Rob Hamilton [reported being blocked by OpenAI](https://cryptobriefing.com/openai-blocks-bitcoin-security-researcher/). Support several models.
 - **It becomes a service that needs running.** Stages 0 to 2 are useful even if the project stops there.
@@ -288,7 +293,7 @@ Stage 1 can start without these. Stage 2 cannot.
 - The exact format of a task, a finding and a verdict
 - Database tables, and the states a finding moves through
 - The task server's calls, and sign-in
-- The instructions an outside agent follows, and how it knows they are genuine
+- The instructions an outside agent follows, and how it knows they are genuine, including on a self-hosted server
 - How code is split into tasks
 - How we find out who has a stake in a project, and who keeps that list
 - A threat model covering the sandbox, private findings and fake accounts
