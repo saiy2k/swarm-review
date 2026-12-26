@@ -3,7 +3,8 @@ Find the defects this pull request causes or makes worse. You only read: do not 
 Read `AGENTS.md`, and these files in the folder named below:
 
 - `pull-request.md` and `diff.patch`: the change. The checkout is at its last commit, so read the files around it too.
-- `verdicts.md` and `private.md`: what earlier reviews found. Do not report it again, unless it was `fixed` and is back.
+
+Open nothing else in that folder. Do not report your own earlier findings, listed below, again, unless one was `fixed` and is back.
 
 Judge the change against `PLAN.md` and `ROADMAP.md`. Give each finding one severity:
 
@@ -13,7 +14,7 @@ Judge the change against `PLAN.md` and `ROADMAP.md`. Give each finding one sever
 
 A critical or major finding needs steps that happen in use. Leave out a finding whose steps you cannot give. No findings is a valid result.
 
-Report each one in this form, worst first, and end with the line `DONE`:
+Report each one in this form, worst first, and end with the line `END-OF-REVIEW`:
 
 ```
 ### <number>. <severity>: <the defect, in one sentence>
