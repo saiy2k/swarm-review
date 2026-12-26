@@ -15,11 +15,11 @@ BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects
 | | Find | Triage |
 |---|---|---|
 | Starts from | The project's code | Bug reports its users already filed |
-| What agents do | Look for a new bug in one part of the code | Work out which reports are the same bug, reproduce it, and find the cause |
+| What agents do | Look for a new bug in one part of the code | Guess which reports are the same bug, find the cause, and write a failing test |
 | Who sees it | Private by default, as described below | Every volunteer, because the report is already public. Security problems are the exception |
 | What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
 
-The rest is shared: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
+A user's report is just another input to Find. After that, both jobs take the same path and share the rest: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
 
 ## Current approach
 
@@ -123,7 +123,7 @@ minimum_severity: medium
 
 1. Look at the public task list to see what needs doing, then click the badge and copy one line into a coding agent.
 2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, work on a user's report, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
-3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test.
+3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test. A user's report ends in a finding too, or in one of the three other answers below.
 
 **For a finding**
 
@@ -142,10 +142,15 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
 
 **For a user's report**
 
-1. **Group.** An agent suggests which reports are the same bug. They are linked only after step 3 shows the same cause, because a wrong link hides a real bug.
-2. **Reproduce.** Volunteers try the bug, on the device and version the report names if that matters. There are four answers: reproduced, already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Any answer but "reproduced" counts only when a second person gets the same one. It then goes to the maintainer's page, within the weekly limit. Nothing is posted on the issue unless the maintainer says so.
-3. **Find the cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
-4. **Check, deliver and decide.** These are steps 1 to 5 for a finding, with a few differences. In every project, private ones too, the report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
+A report is one more input to Find. The finding that comes out takes the same path as any other.
+
+1. **Group.** Before Find, an agent guesses which reports are the same bug. They are linked only after step 2 shows the same cause, because a wrong link hides a real bug.
+2. **Find.** An agent reads the report and the code, and returns a finding with two things:
+   - **The cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
+   - **A failing test,** for the device and version the report names if that matters. The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app, goes to that screen, gives the input and clicks. A phone app runs in a simulator, a desktop app on a virtual screen in Docker, and a web app in a browser.
+
+   Without a failing test, there are three other answers: already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Each counts only when a second person gets the same one. It then goes to the maintainer's page, within the weekly limit. Nothing is posted on the issue unless the maintainer says so.
+3. **Take the same path.** These are steps 1 to 5 for a finding, with a few differences. In every project, private ones too, the report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
 
 **Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a finding, which is private unless the project chose public. In a private project, a report that describes a security problem never becomes a public task. If the work shows one later, nothing public mentions it.
 
@@ -181,15 +186,14 @@ These came up while planning and look like good early candidates:
 
 ### Test projects for triage
 
-**Decided 26 December: Bisq's desktop apps, Wasabi and BlueWallet.** cryobrick had no GitHub issues to triage. None of the three has been contacted.
+**Decided 26 December: BlueWallet and SeedSigner.** cryobrick had no GitHub issues to triage. Neither of the two has been contacted.
 
-The counts are bug reports from people outside the project between 26 June and 26 December. A script sorted them, so they are approximate.
+The counts are bug reports from people outside the project between 26 June and 26 December. Scripts sorted them, a different one for each project, so they are approximate.
 
 | Project | Reports | Without numbered steps | Why | Watch out for |
 |---|---|---|---|---|
-| Bisq, [version 1](https://github.com/bisq-network/bisq) and [version 2](https://github.com/bisq-network/bisq2) | 47 | 38 | Java. Five people reported one memory bug within three weeks. Its [AI policy](https://github.com/bisq-network/bisq/blob/HEAD/AI_POLICY.md) allows AI tools if their use is disclosed | Routine review of new contributors' pull requests is paused |
-| [Wasabi](https://github.com/WalletWasabi/WalletWasabi) | 58 | 52 | C#. The vaguest reports: some are an empty form or only an error message | Some reports may be too empty to act on |
 | [BlueWallet](https://github.com/BlueWallet/BlueWallet) | 32 | 20 | TypeScript. Four people reported one bug within a week | It is a phone app, so some bugs need a simulator. Private reporting on GitHub is off, so security problems go by email |
+| [SeedSigner](https://github.com/SeedSigner/seedsigner) | 24 | 16 | Python. Its tests run without the device. 30 of the 44 issues from outside, feature requests included, are open with no reply from a maintainer | Some reports read like code audits, not like something a user ran into. Some bugs, like ones with the buttons or the camera, may need the device. Private reporting on GitHub is off, so security problems go by email |
 
 ## Projects by Indian Bitcoiners
 
@@ -246,7 +250,7 @@ Each stage has a bar. If it isn't met, stop there.
 
 ### Stage 0: ask first
 
-Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu CDK and Alby Hub, and for triage to Bisq, Wasabi and BlueWallet. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
+Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu CDK and Alby Hub, and for triage to BlueWallet and SeedSigner. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
 
 **Bar:** two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing.
 
@@ -339,7 +343,7 @@ Stage 1 can start without these. Stage 2 cannot.
 - The task server's calls, and sign-in
 - The instructions an outside agent follows, and how it knows they are genuine, including on a self-hosted server
 - How code is split into tasks
-- How a cause in another repository, or a bug that only a device shows, gets through the form check and the sandbox
+- How a cause in another repository, or a bug that only a screen or a device shows, gets through the form check and the sandbox
 - How we find out who has a stake in a project, and who keeps that list
 - A threat model covering the sandbox, private findings and fake accounts
 - How a project announces and pays a prize. This one can wait until stage 3. The simplest start is for the maintainer to pay the finder directly, so we never hold any money. The safeguards already say when a prize can be announced

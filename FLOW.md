@@ -13,7 +13,7 @@ block-beta
     %% Four columns: the skip, the steps, room for the labels, and where a finding stops.
     %% The empty rows make room for the arrows.
     columns 4
-    space find["Find<br/>round 3"] space:2
+    space find["Find<br/>rounds 3 and T1"] space:2
     space:4
     space form["Check the form<br/>round 2"] space refused(["Refused, and the sender is told"])
     space:4
@@ -43,7 +43,7 @@ block-beta
 
 | Step | What happens | Built in | Described in |
 |---|---|---|---|
-| **Find** | An agent takes one small task. It returns "nothing found" or a finding with a failing test | [Round 3][early] | [How it works][how], for the volunteer |
+| **Find** | An agent takes one small task: a part of the code, or a user's bug report. It returns a finding with a failing test, or says why there is none | [Round 3][early] for the code, [round T1][triage] for a report | [How it works][how], for the volunteer and for a user's report |
 | **Check the form** | Code refuses a finding with missing evidence, a wrong line number, or no description of the failure | [Round 2][early] | [How it works][how], step 1 for a finding |
 | **Reproduce** | The finding's test runs in a sandbox with no internet. Only "fails as claimed" lets the finding go on | [Round 1][early]. [Round 2][early] runs the project's own tests first, and [round 8][late] moves the sandbox to its own machine | [How it works][how], step 2 |
 | **Look for duplicates** | The finding is compared with earlier ones. The sender hears about a match only if the earlier finding is public. If it is private, only the maintainer is told | No round yet | [How it works][how], step 2, and [Risks][risks] |
@@ -51,7 +51,7 @@ block-beta
 | **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
-A user's bug report joins this path at Check the form, once its cause is found. [How it works][how] describes the steps before that, for a user's report.
+A user's bug report joins this path at Find, and then takes the same steps. Before Find, an agent guesses which reports are the same bug. [How it works][how] describes this, and the few differences, for a user's report.
 
 The dotted arrows on the left are for high and critical private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software.
 
