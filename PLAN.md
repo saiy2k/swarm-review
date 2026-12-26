@@ -16,7 +16,7 @@ BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects
 |---|---|---|
 | Starts from | The project's code | Bug reports its users already filed |
 | What agents do | Look for a new bug in one part of the code | Guess which reports are the same bug, find the cause, and write a failing test |
-| Who sees it | Private by default, as described below | Every volunteer sees the user's report, because it is already public. In a private project, only the maintainer and the assigned verifiers see what agents add, until the maintainer posts it |
+| Who sees it | Private by default, as described below | Every volunteer sees the user's report, because it is already public. In a private project, only the maintainer and the volunteers who work on that report see what agents add, until the maintainer posts it |
 | What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
 
 A user's report is just another input to Find. After that, both jobs take the same path and share the rest: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
