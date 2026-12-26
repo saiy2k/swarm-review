@@ -19,4 +19,4 @@
 - **Minor:** if a project has GitHub's private reporting off, like BlueWallet, PLAN.md sends private findings by email, but no round in ROADMAP.md builds that. It matters when round 9 automates private reports.
 - **Minor:** stage 1 in PLAN.md doesn't mention round T4, its live run for triage, and no document says how many reports T4 may hand over. It matters before T4 starts.
 - **Minor:** no round in ROADMAP.md tries "already fixed", "works as intended" and "couldn't reproduce", the second person's check of these answers, or leaving out feature requests. It matters before T4 starts.
-- **Minor:** triage can join stage 2, but the maintainer's page, which gets the triage reports, is built in stage 3. Until then they have to be delivered by hand. It matters before stage 2.
+- **Minor:** triage can join stage 2, but the maintainer's page, which gets "already fixed", "works as intended" and "couldn't reproduce", is built in stage 3. Until then these answers have to be delivered by hand. It matters before stage 2.

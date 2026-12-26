@@ -16,7 +16,7 @@ BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects
 |---|---|---|
 | Starts from | The project's code | Bug reports its users already filed |
 | What agents do | Look for a new bug in one part of the code | Guess which reports are the same bug, find the cause, and write a failing test |
-| Who sees it | Private by default, as described below | Every volunteer sees the user's report, because it is already public. Only the maintainer and the volunteers who work on that report see what agents add, until the maintainer posts it |
+| Who sees it | Private by default, as described below | Everyone, because the report is already public. Security problems are the exception |
 | What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
 
 A user's report is just another input to Find. After that, both jobs take the same path and share the rest: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
@@ -44,7 +44,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | Best for | Live wallets, nodes and libraries | Projects that already handle their bugs in public, and drafts that hold nobody's money |
 | Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox. Security problems stay private |
 | High and critical findings | Sandbox test, then straight to the maintainer | The same |
-| How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks. Security problems go through GitHub's private vulnerability reporting, or by email if that is off |
+| How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks. Triage reports are always GitHub issues or comments. Security problems go through GitHub's private vulnerability reporting, or by email if that is off |
 | Public task list | Only which parts of the code need review | Every open task, except ones about private findings |
 | What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything, except private findings |
 | After a fix | The maintainer chooses whether to publish | Already public |
@@ -152,11 +152,11 @@ A report is one more input to Find. The finding that comes out takes the same pa
    - **A failing test,** for the device and version the report names if that matters. The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app, goes to that screen, gives the input and clicks. A phone app runs in a simulator, a desktop app on a virtual screen in Docker, and a web app in a browser.
 
    Without a failing test, there are three other answers: already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Each counts only when a second person gets the same one. It then goes to the maintainer's page, within the weekly limit. Nothing is posted on the issue unless the maintainer says so.
-3. **Take the same path.** These are steps 1 to 5 for a finding, with a few differences. The report goes to the maintainer's page first. If the maintainer agrees, it becomes a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
+3. **Take the same path.** These are steps 1 to 5 for a finding, with a few differences. The report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
 
-**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a private finding. A report that describes a security problem never becomes a public task. If the work shows one later, its task leaves the list like any other, and nothing public mentions it. The maintainer can hold back any report, so a missing one gives nothing away.
+**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a private finding. A report that describes a security problem never becomes a public task. If the work shows one later, its task leaves the list like any other, and nothing public mentions it.
 
-**The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, or for a triage finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
+**The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 
 **One "nothing found" is not enough.** Nothing checks that answer, so a part leaves the list only after two different people have reviewed it.
 
@@ -324,7 +324,7 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 | Server | One Rust program with SQLite | One small server is enough, and Rust suits Bitcoin projects |
 | Agent interface | MCP server, plus plain HTTP | Works with most coding agents |
 | Sandbox | A fresh container per test, on a separate machine from the server | It runs strangers' code |
-| Delivery | Private findings: GitHub private vulnerability reporting, or email if that is off. Public ones: GitHub issues or a review page, set by `report_to`. Triage reports: a GitHub issue or comment, after the maintainer's yes | Maintainers already use the first two; the review page copies shrincs.review |
+| Delivery | Private findings: GitHub private vulnerability reporting, or email if that is off. Public ones: GitHub issues or a review page, set by `report_to`. Triage reports: a GitHub issue or comment | Maintainers already use the first two; the review page copies shrincs.review |
 | Private findings | Encrypted, and deleted once the maintainer closes them | A store of unfixed bugs is a target |
 
 GitHub's own limits support small numbers: [by default a repository accepts 10 private reports a day in total, and 5 from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
@@ -341,7 +341,7 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 - **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. Passing the sandbox doesn't stop this, because a test can fail without a real bug behind it. So:
   - If the form check or the sandbox fails, the sender hears at once. That says nothing about other findings.
   - Everything that gets further gets the same answer, "received". We say "duplicate" only when the earlier finding is public. This holds in public projects too, because they may have older private findings.
-  - If the earlier finding is private, only the maintainer is told about the match. The new finding still goes through the same steps as any other, so being treated differently doesn't give it away. An "already known" answer, and any change in reputation it brings, waits until that finding is public or the maintainer chooses to tell the sender.
+  - If the earlier finding is private, only the maintainer is told about the match, and the new finding becomes private too, so that its cause isn't published. An "already known" answer, and any change in reputation it brings, waits until that finding is public or the maintainer chooses to tell the sender.
   - A long silence can still be a hint. The weekly limit makes waiting normal, which helps but doesn't remove it.
 - **GitHub limits private reports.** One account can send [25 a day across all repositories](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can mark our account as a trusted reporter, which lifts the limit for their project.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
