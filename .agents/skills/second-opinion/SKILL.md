@@ -14,7 +14,7 @@ Work in a clean checkout of the pull request's branch. Only review a branch of t
 
 [`review.sh`](review.sh) lists the reviewers. Name them only if the user asks for other ones than the default. If they ask for 3 models, name the first three in the list.
 
-Start each command in the background, and change nothing until it ends. When it says to start `fable-reviewer`, do so in the background, and `cat` its whole answer, unchanged, into the pipe it names. If Fable gives no answer, or this session has no `fable-reviewer`, send an empty one, and don't use another subagent. If the pull request changed during the run, pull and run it again. If a reviewer failed twice, tell the user, and never switch to another model yourself.
+Start each command in the background, and change nothing until it ends. When it says to start `fable-reviewer`, do so in the background, and `cat` its whole answer, unchanged, into the pipe it names. Use a here-document, because the others could read a file. Then check whether it asks once more, which means that it refused the answer. If Fable gives no answer, or this session has no `fable-reviewer`, send an empty one each time, and don't use another subagent. If the pull request changed during the run, pull and run it again. If a reviewer failed twice, tell the user, and never switch to another model yourself.
 
 ## Each round, up to three
 
