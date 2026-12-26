@@ -2,7 +2,7 @@
 
 Draft for review, 26 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
 
-We build one small module, try it on a real project, learn from it, then build the next. **[cryobrick](https://github.com/cryobrick/compass) is the first project**, from round 1.
+We build one small module, try it on a real project, learn from it, then build the next. **Triage comes first**, on [BlueWallet](https://github.com/BlueWallet/BlueWallet) and [SeedSigner](https://github.com/SeedSigner/seedsigner). Finding new bugs comes after it, on [cryobrick](https://github.com/cryobrick/compass) first.
 
 [PLAN.md](PLAN.md) says what we are building and why. This page says what we build first.
 
@@ -20,59 +20,60 @@ The next round starts only when this one works on the real project.
 | | Replay | Live |
 |---|---|---|
 | What we run on | Old code from just before a public bug was fixed, or a private copy with a bug we plant | Today's code |
-| Which projects | Rounds 1 and 2, and T1 to T3: any open-source project. From round 3: only ones whose maintainers said yes | Only ones whose maintainers said yes |
+| Which projects | Rounds 1 to 5: any open-source project. F1 and F2: only ones whose maintainers said yes | Only ones whose maintainers said yes |
 | Why | We know the right answer, so we can check our own work | It is the real job |
-| Used in | Rounds 1 to 5, and T1 to T3 | Round 6 onwards, and T4 |
+| Used in | Rounds 1 to 5, F1 and F2 | Round 6 onwards, and F3 |
 
 **If a replay finds something new:** old code shares most of its lines with today's code, so an agent may find a bug that is still there. We stop, keep it out of this repository and out of any published results, and a person reports it the way that project's security policy asks.
 
 ## The rounds
 
-The [flow chart](FLOW.md#the-order-we-build-in) shows rounds 1 to 11 in order. The triage rounds, T1 to T4, have their own table below.
+The [flow chart](FLOW.md#the-order-we-build-in) shows them in order.
 
 ### Rounds 1 to 6: are the findings any good?
 
-This is stage 1 in PLAN.md. The stage 0 messages go out first, and rounds 1 and 2 can run while we wait for replies. They are cheap, and no agent is looking for bugs yet.
+This is stage 1 in PLAN.md, for triage, the main job in [PLAN.md](PLAN.md#two-jobs). Rounds 1 to 5 can run while we wait for replies to the stage 0 messages.
 
-**Round 3 waits for the stage 0 bar:** two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing. One of the two must be cryobrick, because rounds 3 to 6 use its code.
+**Rounds 3 to 5 may use any open-source project,** because they replay users' reports whose bug is already public and fixed. The agents look only for that bug, and we post nothing.
 
-**From round 3 on, agents only read code from projects that said yes.** Old code, or a copy with a planted bug, is usually close to today's code. Letting agents loose on it is close to a real review, and we only review projects that opted in.
+**Round 6 waits for the stage 0 bar:** the maintainers of BlueWallet or SeedSigner say yes, and Rob Hamilton isn't already building the same thing. It also waits for round 5's gate, which shows that the verifiers are good enough.
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|
 | **1. Reproduce** | Runs one test in a container and gives one of three answers: fails as claimed, doesn't fail, or couldn't run. "Fails as claimed" means the output shows the failure the finding describes. Any other failure is "couldn't run" | Replay cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones. The fix came with its own check | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run". So does the comma check when its parser, acorn, isn't installed, even though it exits the same way as a real failure. A test that never ends, or tries to reach the internet, is stopped |
 | **2. Describe** | The format of a finding, and the form check | Replay cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and write the first test for it. Then four more fixed bugs, from at least two other projects | All five fit the format without changing it. If a project has its own tests, they run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
-| **3. Find** | Gives one small task to one agent and saves what it returns | A private copy of cryobrick with a bug we plant in it | The agent's finding goes through rounds 1 and 2 with no hand editing. Finding the planted bug is a bonus here |
-| **4. Disprove** | Two separate agents try to disprove a finding, and a third breaks a tie | Ten cryobrick findings: five true ones, about bugs we planted, and five false ones we write, one of them with a faked test | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
-| **5. Measure** | Runs everything on 20 or more bugs, fixed or planted, and compares the four systems in PLAN.md | cryobrick, then the other projects that said yes | The verifier bar in PLAN.md is met. **Gate** |
-| **6. First live project** | No new module. One full run, by hand | cryobrick, today's code | Its maintainers call at least half of the reports useful. **Gate** |
+| **3a. Find from a report** | Find, with a user's report as its input. Gives the report and the code to one agent, and saves the finding it returns, with the cause and a failing test | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed. A copy of the report with a planted instruction gives the same result |
+| **3b. Group** | Says which reports may be the same bug, and why | Replay two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) | It groups the five and the four, and leaves the other two out |
+| **3c. On a screen** | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: a phone app in a simulator, a desktop app on a virtual screen in Docker, a web app in a browser | BlueWallet's closing prompt, before and after its [fix](https://github.com/BlueWallet/BlueWallet/pull/9012). The desktop and web app bugs are still to be picked | Each of the three bugs shows before its fix, and not after it. BlueWallet's prompt, for example, closes by itself before the fix and stays open after it |
+| **4. Disprove** | Two separate agents try to disprove a finding, and a third breaks a tie | Ten findings about users' reports like the ones in round 3: five true ones, and five false ones we write, one of them with a faked test | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
+| **5. Measure** | Runs everything on 20 or more users' reports, and compares the four systems in PLAN.md | Replay reports from BlueWallet, SeedSigner and other open-source projects | The verifier bar in PLAN.md is met. **Gate** |
+| **6. First live reports** | No new module. At most five open reports, by hand | The first of BlueWallet and SeedSigner whose maintainers say yes. Until one does, this round waits | Its maintainers call at least half of the reports useful. **Gate** |
 
-In rounds 3 to 5 the agents can't browse the web or see later git history, or they could look up the fix. A bug must also be planted by us, or fixed after the model's training cutoff. cryobrick's public fixes are from July and August 2026, so a recent model may already know them. That is why rounds 3 and 4 use planted ones.
+**The agents can't look up the answer.** In rounds 3 to 5 they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also have been fixed after the model's training cutoff, so some of these replays may need an older model.
 
-**Needed first:** Docker before round 1, and `jq` before round 2. The stage 0 bar and a spending cap for AI use before round 3.
+**Needed first:** Docker before round 1, and `jq` before round 2. A spending cap for AI use before each of rounds 3a to 6.
 
-### Rounds T1 to T4: triage
+### Rounds F1 to F3: finding new bugs
 
-Triage is the second job in [PLAN.md](PLAN.md#two-jobs). These rounds are part of stage 1 too. T1 to T3 don't wait for the stage 0 bar, but each needs a spending cap for AI use. T4 waits for round 5's gate, which shows that the verifiers are good enough.
+This is the second job, and stage 1 again for it. These rounds come after round 6, and each needs a spending cap for AI use. They also wait for their own part of the stage 0 bar: two maintainers agree to a pilot. One of the two must be cryobrick, because these rounds use its code.
+
+**Here, agents only read code from projects that said yes.** Old code, or a copy with a planted bug, is usually close to today's code. Letting agents loose on it is close to a real review, and we only review projects that opted in.
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|
-| **T1. Find from a report** | Find, with a user's report as its input. Gives the report and the code to one agent, and saves the finding it returns, with the cause and a failing test | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed. A copy of the report with a planted instruction gives the same result |
-| **T2. Group** | Says which reports may be the same bug, and why | Replay two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) | It groups the five and the four, and leaves the other two out |
-| **T3. On a screen** | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: a phone app in a simulator, a desktop app on a virtual screen in Docker, a web app in a browser | BlueWallet's closing prompt, before and after its [fix](https://github.com/BlueWallet/BlueWallet/pull/9012). The desktop and web app bugs are still to be picked | Each of the three bugs shows before its fix, and not after it. BlueWallet's prompt, for example, closes by itself before the fix and stays open after it |
-| **T4. First live reports** | No new module. Open reports, by hand | The first of BlueWallet and SeedSigner whose maintainers say yes. Until one does, this round waits | Its maintainers call at least half of the reports useful. **Gate** |
+| **F1. Find in the code** | Gives one small task to one agent and saves what it returns | A private copy of cryobrick with a bug we plant in it | The agent's finding goes through rounds 1 and 2 with no hand editing. Finding the planted bug is a bonus here |
+| **F2. Measure again** | No new module. Round 5 again, on 20 or more bugs in the code, fixed or planted | cryobrick, then the other projects that said yes | The verifier bar in PLAN.md is met. **Gate** |
+| **F3. First live project** | No new module. One full run, by hand | cryobrick, today's code | Its maintainers call at least half of the reports useful. **Gate** |
 
-**Triage replays are an exception to the rule that, from round 3 on, agents only read code from projects that said yes.** They may use any open-source project, because the bug is already public and fixed. The agent looks only for that bug, and we post nothing. Live triage needs the maintainers' yes, like everything else.
-
-**The agents can't look up the answer.** As in rounds 3 to 5, they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also be newer than the model's training cutoff, so some of these replays may need an older model.
+In F1 and F2 the agents can't look up the answer either. A bug must be planted by us, or fixed after the model's training cutoff. cryobrick's public fixes are from July and August 2026, so a recent model may already know them. That is why F1 uses a planted one.
 
 ### Rounds 7 to 11: open it to other people
 
-These are stages 2 and 3 in PLAN.md, for both jobs. Each job joins once its own gate is passed: round 6 for finding, T4 for triage. They are rough, and the earlier rounds will change them.
+These are stages 2 and 3 in PLAN.md, for both jobs. Each job joins once its own gate is passed: round 6 for triage, F3 for finding. They are rough, and the earlier rounds will change them.
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|
-| **7. Share the work** | The task server, and a public list of the parts of the code that need review. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same part twice, a part leaves the list once both accounts have reviewed it, and an abandoned task comes back. The list gives no hint that a private finding exists |
+| **7. Share the work** | The task server, and the public task list. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, an abandoned task comes back, and the list gives no hint that a private finding exists. For finding, no account gets the same part twice, and a part leaves the list once both accounts have reviewed it |
 | **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
 | **9. Check each other** | Verifying by volunteers, with our server choosing who verifies what, and private reports | Five invited people, one of them with a stake in the project, plus three bad agents we plant | Nobody can pick what they verify, and nobody on the project's stake list is asked to. No false report gets through, no part counts as reviewed on the lazy agent's word alone, and nothing private leaks. **Gate** |
 | **10. One click** | The setup page | A maintainer who has never seen it | They are live in under 10 minutes without help |

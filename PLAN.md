@@ -6,18 +6,18 @@ Draft, 26 December 2026.
 
 ## Goal
 
-BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each replicate what shrincs.review did, with a single click: a decentralized multi-agent system with independent verification and human-in-the-loop approval.
+BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each get their users' bug reports triaged, and their code reviewed, with a single click. The work is done by a decentralized multi-agent system with independent verification and human-in-the-loop approval. shrincs.review showed that this works for reviewing code.
 
 ## Two jobs
 
-**Decided 26 December: the network does both.**
+**Decided 26 December: the network does both, and triage is the main one.** It is built first.
 
-| | Find | Triage |
+| | Triage | Find |
 |---|---|---|
-| Starts from | The project's code | Bug reports its users already filed |
-| What agents do | Look for a new bug in one part of the code | Guess which reports are the same bug, find the cause, and write a failing test |
-| Who sees it | Everyone, except security problems and high or critical findings, as described below | Everyone, because the report is already public. Security problems are the exception |
-| What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
+| Starts from | Bug reports its users already filed | The project's code |
+| What agents do | Guess which reports are the same bug, find the cause, and write a failing test | Look for a new bug in one part of the code |
+| Who sees it | Everyone, because the report is already public. Security problems are the exception | Everyone, except security problems and high or critical findings, as described below |
+| What the maintainer gets | One report for all the linked issues: the exact environment, the steps, a failing test and the cause | A finding with a failing test |
 
 A user's report is just another input to Find. After that, both jobs take the same path and share the rest: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
 
@@ -45,7 +45,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once it has passed Verify. Private findings are the exception |
 | High and critical findings | Sandbox test, then straight to the maintainer | The same, as for every private finding |
 | How the maintainer gets findings | Always GitHub's private vulnerability reporting, or email if that is off | GitHub issues or our review page. The maintainer picks. Triage reports are always GitHub issues or comments. Private findings go through GitHub's private vulnerability reporting, or by email if that is off |
-| Public task list | Only which parts of the code need review | The same |
+| Public task list | Only which parts of the code need review | The same, and that the project takes triage work |
 | What the public sees | How much was reviewed and by whom, with no hint of open findings | The same, and every public finding that has passed Verify |
 | After a fix | The maintainer chooses whether to publish | Already public. For private findings, the maintainer chooses |
 
@@ -95,9 +95,9 @@ The code is MIT licensed, so parts can be reused with credit. Don't fork it: it 
 | **Metabase's Repro-Bot** | [One agent that reproduces a reported issue](https://metabase.com/blog/reprobot-github-issue-triage-agent), writes a failing test and points to the likely code. MIT licensed, and built for one company's app. It doesn't group reports, and nobody else's agent checks it |
 | **OpenAI's Patch the Planet** and similar | [Company-run, with engineers checking findings](https://www.eweek.com/news/openai-patch-the-planet-open-source-security/). Not open to volunteers |
 
-**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask them first. Only rounds 1 and 2 of the [roadmap](ROADMAP.md), and triage replays, may start while we wait. If they are already working on it, contributing the private workflow there beats competing.
+**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask them first. Only rounds 1 to 5 of the [roadmap](ROADMAP.md) may start while we wait. If they are already working on it, contributing the private workflow there beats competing.
 
-**What would be ours:** one click for any project, on the maintainer's terms: they opt in, set the limits, choose public or private, and get findings that have been reproduced.
+**What would be ours:** one click for any project, on the maintainer's terms: they opt in, set the limits, choose public or private, and get reports that have been reproduced.
 
 ## How it works
 
@@ -123,9 +123,9 @@ minimum_severity: medium
 
 **For the volunteer**
 
-1. Look at the public task list to see which parts of the code need review, then click the badge and copy one line into a coding agent.
-2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, group users' reports, work on one of them, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
-3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test. A user's report ends in a finding too, or in one of the three other answers below.
+1. Look at the public task list to see which projects take triage work, and which parts of the code need review. Then click the badge and copy one line into a coding agent.
+2. Sign in with GitHub. The agent gets one small task for a limited time: group users' reports, work on one of them, look for a new bug, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
+3. A user's report ends in a finding with a failing test, or in one of the three other answers below. When the agent looks for a new bug, it returns such a finding, or "nothing found, and here is what I checked".
 
 **For a finding**
 
@@ -156,7 +156,7 @@ A report is one more input to Find. The finding that comes out takes the same pa
 
 **Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a private finding, and nothing public mentions it.
 
-**The task list must not leak.** It shows only which parts of the code need review. Any other task, or its absence, could show where a private bug is. So the server gives tasks about users' reports, and "try to disprove this finding" tasks, directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
+**The task list must not leak.** It shows only whether a project takes triage work, and which parts of the code need review. Any other task, or its absence, could show where a private bug is. So the server gives tasks about users' reports, and "try to disprove this finding" tasks, directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 
 **One "nothing found" is not enough.** Nothing checks that answer, so a part leaves the list only after two different people have reviewed it.
 
@@ -170,25 +170,11 @@ Instead, a report can include the failing test and a suggested patch. A person w
 
 ## Which project first
 
-**cryobrick is first.** The repository is [cryobrick/compass](https://github.com/cryobrick/compass): an air-gapped Bitcoin wallet for KaiOS feature phones, in JavaScript, GPL-3.0. It was found by search on 24 December. Its code has not been reviewed and its maintainers have not been contacted.
+BlueWallet, Blockstream wallet, Bull Bitcoin wallet and Alby are target users, in no order yet. Researching a top 10 is still to do and has not been started.
 
-- **Good for us:** it is small, private reporting is on, and it has a security policy that asks for private reports.
-- **Problem for us:** its [contributing guide](https://github.com/cryobrick/compass/blob/HEAD/CONTRIBUTING.md) says "There is no automated test suite." Our pipeline needs a failing test for every finding, so we will build a small test setup for it as we go.
+### For triage: BlueWallet and SeedSigner
 
-BlueWallet, Blockstream wallet, Bull Bitcoin wallet and Alby are target users, in no order yet. Researching a top 10 is still to do and has not been started. No project has been contacted.
-
-These came up while planning and look like good early candidates:
-
-| Project | Why | Watch out for |
-|---|---|---|
-| rust-payjoin | Rust, small, private reporting is on. It already asks contributors to run an AI review, and has written review criteria | No agent-driven pull requests |
-| Cashu CDK | Rust, private reporting is on, has agent instructions | Handles real money, so keep it private |
-| Alby Hub | Private reporting is on, has agent instructions | Written in Go |
-| [bisq-mobile](https://github.com/bisq-network/bisq-mobile) | Kotlin, private reporting is on, has agent instructions and many tests. Its maintainer welcomed [a bug found by an agent](https://github.com/bisq-network/bisq-mobile/issues/2098) | Bisq has [paused routine review](https://bisq.network/blog/open-source-development-in-the-age-of-ai/) of new contributors' pull requests. For finding only, because few user reports reach its GitHub issues |
-
-### Test projects for triage
-
-**Decided 26 December: BlueWallet and SeedSigner.** cryobrick had no GitHub issues to triage. Neither of the two has been contacted.
+**Decided 26 December.** Neither of the two has been contacted.
 
 The counts are bug reports from people outside the project between 26 June and 26 December. Scripts sorted them, a different one for each project, so they are approximate.
 
@@ -214,54 +200,23 @@ People outside the two projects filed these 49 issues between 26 June and 26 Dec
 
 The full list of the 49 issues is in [this comment on pull request 11](https://github.com/saiy2k/swarm-review/pull/11#issuecomment-8089266805).
 
-## Projects by Indian Bitcoiners
+### For finding: cryobrick
 
-Checked on 24 December, starting from the [Bitshala fellowship page](https://bitshala.org/fellowship/), its [November newsletter](https://bitshala.org/blogs/newsletter-nov-2026/) and the [BOSS Summit agenda](https://bitshala.org/boss/), then GitHub and web searches. This is everything found, not a complete list. None of these projects has been contacted.
+cryobrick had no GitHub issues to triage, so it suits finding only. The repository is [cryobrick/compass](https://github.com/cryobrick/compass): an air-gapped Bitcoin wallet for KaiOS feature phones, in JavaScript, GPL-3.0. It was found by search on 24 December. Its code has not been reviewed.
 
-Most fellows work on projects that were started elsewhere, so there are two lists. Being a fellow doesn't prove someone is Indian, because the programme is also open to other countries. The "Link to India" column says what each entry rests on.
+- **Good for us:** it is small, private reporting is on, and it has a security policy that asks for private reports.
+- **Problem for us:** its [contributing guide](https://github.com/cryobrick/compass/blob/HEAD/CONTRIBUTING.md) says "There is no automated test suite." Our pipeline needs a failing test for every finding, so we will build a small test setup for it as we go.
 
-### Built in India, or closely linked to it
+These came up while planning and look like good early candidates:
 
-| Project | What it is | Link to India | Private reporting on GitHub |
-|---|---|---|---|
-| [cryobrick Compass](https://github.com/cryobrick/compass) | Wallet for feature phones, JavaScript | Its founder is a Bitshala fellow and [calls it an Indian startup](https://x.com/bitshala_org/status/2086702111765774532) | On |
-| [Shroud](https://github.com/CypherCommons/shroud) | Silent Payments mobile wallet, forked from BlueWallet, TypeScript. Work in progress. Sister projects: [shroud-indexer](https://github.com/CypherCommons/shroud-indexer) and [silent-pay](https://github.com/Bitshala-Incubator/silent-pay) | Both fellows working on it list India on GitHub | On |
-| [ngx_l402](https://github.com/ngx-l402/ngx-l402) | Lightning payments for web APIs, an Nginx module in Rust. Related: [l402_middleware](https://github.com/DhananjayPurohit/l402_middleware) | Two of its three main contributors are fellows. The lead's location is not confirmed | On |
-| [Bitcoin Keeper](https://github.com/KeeperCommunity/bitcoin-keeper) | Multisig mobile wallet, TypeScript. Also [Keeper Desktop](https://github.com/KeeperCommunity/keeper-desktop), in Rust | Started by BitHyve, whose founder is [described as based in India](https://afrobitcoin.org/?p=6016). The company is also listed as UK-based | On (off for Desktop) |
-| [OpenSwap](https://github.com/citadel-foss/openswap) (was Coinswap) | Private swaps between users, Rust. Beta, with experimental mainnet use | Bitshala's founder is a main contributor. It extends Chris Belcher's earlier work | Off. Reports go by email |
-| [Bitcoin Tribe](https://github.com/bithyve/bitcoin-tribe) | Wallet for bitcoin and RGB assets, TypeScript | BitHyve, as above | Off |
-| [Cypherock X1](https://github.com/Cypherock/x1_wallet_firmware) | Hardware wallet firmware, C. Supports many coins, not only bitcoin | [Announced from New Delhi as made in India](https://www.business-standard.com/content/specials/made-in-india-blockchain-cold-wallet-becomes-the-highest-rated-hardware-wallet-in-the-world-124010400749_1.html), in a company press release | Off. Has its own [bug bounty](https://www.cypherock.com/bug-bounty) |
-| [Formstr](https://github.com/formstr-hq) | Forms, calendar, files and email on Nostr, TypeScript | Two fellows work on it. The lead's location is not confirmed | Off |
-| [SeedSigner ESP32 bootloader](https://github.com/wolgwang1729/seedsigner-esp32-bootloader) | Secure boot for low-cost signing devices, C | A fellow's own project; lists New Delhi on GitHub | Off |
-| [Lightning Soundbox](https://github.com/yantra-commons/Lightning-Soundbox) | Speaks payment confirmations for shops, C++ | Its GitHub organisation lists India | Off |
-| [Sattle](https://github.com/sattle-tech/sattle) | Bill splitting over Lightning or UPI, TypeScript | Two fellows built it | Off |
-| [Nostr Storage Orchestrator](https://github.com/itsmanasdash/nostr-storage-orchestrator) | Shared storage over Nostr, TypeScript | A fellow's own project | Off |
-| [PlebQR India](https://github.com/anipy1/plebqr-india) | Pays Indian merchants over Lightning, Dart. Last updated in January | Made for India. The author's location is not confirmed | Off |
+| Project | Why | Watch out for |
+|---|---|---|
+| rust-payjoin | Rust, small, private reporting is on. It already asks contributors to run an AI review, and has written review criteria | No agent-driven pull requests |
+| Cashu CDK | Rust, private reporting is on, has agent instructions | Handles real money, so it may want the private setting, which comes later |
+| Alby Hub | Private reporting is on, has agent instructions | Written in Go |
+| [bisq-mobile](https://github.com/bisq-network/bisq-mobile) | Kotlin, private reporting is on, has agent instructions and many tests. Its maintainer welcomed [a bug found by an agent](https://github.com/bisq-network/bisq-mobile/issues/2098) | Bisq has [paused routine review](https://bisq.network/blog/open-source-development-in-the-age-of-ai/) of new contributors' pull requests. For finding only, because few user reports reach its GitHub issues |
 
-**Found, but not worth reviewing:** [rust-coinselect](https://github.com/Bitshala-Incubator/rust-coinselect) is archived, [nostr_console](https://github.com/vishalxl/nostr_console) is retired, and the [Post-Quantum Readiness Handbook](https://github.com/jainanubha/Post-Quantum-Bitcoin-Readiness-Handbook) and [Bitshala Learn](https://github.com/Bitshala-Incubator/bitshala-learn) are teaching material.
-
-### Started elsewhere, with Bitshala fellows contributing
-
-| Area | Projects |
-|---|---|
-| Wallets and signing devices | [ZEUS](https://github.com/ZeusLN/zeus), [Stable Channels](https://github.com/toneloc/stable-channels), [SeedSigner](https://github.com/SeedSigner/seedsigner), [Krux](https://github.com/selfcustody/krux), [Embit](https://github.com/diybitcoinhardware/embit), [bitcoin-vision](https://github.com/penlock-io/bitcoin-vision) |
-| Libraries and ecash | [rust-esplora-client](https://github.com/bitcoindevkit/rust-esplora-client) (BDK), [Fedimint](https://github.com/fedimint/fedimint), its [SDK](https://github.com/fedimint/fedimint-sdk) and [Observer](https://github.com/fedimint/fedimint-observer) |
-| Mining | [P2Poolv2](https://github.com/p2poolv2/p2poolv2), [Braidpool](https://github.com/braidpool/braidpool) |
-| Nostr | [Nostream](https://github.com/cameri/nostream), [Shopstr](https://github.com/shopstr-eng/shopstr), [ContextVM](https://github.com/contextvm/sdk) |
-
-Private reporting is on for rust-esplora-client, P2Poolv2, Nostream and Shopstr, and off for the others.
-
-### Best fits after cryobrick
-
-This is a suggestion, not a decision.
-
-1. **ngx_l402:** Rust, very active, private reporting is on, and it has agent instructions.
-2. **Shroud:** private reporting is on and it has tests. It shares code with BlueWallet, one of our target users, so a bug in the shared part would have to be reported privately to both.
-3. **Bitcoin Keeper:** private reporting is on and it has tests. It is a live wallet, so keep it private.
-
-OpenSwap is also a strong match, being Rust with tests, but its [contributing guide](https://github.com/citadel-foss/openswap/blob/HEAD/CONTRIBUTING.md) has a "No AI Slop" policy. Ask its maintainers before anything else.
-
-Bitshala could introduce us to several of these maintainers at once.
+More candidates are in [PROJECTS.md](PROJECTS.md).
 
 ## Stages
 
@@ -269,17 +224,15 @@ Each stage has a bar. If it isn't met, stop there.
 
 ### Stage 0: ask first
 
-Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu CDK and Alby Hub, and for triage to BlueWallet and SeedSigner. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
+Write to Rob Hamilton, to the maintainers of BlueWallet and SeedSigner for triage, and to those of cryobrick, rust-payjoin, Cashu CDK and Alby Hub for finding. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
 
-**Bar:** two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing.
+**Bar:** Rob Hamilton isn't already building the same thing. For triage, BlueWallet or SeedSigner says yes. For finding, two maintainers agree to a pilot. A yes to triage isn't a yes to finding.
 
-Rounds 1 and 2 of the [roadmap](ROADMAP.md) can run while we wait for replies, because they are cheap and no agent looks for bugs. Round 3 waits for this bar.
-
-Triage replays, rounds T1 to T3, can run too. They use bugs that are already public and fixed, the agent looks only for that bug, and we post nothing. A yes to triage isn't a yes to finding, and doesn't count towards this bar.
+Rounds 1 to 5 of the [roadmap](ROADMAP.md) can run while we wait for replies. They replay bugs that are already public and fixed, the agents look only for that bug, and we post nothing. Round 6 and the finding rounds wait for this bar.
 
 ### Stage 1: prove the findings are good
 
-No website and no app. Run the pipeline by script on 20 or more known bugs, already fixed or planted by us, in repositories whose maintainers said yes. Only rounds 1 and 2 and the [triage replays](ROADMAP.md#rounds-t1-to-t4-triage) may use other projects. Compare:
+No website and no app. Triage goes first. Run the pipeline by script on 20 or more users' reports whose bug is already public and fixed, from any open-source project. Compare:
 
 1. One agent
 2. One agent with the same budget as system 4
@@ -288,13 +241,15 @@ No website and no app. Run the pipeline by script on 20 or more known bugs, alre
 
 Rules for a fair test:
 
-- The fixes are the answer key. Use bugs fixed after the model's training cutoff, or plant new ones, and hide the later git history.
+- The fixes are the answer key. Use bugs fixed after the model's training cutoff, and hide the later git history.
 - A person checks any finding outside the answer key before it counts as a false alarm. It may be a real bug.
 - Try a different model for one of the verifiers. Two agents on the same model share blind spots.
 - Record bugs found, false alarms, cost, time, how many reports a person had to read, and how often the claimed severity was wrong.
-- Plant a few prompt-injection attempts in the code, and in users' reports.
+- Plant a few prompt-injection attempts in users' reports, and in the code.
 
-Then run it on cryobrick, if its maintainers agree, and hand over at most five findings.
+Then run it on open reports from BlueWallet or SeedSigner, whichever says yes first, and hand over at most five reports.
+
+After that, do the same for finding, only in repositories whose maintainers said yes: 20 or more bugs, fixed or planted by us, then a live run on cryobrick with at most five findings.
 
 **Draft bar for the verifiers, to be fixed before any run:** system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more.
 
