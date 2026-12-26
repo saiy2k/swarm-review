@@ -53,7 +53,7 @@ block-beta
 
 A user's bug report joins this path at Find, and then takes the same steps. Before Find, an agent guesses which reports are the same bug. [How it works][how] describes this, and the few differences, for a user's report. [Round T2][triage] builds the grouping, T3 lets Reproduce run a test on a screen, and T4 is the first live run, by hand.
 
-The dotted arrows on the left are for private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software.
+The dotted arrows on the left are for private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software. In a private project, only high and critical ones skip it.
 
 The other rounds build what surrounds this path. Round 5 measures it, round 7 hands out the tasks, and round 10 is the setup page.
 

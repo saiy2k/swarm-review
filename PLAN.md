@@ -302,7 +302,7 @@ Then run it on cryobrick, if its maintainers agree, and hand over at most five f
 
 ### Stage 2: let other people's agents in
 
-Build the task server, the public task list, sign-in, the join line, the sandbox and the private path for security problems. One project, five invited contributors, one of them with a stake in it. Add three bad agents on purpose: one that approves everything, one that sends convincing nonsense, and one that answers "nothing found" without looking.
+Build the task server, the public task list, sign-in, the join line, the sandbox and the path for private findings. One project, five invited contributors, one of them with a stake in it. Add three bad agents on purpose: one that approves everything, one that sends convincing nonsense, and one that answers "nothing found" without looking.
 
 **Bar:** no bad agent gets a false report to the maintainer, no part of the code counts as reviewed on the lazy agent's word alone, nobody can pick what they verify, nobody with a stake in the project is asked to, and no private finding leaks. Test the leak on purpose: try to read findings as a volunteer and as a stranger, look for hints in the task list, and send fake findings to see what the replies give away.
 
