@@ -269,6 +269,7 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 
 - How to judge round 6 if the maintainers don't reply (before round 6). One option: a label, a fix or a thank-you counts as useful, and if fewer than three reports get any reaction within 30 days, we try the other project
 - Which free host to use (before round 8)
+- How a test on a volunteer's phone or other device can be safe, because the app then runs outside the container, and whether its result counts, because our runner can't repeat it (before round 9)
 - When to design the private setting, and how triage works with it (before the first private project)
 - How a project announces and pays a prize (stage 3). The simplest start is for the maintainer to pay the finder directly, so we never hold any money
 - Whether two reviewers for each part of the code are enough (before stage 4)
