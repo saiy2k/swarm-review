@@ -10,10 +10,10 @@ Swarm Review's main job is triage: turning the bug reports users have already fi
 
 This project is at an early stage. Read the [project plan](PLAN.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md).
 
-So far two pieces work, and both jobs need them. With Docker running and `jq` installed, the scripts in `replays/` try them on real bugs that are already fixed.
+So far two pieces work, and both jobs need them. They are one Rust program that uses Docker, and `cargo test` tries them on real bugs that are already fixed.
 
-- [check.sh](check.sh) checks that a finding has the right form: a real file and line, what goes wrong, a test, and what its failure looks like. Then it hands the finding to `reproduce.sh`. [findings/](findings) has five examples.
-- [reproduce.sh](reproduce.sh) runs a finding's test in a container with no internet, and says whether it fails as claimed. If the project has its own tests, they must pass first.
+- `cargo run check IMAGE FINDING` checks that a finding has the right form: a real file and line, what goes wrong, a test, and what its failure looks like. Then it reproduces it. [findings/](findings) has five examples.
+- `cargo run reproduce IMAGE PATCH COMMAND FAILURE` runs a finding's test in a container with no internet, and says whether it fails as claimed. If the project has its own tests, they must pass first.
 
 ## What is fixed and what is fluid
 

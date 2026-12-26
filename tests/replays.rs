@@ -1,0 +1,358 @@
+//! Try both commands on real bugs that are already fixed, and on findings they must refuse.
+//! Needs Docker. The first run takes about 15 minutes, most of it building rust-payjoin twice.
+
+use serde_json::{Value, json};
+use std::{
+    fs::{self, File},
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+};
+
+/// Run the program and return the last line it prints.
+fn answer(args: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+        .args(args)
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&output.stdout) + String::from_utf8_lossy(&output.stderr);
+    println!("{args:?}\n{text}");
+    text.lines().last().unwrap_or_default().into()
+}
+
+fn docker(args: &[&str], input: Stdio) -> Vec<u8> {
+    let output = Command::new("docker")
+        .args(args)
+        .stdin(input)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    output.stdout
+}
+
+fn build(image: &str, project: &str, commit: &str) {
+    let file = File::open(format!("projects/{project}.Dockerfile")).unwrap();
+    docker(
+        &[
+            "build",
+            "-q",
+            "-t",
+            image,
+            "--build-arg",
+            &format!("COMMIT={commit}"),
+            "-",
+        ],
+        file.into(),
+    );
+}
+
+/// Build `image` with more lines on top of `from`.
+fn extend(image: &str, from: &str, lines: &str) {
+    let file = folder(image).join("Dockerfile");
+    fs::write(&file, format!("FROM {from}\n{lines}\n")).unwrap();
+    docker(
+        &["build", "-q", "-t", image, "-"],
+        File::open(file).unwrap().into(),
+    );
+}
+
+/// An empty folder for one test.
+fn folder(name: &str) -> PathBuf {
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let _ = fs::remove_dir_all(&folder);
+    fs::create_dir_all(&folder).unwrap();
+    folder
+}
+
+fn finding(name: &str) -> Value {
+    serde_json::from_slice(&fs::read(format!("findings/{name}/finding.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn findings_before_and_after_their_fix() {
+    for (project, name, fix) in [
+        (
+            "cryobrick",
+            "cryobrick-psbt-import",
+            "da66b5e171f407ac63c0989a259eb3e603ffb847",
+        ),
+        (
+            "embit",
+            "embit-cut-off-number",
+            "ff98e0f34661773c37bdf4bdbbaa282992627b27",
+        ),
+        (
+            "embit",
+            "embit-extra-space",
+            "9c305f1bb77491bd91f66f89cabe64f720b7ef45",
+        ),
+        (
+            "embit",
+            "embit-version-order",
+            "04ef596288eec7ec1be408db3522b8bd358d5955",
+        ),
+        (
+            "rust-payjoin",
+            "rust-payjoin-fee-overflow",
+            "cb915d083bdb7e07f1add8f3d9b917d7bffd371e",
+        ),
+    ] {
+        let json = finding(name);
+        let text = |field: &str| json[field].as_str().unwrap();
+        let (before, after) = (format!("{name}:before"), format!("{name}:after"));
+        build(&before, project, text("commit"));
+        build(&after, project, fix);
+        assert_eq!(
+            answer(&["check", &before, &format!("findings/{name}")]),
+            "fails as claimed"
+        );
+        let patch = format!("findings/{name}/test.patch");
+        assert_eq!(
+            answer(&[
+                "reproduce",
+                &after,
+                &patch,
+                text("command"),
+                text("failure")
+            ]),
+            "doesn't fail"
+        );
+    }
+}
+
+#[test]
+fn findings_that_are_refused() {
+    let name = "embit-extra-space";
+    let good = finding(name);
+    let image = "embit-extra-space:refused";
+    build(image, "embit", good["commit"].as_str().unwrap());
+    let bad = folder("bad");
+    let path = bad.to_str().unwrap();
+    let check = |json: &str, reason: &str| {
+        fs::write(bad.join("finding.json"), json).unwrap();
+        assert_eq!(
+            answer(&["check", image, path]),
+            format!("refused: {reason}")
+        );
+    };
+
+    check(&good.to_string(), "test.patch isn't a file, or is empty");
+    fs::create_dir(bad.join("test.patch")).unwrap();
+    check(&good.to_string(), "test.patch isn't a file, or is empty");
+    fs::remove_dir(bad.join("test.patch")).unwrap();
+    fs::copy(
+        format!("findings/{name}/test.patch"),
+        bad.join("test.patch"),
+    )
+    .unwrap();
+
+    let code = "words = mnemonic.strip().split()";
+    for (field, value, reason) in [
+        (
+            "file",
+            json!("src/embit/bip93.py"),
+            "there is no file src/embit/bip93.py",
+        ),
+        ("file", json!("src/embit"), "there is no file src/embit"),
+        (
+            "line",
+            json!(14.0),
+            &format!("line 14 of src/embit/bip39.py doesn't say: {code}"),
+        ),
+        (
+            "line",
+            json!(9999),
+            &format!("line 9999 of src/embit/bip39.py doesn't say: {code}"),
+        ),
+        (
+            "line",
+            json!("13"),
+            "line is missing, or isn't a line number",
+        ),
+        (
+            "code",
+            json!("x\nfails as claimed"),
+            "line 13 of src/embit/bip39.py doesn't say: x fails as claimed",
+        ),
+        ("failure", Value::Null, "failure is missing, or isn't text"),
+        ("failure", json!("\0 "), "failure is missing, or isn't text"),
+        (
+            "commit",
+            json!("9c305f1bb77491bd91f66f89cabe64f720b7ef45"),
+            "commit isn't the one in the image",
+        ),
+    ] {
+        let mut json = good.clone();
+        json[field] = value;
+        check(&json.to_string(), reason);
+    }
+    check(
+        "\"no finding\"",
+        "finding.json is missing, or isn't one JSON object",
+    );
+    check(
+        &format!("{{}} {good}"),
+        "finding.json is missing, or isn't one JSON object",
+    );
+}
+
+#[test]
+fn own_tests_that_fail() {
+    build(
+        "own-tests-fail:before",
+        "embit",
+        finding("embit-extra-space")["commit"].as_str().unwrap(),
+    );
+    extend(
+        "own-tests-fail",
+        "own-tests-fail:before",
+        "LABEL test=false",
+    );
+    assert_eq!(
+        answer(&["check", "own-tests-fail", "findings/embit-extra-space"]),
+        "couldn't run"
+    );
+}
+
+#[test]
+fn empty_settings_count_as_not_set() {
+    let commit = finding("embit-extra-space")["commit"].clone();
+    build("empty-labels:before", "embit", commit.as_str().unwrap());
+    extend(
+        "empty-labels",
+        "empty-labels:before",
+        r#"LABEL test="" memory="""#,
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+        .env("TIMEOUT", "")
+        .args(["check", "empty-labels", "findings/embit-extra-space"])
+        .output()
+        .unwrap();
+    assert!(output.stdout.ends_with(b"fails as claimed\n"));
+}
+
+/// cryobrick's extra comma, before and after the fix, and tests that can't give an answer.
+#[test]
+fn extra_comma() {
+    build(
+        "comma-before",
+        "cryobrick",
+        "33410260e6949ef86e388f428bcf63e6200dcc51",
+    );
+    build(
+        "comma-fixed",
+        "cryobrick",
+        "089235ee1642487b5d4f24394997f7ff99985a49",
+    );
+    // The fix added the check. Remove it, so the test's patch applies before and after the fix.
+    extend("comma-after", "comma-fixed", "RUN rm check-es2015.js");
+
+    let work = folder("comma");
+    let show = [
+        "run",
+        "--rm",
+        "comma-fixed",
+        "git",
+        "show",
+        "--format=",
+        "HEAD",
+        "--",
+        "check-es2015.js",
+    ];
+    fs::write(work.join("check"), docker(&show, Stdio::null())).unwrap();
+    fs::write(work.join("broken"), "not a patch\n").unwrap();
+    // Git warns about the space at the end of the line.
+    let quote =
+        "--- /dev/null\n+++ b/note.js\n@@ -0,0 +1 @@\n+// NOT ES2015: js/screens/home.js:113 \n";
+    fs::write(work.join("quote"), quote).unwrap();
+
+    let comma = "NOT ES2015: js/screens/home.js:113";
+    let try_it = |expected: &str, image: &str, patch: &str, command: &str, failure: &str| {
+        let patch = work.join(patch);
+        assert_eq!(
+            answer(&[
+                "reproduce",
+                image,
+                patch.to_str().unwrap(),
+                command,
+                failure
+            ]),
+            expected
+        );
+    };
+    let before =
+        |expected: &str, command: &str| try_it(expected, "comma-before", "check", command, comma);
+
+    let test = "node check-es2015.js";
+    before("fails as claimed", test);
+    try_it("doesn't fail", "comma-after", "check", test, comma);
+    try_it("couldn't run", "comma-before", "broken", test, comma);
+    try_it(
+        "refused: the patch contains the failure text",
+        "comma-before",
+        "quote",
+        "node missing.js",
+        comma,
+    );
+    try_it(
+        "couldn't run",
+        "comma-before",
+        "quote",
+        "node missing.js",
+        "adds whitespace errors",
+    );
+    before(
+        "couldn't run",
+        "echo '}' >>check-es2015.js; node check-es2015.js",
+    );
+    before(
+        "couldn't run",
+        "rm -r ../node_modules; node check-es2015.js",
+    );
+    // With internet access, this one would pass.
+    before(
+        "couldn't run",
+        "git ls-remote https://github.com/cryobrick/compass",
+    );
+    before("couldn't run", "node check-es2015.js; kill 1; sleep 9");
+    before(
+        "fails as claimed",
+        "yes | head -c 1100000; node check-es2015.js",
+    );
+    before(
+        "fails as claimed",
+        "for i in $(seq 400); do (true &); done; node check-es2015.js",
+    );
+    try_it(
+        "fails as claimed",
+        "comma-before",
+        "check",
+        "echo it broke; exit 1",
+        "it broke\n",
+    );
+    // The second line alone is in the patch. That is fine, because the text is compared as a whole.
+    let streams = "echo checking home.js; echo 'NOT ES2015: ' >&2; echo; echo >&2; exit 1";
+    try_it(
+        "fails as claimed",
+        "comma-before",
+        "check",
+        streams,
+        "checking home.js\nNOT ES2015: ",
+    );
+
+    // Freezes the timer and never ends.
+    let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+        .env("TIMEOUT", "5")
+        .args([
+            "reproduce",
+            "comma-before",
+            work.join("check").to_str().unwrap(),
+        ])
+        .args(["kill -STOP $PPID; while :; do :; done", comma])
+        .output()
+        .unwrap();
+    assert!(output.stdout.ends_with(b"couldn't run\n"));
+}

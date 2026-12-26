@@ -1,0 +1,6 @@
+[package]
+name = "swarm-review"
+edition = "2024"
+
+[dependencies]
+serde_json = "1"
