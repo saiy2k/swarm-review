@@ -42,9 +42,9 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | Best for | Live wallets, nodes and libraries | Drafts and specifications that hold nobody's money |
 | Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox |
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
-| How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks |
+| How the maintainer gets findings | Always GitHub's private vulnerability reporting. Triage reports go to the maintainer's page | GitHub issues or our review page. The maintainer picks |
 | Public task list | Which parts of the code need review, and triage tasks | Every open task, except ones about private findings |
-| What the public sees | How much was reviewed and by whom, and triage reports, with no hint of open findings | Everything, except private findings |
+| What the public sees | How much was reviewed and by whom, and the triage reports the maintainer posts, with no hint of open findings | Everything, except private findings |
 | After a fix | The maintainer chooses whether to publish | Already public |
 
 **Why private is the default:** a public finding in a live wallet is a set of instructions for thieves. shrincs.review can publish everything because SHRINCS is a draft. Even so, since 17 December it has [paused unsolicited findings](https://shrincs.review/status/) "pending private CVD workflow for third-party crypto libraries" (CVD is coordinated vulnerability disclosure).
@@ -113,7 +113,7 @@ scope: [src/]
 out_of_scope: [tests/, examples/]
 test_command: cargo test
 visibility: private   # or public
-report_to: page       # the default, or issues. Used only by public projects
+report_to: page       # the default, or issues. Used only for findings in public projects
 max_reports_per_week: 3
 minimum_severity: medium
 # server: https://review.example.org   # only for self-hosting
@@ -150,9 +150,9 @@ A report is one more input to Find. The finding that comes out takes the same pa
    - **A failing test,** for the device and version the report names if that matters. The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app, goes to that screen, gives the input and clicks. A phone app runs in a simulator, a desktop app on a virtual screen in Docker, and a web app in a browser.
 
    Without a failing test, there are three other answers: already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Each counts only when a second person gets the same one. It then goes to the maintainer's page, within the weekly limit. Nothing is posted on the issue unless the maintainer says so.
-3. **Take the same path.** These are steps 1 to 5 for a finding, with a few differences. In every project, private ones too, the report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
+3. **Take the same path.** These are steps 1 to 5 for a finding, with a few differences. The report is a public GitHub issue that links every original report, or a comment if there is only one. In a private project it goes to the maintainer's page first, and nothing is posted unless the maintainer says so. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
 
-**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a finding, which is private unless the project chose public. In a private project, a report that describes a security problem never becomes a public task. If the work shows one later, nothing public mentions it.
+**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a finding, which is private unless the project chose public. In a private project, a report that describes a security problem never becomes a public task. If the work shows one later, its task leaves the list like any other, and nothing public mentions it. The maintainer can hold back any report, so a missing one gives nothing away.
 
 **The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 
@@ -322,7 +322,7 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 | Server | One Rust program with SQLite | One small server is enough, and Rust suits Bitcoin projects |
 | Agent interface | MCP server, plus plain HTTP | Works with most coding agents |
 | Sandbox | A fresh container per test, on a separate machine from the server | It runs strangers' code |
-| Delivery | Private: GitHub private vulnerability reporting. Public: GitHub issues or a review page, set by `report_to` | Maintainers already use the first two; the review page copies shrincs.review |
+| Delivery | Private: GitHub private vulnerability reporting. Public: GitHub issues or a review page, set by `report_to`. Triage reports: a GitHub issue or comment, after the maintainer's yes in a private project | Maintainers already use the first two; the review page copies shrincs.review |
 | Private findings | Encrypted, and deleted once the maintainer closes them | A store of unfixed bugs is a target |
 
 GitHub's own limits support small numbers: [by default a repository accepts 10 private reports a day in total, and 5 from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
