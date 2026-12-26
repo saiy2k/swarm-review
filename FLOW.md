@@ -13,19 +13,19 @@ block-beta
     %% Four columns: the skip, the steps, room for the labels, and where a finding stops.
     %% The empty rows make room for the arrows.
     columns 4
-    space find["Find<br/>rounds 3 and F1"] space:2
+    space find["Find<br/>rounds 3a and F1"] space:2
     space:4
     space form["Check the form<br/>round 2"] space refused(["Refused, and the sender is told"])
     space:4
-    space reproduce["Reproduce<br/>rounds 1 to 3 and 8"] space stops(["Stops, and the sender is told"])
+    space reproduce["Reproduce<br/>rounds 1, 2, 3c and 8"] space stops(["Stops, and the sender is told"])
     space:4
     space duplicates["Look for duplicates<br/>no round yet"] space:2
     space:4
     skip["Private finding"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
     space:4
-    space deliver["Deliver<br/>rounds 6, 9 and 11"] space:2
+    space deliver["Deliver<br/>rounds 6, F3, 9 and 11"] space:2
     space:4
-    space decide["Decide<br/>rounds 6 and 11"] space:2
+    space decide["Decide<br/>rounds 6, F3 and 11"] space:2
 
     find --> form
     form -- "passes" --> reproduce
@@ -43,13 +43,13 @@ block-beta
 
 | Step | What happens | Built in | Described in |
 |---|---|---|---|
-| **Find** | An agent takes one small task: a user's bug report, or a part of the code. It returns a finding with a failing test, or says why there is none | [Round 3][early] for a report, [round F1][finding] for the code | [How it works][how], for the volunteer and for a user's report |
+| **Find** | An agent takes one small task: a user's bug report, or a part of the code. It returns a finding with a failing test, or says why there is none | [Round 3a][early] for a report, [round F1][finding] for the code | [How it works][how], for the volunteer and for a user's report |
 | **Check the form** | Code refuses a finding with missing evidence, a wrong line number, or no description of the failure | [Round 2][early] | [How it works][how], step 1 for a finding |
 | **Reproduce** | The finding's test runs in a sandbox with no internet. Only "fails as claimed" lets the finding go on | [Round 1][early]. [Round 2][early] runs the project's own tests first, [round 3c][early] runs a test on a screen, and [round 8][late] moves the sandbox to its own machine | [How it works][how], step 2 |
 | **Look for duplicates** | The finding is compared with earlier ones. The sender hears about a match only if the earlier finding is public. If it is private, only the maintainer is told | No round yet | [How it works][how], step 2, and [Risks][risks] |
 | **Verify** | Two agents run by other people try to disprove it, and a third breaks a tie | [Round 4][early] with our own agents, [round 9][late] with volunteers | [How it works][how], step 3 |
-| **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
-| **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
+| **Deliver** | The maintainer gets it, up to their weekly limit | Rounds [6][early] and [F3][finding] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
+| **Decide** | The maintainer marks it useful, already known, intended or wrong | Rounds [6][early] and [F3][finding] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
 A user's bug report joins this path at Find, and then takes the same steps. Before Find, an agent guesses which reports are the same bug. [How it works][how] describes this, and the few differences, for a user's report. [Round 3b][early] builds the grouping.
 
@@ -74,10 +74,10 @@ flowchart LR
         r7["7. Share the work"] --> r8["8. Join"] --> r9{{"9. Check each other"}} --> r10["10. One click"] --> r11{{"11. Run by itself"}}
     end
     one --> two
-    one --> find
+    one --> find --> two
 ```
 
-The six-sided boxes are gates: if the bar isn't met, we stop there. Rounds 6 and F1 wait for the bar of [stage 0][s0]. Triage goes on to round 7 without waiting for the finding rounds.
+The six-sided boxes are gates: if the bar isn't met, we stop there. Rounds 6 and F1 wait for the bar of [stage 0][s0]. Triage goes on to round 7 without waiting for the finding rounds, and finding joins it after F3.
 
 | Round | What it builds | Described in |
 |---|---|---|

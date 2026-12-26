@@ -1,6 +1,6 @@
 # Projects by Indian Bitcoiners
 
-Checked on 24 December, starting from the [Bitshala fellowship page](https://bitshala.org/fellowship/), its [November newsletter](https://bitshala.org/blogs/newsletter-nov-2026/) and the [BOSS Summit agenda](https://bitshala.org/boss/), then GitHub and web searches. This is everything found, not a complete list. None of these projects has been contacted.
+Checked on 24 December, starting from the [Bitshala fellowship page](https://bitshala.org/fellowship/), its [November newsletter](https://bitshala.org/blogs/newsletter-nov-2026/) and the [BOSS Summit agenda](https://bitshala.org/boss/), then GitHub and web searches. This is everything found, not a complete list.
 
 Most fellows work on projects that were started elsewhere, so there are two lists. Being a fellow doesn't prove someone is Indian, because the programme is also open to other countries. The "Link to India" column says what each entry rests on.
 
