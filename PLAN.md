@@ -25,7 +25,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 - **Triage starts by default, without asking the project,** because the issues are already public. We follow the project's own rules on AI, and stop if a maintainer asks us to.
 - **A project without a settings file gets at most three reports a week,** and no new public one while three have no reply.
 - **A critical private finding doesn't wait for a weekly limit,** also not for `max_reports_per_week`.
-- **If a project stops us,** a waiting private finding is still sent once, privately. The stop holds until the project turns triage on again.
+- **If a project stops us,** a waiting private finding is still sent once, privately, unless the [limit for each person](#risks) holds it back. The stop holds until the project turns triage on again.
 
 ## What "decentralized" means here
 
@@ -255,7 +255,7 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 
 - **Maintainers are tired of AI reports.** This is the biggest risk. Never look for new bugs in a project that hasn't opted in. Triage only adds to reports that users already filed, and each one has to be worth reading.
 - **A volunteer keeps a serious bug for themselves.** Anyone can already scan public code, so we can't prevent this. We don't make it worse: private findings are never shared with other volunteers.
-- **Agents choose their own severity.** Claiming that a bug is a security problem, or "high" when reviewing code, skips the verifiers. So each contributor can have one unanswered finding in a project that they marked private themselves, critical ones included (decided 26 December). After 30 days without an answer it no longer counts. Verifiers can raise the severity, but by then two or three strangers have seen the finding.
+- **Agents choose their own severity.** Claiming that a bug is a security problem, or "high" when reviewing code, skips the verifiers. So each contributor can have one unanswered finding in a project that skipped Verify because of them, critical ones included (decided 26 December): they marked it private themselves or, if its sender didn't, they said that its reports are about a security problem. After 30 days without an answer it no longer counts. Verifiers can raise the severity, but by then two or three strangers have seen the finding.
 - **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. So whatever gets past the sandbox gets the same answer, "received", unless the earlier finding is public. If it is private, the new one becomes private too, and the maintainer's answer to it, with any change in reputation, is held back until the earlier one is public or the maintainer chooses to tell the sender. A long silence can still be a hint.
 - **GitHub limits private reports:** [25 a day from one account, and 10 a day to one repository, 5 of them from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can lift the limit for our account.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
