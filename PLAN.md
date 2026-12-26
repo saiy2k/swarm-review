@@ -249,7 +249,7 @@ Rules for a fair test:
 
 Then run it on open reports from BlueWallet or SeedSigner, whichever says yes first, and hand over at most five reports.
 
-After that, do the same for finding, only in repositories whose maintainers said yes: 20 or more bugs, fixed or planted by us, then a live run on cryobrick with at most five findings.
+Once the verifiers have met their bar, do the same for finding, only in repositories whose maintainers said yes: 20 or more bugs, fixed or planted by us, then a live run on cryobrick with at most five findings.
 
 **Draft bar for the verifiers, to be fixed before any run:** system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more.
 
@@ -325,7 +325,7 @@ Stage 1 can start without these. Stage 2 cannot.
 ## Still to decide
 
 - How to handle claims that a bug is severe or a security problem (before stage 2)
-- Whether a project can choose only one of the two jobs (before stage 3)
+- Whether a project can choose only one of the two jobs, and where it says so (before stage 2)
 - When to design the private setting, and how triage works with it (before the first private project)
 - Whether setup uses a GitHub App or a filled-in link (before stage 3)
 - Whether two reviewers for each part of the code are enough (before stage 4)

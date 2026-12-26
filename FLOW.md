@@ -74,10 +74,10 @@ flowchart LR
         r7["7. Share the work"] --> r8["8. Join"] --> r9{{"9. Check each other"}} --> r10["10. One click"] --> r11{{"11. Run by itself"}}
     end
     one --> two
-    one --> find --> two
+    one -- "after round 5" --> find --> two
 ```
 
-The six-sided boxes are gates: if the bar isn't met, we stop there. Rounds 6 and F1 wait for the bar of [stage 0][s0]. Triage goes on to round 7 without waiting for the finding rounds, and finding joins it after F3.
+The six-sided boxes are gates: if the bar isn't met, we stop there. Rounds 6 and F1 wait for the bar of [stage 0][s0]. The finding rounds start after round 5's gate, without waiting for round 6. Triage goes on to round 7 without waiting for them, and finding joins it after F3.
 
 | Round | What it builds | Described in |
 |---|---|---|

@@ -55,7 +55,7 @@ This is stage 1 in PLAN.md, for triage, the main job in [PLAN.md](PLAN.md#two-jo
 
 ### Rounds F1 to F3: finding new bugs
 
-This is the second job, and stage 1 again for it. These rounds come after round 6, and each needs a spending cap for AI use. They also wait for their own part of the stage 0 bar: two maintainers agree to a pilot. One of the two must be cryobrick, because these rounds use its code.
+This is the second job, and stage 1 again for it. These rounds wait for round 5's gate, but not for round 6. They also wait for their own part of the stage 0 bar: two maintainers agree to a pilot. One of the two must be cryobrick, because these rounds use its code. Each round needs a spending cap for AI use. If both jobs can go on, triage goes first.
 
 **Here, agents only read code from projects that said yes.** Old code, or a copy with a planted bug, is usually close to today's code. Letting agents loose on it is close to a real review, and we only review projects that opted in.
 
@@ -69,11 +69,11 @@ In F1 and F2 the agents can't look up the answer either. A bug must be planted b
 
 ### Rounds 7 to 11: open it to other people
 
-These are stages 2 and 3 in PLAN.md, for both jobs. Each job joins once its own gate is passed: round 6 for triage, F3 for finding. They are rough, and the earlier rounds will change them.
+These are stages 2 and 3 in PLAN.md, for both jobs. Each job joins once its own gate is passed: round 6 for triage, F3 for finding. A job that joins later first passes its own conditions in rounds 7, 9 and 11. They are rough, and the earlier rounds will change them.
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|
-| **7. Share the work** | The task server, and the public task list. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, an abandoned task comes back, and the list gives no hint that a private finding exists. For finding, no account gets the same part twice, and a part leaves the list once both accounts have reviewed it |
+| **7. Share the work** | The task server, and the public task list. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same report or the same part of the code twice, an abandoned task comes back, and the list gives no hint that a private finding exists. For finding, a part leaves the list once both accounts have reviewed it |
 | **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
 | **9. Check each other** | Verifying by volunteers, with our server choosing who verifies what, and private reports | Five invited people, one of them with a stake in the project, plus three bad agents we plant | Nobody can pick what they verify, and nobody on the project's stake list is asked to. No false report gets through. No answer about a user's report counts, and no part of the code counts as reviewed, on the lazy agent's word alone. Nothing private leaks. **Gate** |
 | **10. One click** | The setup page | A maintainer who has never seen it | They are live in under 10 minutes without help |
