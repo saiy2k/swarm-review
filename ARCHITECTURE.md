@@ -25,6 +25,7 @@ flowchart LR
 
     A -- "asks for tasks, sends results" --> S
     R -- "asks for tests, sends answers" --> S
+    R -- "downloads code to build it" --> P
     S -- "reads issues and code, sends reports" --> P
     A -- "reads code and the settings file" --> P
     A -- "reads instructions" --> I
@@ -52,7 +53,7 @@ Most projects will never have heard of us, so that is the normal case. A merged 
 | Limit on what we send | Three a week, and no new public report while three have no reply | `max_reports_per_week` |
 | Who speaks for it | People GitHub marks as owner, member or collaborator, and others we recognise when we read the replies | The names under `maintainers` |
 | `already fixed`, `works as intended`, `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page. Until round 11 builds it, a person passes them on |
-| How to stop us | Say so in any reply | `triage: off`. Deleting the file stops code review |
+| How to stop us | Say so in any reply | The same, or `triage: off`. Deleting the file stops code review |
 
 Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project turns triage on again, also if it deletes its settings file later.
 
@@ -62,7 +63,7 @@ Whoever runs the server does these by hand:
 
 - **Adding a project for triage.** Read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until someone has read it again.
 - **Approving a project that sets itself up,** because building it runs the project's own code with internet access.
-- **Reading the replies** in a project without a settings file. Any reply pauses new posts there until someone has read it.
+- **Reading the replies.** In a project without a settings file, any reply pauses new posts until someone has read it.
 - **Posting reports and sending private findings,** until round 11. After that, only the private findings that go by email. The server never gets a mailbox, so a stolen server can't read the replies.
 
 [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) and [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/SECURITY.md) both want security problems by email. SeedSigner counts any bug that could affect users' funds as one. We found no rules on AI reports in either, on 26 December.
@@ -83,7 +84,7 @@ A folder with these files:
 **A fix, if there is one, answers two questions without a model:**
 
 - **Is the cause right?** The test must fail without the fix and pass with it. The fix must change the blamed file or, with `upstream`, only the project's copy of that code, such as in `node_modules`. Without a fix, or a copy there, the report says the cause wasn't checked.
-- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify and weren't closed unsent, and again just before sending. If the fixes can't tell by then, the report links the other finding.
+- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify, and leaves out any that were closed unsent or are fixed by now. It does so again just before sending. If the fixes can't tell then, and the verifiers weren't asked, the report links the other finding.
 
 Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass, and none of the three embit fixes made another's test pass. Fixes written by agents are not tested yet.
 
@@ -119,8 +120,8 @@ stateDiagram-v2
 A stop isn't drawn. A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
 - **Private** is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once and Verify carries on. Only the maintainer can remove it.
-- **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit. If the test can't run there, a person decides.
-- **One severe claim at a time.** Each person can have one unanswered finding in a project that skipped Verify because of them, critical ones included: they marked it private themselves or, if its sender didn't, they said that its reports are about a security problem. The next ones wait. After 30 days without an answer it no longer counts.
+- **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit. If the test can't run there, a person decides. Public findings that were sent are tried again too, so that a bug that comes back isn't taken for a duplicate.
+- **One severe claim at a time.** Each person can have one unanswered finding in a project that skipped Verify, whatever made it private, critical ones included. Their next ones wait. After 30 days without an answer it no longer counts.
 - **If a project stops triage or code review,** the public findings from that job are closed. A waiting private one is still sent once, unless the limit for each person holds it back. Those are not sent later, unless the project turns the job on again.
 - **`minimum_severity`** drops only public findings from reviewing code.
 - **Just before sending,** the test runs once more on the newest commit. If it can't run there, the finding is sent anyway and names the commit it last failed on.
@@ -191,7 +192,7 @@ The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository 
 
 **Instructions come from GitHub, and the server sends only data.** Each kind of task has one page in the same release: `group.md`, `triage.md`, `verify.md` and `find.md`. A hacked server can send a bad task, but it can't rewrite what agents are told to do.
 
-Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. There are two exceptions, and both need the volunteer's explicit permission: the agent's own test, and someone else's test that needs a real device, such as a phone, which our runner doesn't have. They run in a container with no internet and no root access. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. There are two exceptions, and both need the volunteer's explicit permission. The agent's own test may run, in a container with no internet and no root access. Someone else's test may run only if it needs a real device, such as a phone, that our runner doesn't have. How to do that safely is [still to be decided](PLAN.md#still-to-decide), and until then it isn't offered. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## Private findings
 
