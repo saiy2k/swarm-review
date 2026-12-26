@@ -65,9 +65,12 @@ before=$(state)
 base=$(gh pr view "$pr" --json baseRefName --jq .baseRefName)
 git fetch -q origin "+refs/heads/$base:refs/remotes/origin/$base"
 git diff "origin/$base...HEAD" >"$dir/diff.patch"
-# One round if only these documents change, or else up to three. Other .md files, like SKILL.md, tell an agent what to do.
-rounds=1
-if git diff --name-only --no-renames "origin/$base...HEAD" | grep -qvxE '(README|PLAN|ROADMAP|FLOW|ISSUE)\.md|LICENSE'; then rounds=3; fi
+# One round if only these documents change, by 100 lines or fewer, added and removed. Or else up to three.
+# Other .md files, like SKILL.md, tell an agent what to do, so they count as code.
+rounds=$(git diff --numstat --no-renames "origin/$base...HEAD" | awk -F '\t' '
+	$3 !~ /^((README|PLAN|ROADMAP|FLOW|ISSUE)\.md|LICENSE)$/ { code = 1 }
+	{ lines += $1 + $2 }
+	END { print (code || lines > 100) ? 3 : 1 }')
 gh pr view "$pr" --json title,body --jq '"# " + .title + "\n\n" + .body' >"$dir/pull-request.md"
 prompt="$(cat "$skill/$mode.md")
 
