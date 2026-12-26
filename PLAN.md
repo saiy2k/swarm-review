@@ -140,7 +140,7 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
    If the test doesn't fail as claimed, the finding stops here and the sender is told. Duplicates are looked for only after this, and the sender may not be told about them, for the reason given under Risks.
 3. **Verify.** Two agents run by other people separately try to disprove it. The server picks them from people with no stake in the project, and neither sees the other's verdict. If neither can disprove it, it goes on. If both can, it is dropped and logged. If they disagree, a third person's agent, picked the same way, breaks the tie without seeing the first two verdicts. If nobody else is available, it goes on marked as disputed.
 4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private findings use GitHub's private vulnerability reporting, or email if the project has that off. Public findings use GitHub issues or the review page, as the maintainer chose. Under either setting, the review page shows each public finding, but only once it has passed step 3. Issues count towards the weekly limit.
-5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation. An "already known" that points to a private finding is held back, for the reason given under Risks.
+5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation. An answer about a finding that matches a private one is held back, for the reason given under Risks.
 
 **For a user's report**
 
@@ -341,7 +341,7 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 - **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. Passing the sandbox doesn't stop this, because a test can fail without a real bug behind it. So:
   - If the form check or the sandbox fails, the sender hears at once. That says nothing about other findings.
   - Everything that gets further gets the same answer, "received". We say "duplicate" only when the earlier finding is public. This holds in public projects too, because they have private findings too.
-  - If the earlier finding is private, only the maintainer is told about the match, and the new finding becomes private too, so that its cause isn't published. An "already known" answer, and any change in reputation it brings, waits until that finding is public or the maintainer chooses to tell the sender.
+  - If the earlier finding is private, only the maintainer is told about the match, and the new finding becomes private too, so that its cause isn't published. The maintainer's answer, whatever it is, and any change in reputation it brings, waits until the earlier finding is public or the maintainer chooses to tell the sender.
   - A long silence can still be a hint. The weekly limit makes waiting normal, and a finding that Verify drops isn't shown either, which helps but doesn't remove it.
 - **GitHub limits private reports.** One account can send [25 a day across all repositories](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can mark our account as a trusted reporter, which lifts the limit for their project.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
