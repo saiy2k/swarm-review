@@ -84,11 +84,11 @@ A folder with these files:
 **A fix, if there is one, answers two questions without a model:**
 
 - **Is the cause right?** The test must fail without the fix and pass with it. The fix must change the blamed file or, with `upstream`, only the project's copy of that code, such as in `node_modules`. Without a fix, or a copy there, the report says the cause wasn't checked.
-- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify, and leaves out any that were closed unsent or are fixed by now. It does so again just before sending. If the fixes can't tell then, and the verifiers weren't asked, the report links the other finding.
+- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify, and leaves out any that were closed unsent or have been fixed since. It does so again just before sending. If the fixes can't tell then, and the verifiers weren't asked, the report links the other finding.
 
 Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass, and none of the three embit fixes made another's test pass. Fixes written by agents are not tested yet.
 
-**A private finding never runs next to anyone else's patch,** because one patch can watch the other. The server only compares the place, and uses Git to find where an older finding's line is now. A new finding within 20 lines of an open private one becomes private too, and its report names the other.
+**A private finding never runs next to anyone else's patch,** because one patch can watch the other. The server only compares the place, and uses Git to find where an older finding's line is now. A new finding within 20 lines of an open private one becomes private too, and its report names the other if that one was sent.
 
 ### What each task can answer
 
@@ -120,8 +120,8 @@ stateDiagram-v2
 A stop isn't drawn. A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
 - **Private** is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once and Verify carries on. Only the maintainer can remove it.
-- **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit. If the test can't run there, a person decides. Public findings that were sent are tried again too, so that a bug that comes back isn't taken for a duplicate.
-- **One severe claim at a time.** Each person can have one unanswered finding in a project that skipped Verify, whatever made it private, critical ones included. Their next ones wait. After 30 days without an answer it no longer counts.
+- **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit. If the test can't run there, a person decides. Public findings that were sent are tried again too, until their test passes once or the maintainer calls them wrong or intended, so that a bug that comes back isn't taken for a duplicate.
+- **One severe claim at a time.** Each person can have one unanswered finding in a project that they marked private themselves, and one that skipped Verify for another reason, critical ones included. The next of the same kind waits. After 30 days without an answer, a finding no longer counts.
 - **If a project stops triage or code review,** the public findings from that job are closed. A waiting private one is still sent once, unless the limit for each person holds it back. Those are not sent later, unless the project turns the job on again.
 - **`minimum_severity`** drops only public findings from reviewing code.
 - **Just before sending,** the test runs once more on the newest commit. If it can't run there, the finding is sent anyway and names the commit it last failed on.

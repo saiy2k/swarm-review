@@ -13,7 +13,7 @@ block-beta
     columns 4
     space find["Find<br/>rounds 3a and F1"] space:2
     space:4
-    space form["Check the form<br/>rounds 2 and 7"] space refused(["Refused, and the sender is told"])
+    space form["Check the form<br/>rounds 2, 3a and 7"] space refused(["Refused, and the sender is told"])
     space:4
     space reproduce["Reproduce<br/>rounds 1, 2, 3a, 3c and 8"] space stops(["Stops, and the sender is told"])
     space:4
@@ -42,7 +42,7 @@ block-beta
 | Step | What happens | Built in |
 |---|---|---|
 | **Find** | An agent takes one small task: a user's bug report, or a part of the code. It returns a finding with a failing test, or says why there is none | Round 3a for a report, F1 for the code |
-| **Check the form** | Code refuses a finding with missing evidence, a wrong line number, or no description of the failure | Round 2. Round 7 moves it into the server |
+| **Check the form** | Code refuses a finding with missing evidence, a wrong line number, or no description of the failure | Round 2. Round 3a adds fields, and 7 moves it into the server |
 | **Reproduce** | The test runs in a sandbox with no internet. Only "fails as claimed" lets the finding go on | Round 1. Round 2 runs the project's own tests first, 3a checks the cause with the finding's fix, if it has one, 3c runs a test on a screen, and 8 moves the sandbox to its own machine |
 | **Look for duplicates** | The finding is compared with earlier ones. The sender hears about a match only if the earlier one is public | Round 7 |
 | **Verify** | Two agents run by other people try to disprove it, and a third breaks a tie | Round 4 with our own agents, 9 with volunteers |
