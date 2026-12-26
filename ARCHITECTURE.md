@@ -73,7 +73,7 @@ A folder with these files:
 
 | In the folder | What it says | From |
 |---|---|---|
-| `finding.json`: `commit`, `file`, `line`, `code`, `problem`, `command`, `failure` | What [check.sh](check.sh) describes | Round 2, built |
+| `finding.json`: `commit`, `file`, `line`, `code`, `problem`, `command`, `failure` | What [check.rs](src/check.rs) describes | Round 2, built |
 | `test.patch` | Adds the failing test | Round 2, built |
 | `fix.patch` | Changes the code at fault. A finding from a user's report must have one, unless `upstream` is set and that code is outside the project's folder | Round 3a |
 | `finding.json`: `upstream` | The other repository, if the cause is there. `file` and `line` then point to where the project calls it. We send nothing to that repository | Round 3a |
