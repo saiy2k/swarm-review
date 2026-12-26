@@ -210,62 +210,7 @@ People outside the two projects filed these 49 issues between 26 June and 26 Dec
 
 **What this means for triage:** most of these bug reports already give steps or point to the code. Confirming, linking and ranking them should help more than explaining the cause.
 
-<details>
-<summary>All 49 issues, with shortened titles</summary>
-
-| Project | Issue | Title | Kind | How to reproduce |
-|---|---|---|---|---|
-| SeedSigner | [948](https://github.com/SeedSigner/seedsigner/issues/948) | Add CodeQL security checks to CI | Feature | – |
-| SeedSigner | [975](https://github.com/SeedSigner/seedsigner/issues/975) | Custom derivation path accepts no characters | Bug | Emulator, or the device |
-| SeedSigner | [978](https://github.com/SeedSigner/seedsigner/issues/978) | Setup fails on Python 3.14 | Bug | Clean install |
-| SeedSigner | [981](https://github.com/SeedSigner/seedsigner/issues/981) | Dice entry only accepts a joystick click | Feature | – |
-| SeedSigner | [982](https://github.com/SeedSigner/seedsigner/issues/982) | Can't export multisig Taproot xpub | Bug | Code test |
-| SeedSigner | [989](https://github.com/SeedSigner/seedsigner/issues/989) | Add a safety margin to dice rolls | Feature | – |
-| SeedSigner | [997](https://github.com/SeedSigner/seedsigner/issues/997) | SD card or QR | Discussion | – |
-| SeedSigner | [1004](https://github.com/SeedSigner/seedsigner/issues/1004) | Final photo is the least-checked randomness | Bug | Code test; camera part needs the device |
-| SeedSigner | [1006](https://github.com/SeedSigner/seedsigner/issues/1006) | Xpub QR formats are swapped | Bug | Code test |
-| SeedSigner | [1017](https://github.com/SeedSigner/seedsigner/issues/1017) | "Free GLM scan" | Not about the project | – |
-| SeedSigner | [1019](https://github.com/SeedSigner/seedsigner/issues/1019) | Warn if no multisig key matches a loaded seed | Feature | – |
-| SeedSigner | [1024](https://github.com/SeedSigner/seedsigner/issues/1024) | Pin the remaining build inputs | Feature | – |
-| SeedSigner | [1028](https://github.com/SeedSigner/seedsigner/issues/1028) | Fix 4 practical limitations | Feature | – |
-| SeedSigner | [1029](https://github.com/SeedSigner/seedsigner/issues/1029) | Check QR structure before reading it | Feature | – |
-| SeedSigner | [1031](https://github.com/SeedSigner/seedsigner/issues/1031) | Add or edit a passphrase from the seed menu | Feature | – |
-| SeedSigner | [1035](https://github.com/SeedSigner/seedsigner/issues/1035) | Stronger error correction for SeedQRs | Feature | – |
-| SeedSigner | [1037](https://github.com/SeedSigner/seedsigner/issues/1037) | Choose the account number | Feature | – |
-| SeedSigner | [1045](https://github.com/SeedSigner/seedsigner/issues/1045) | Error when a cosigner has no key origin | Bug | Code test |
-| SeedSigner | [1049](https://github.com/SeedSigner/seedsigner/issues/1049) | Rotate the display by 180° | Feature | – |
-| SeedSigner | [1058](https://github.com/SeedSigner/seedsigner/issues/1058) | Error on a malformed signmessage QR | Bug | Code test |
-| SeedSigner | [1062](https://github.com/SeedSigner/seedsigner/issues/1062) | More signmessage edge cases | Bug | Code test |
-| SeedSigner | [1074](https://github.com/SeedSigner/seedsigner/issues/1074) | Address Explorer fails on a custom path | Bug | Code test |
-| SeedSigner | [1081](https://github.com/SeedSigner/seedsigner/issues/1081) | crypto-account multisig QR not recognised | Bug | Code test |
-| SeedSigner | [1084](https://github.com/SeedSigner/seedsigner/issues/1084) | 24-word SeedQR uses the wrong grid size | Bug | Code test |
-| SeedSigner | [1091](https://github.com/SeedSigner/seedsigner/issues/1091) | Settings QR errors on malformed data | Bug | Code test |
-| SeedSigner | [1100](https://github.com/SeedSigner/seedsigner/issues/1100) | Speed up fingerprint matching | Improvement | – |
-| SeedSigner | [1117](https://github.com/SeedSigner/seedsigner/issues/1117) | Keep public keys on the device until spending | Feature | – |
-| SeedSigner | [1119](https://github.com/SeedSigner/seedsigner/issues/1119) | Taproot message signature doesn't verify | Bug | Code test |
-| SeedSigner | [1121](https://github.com/SeedSigner/seedsigner/issues/1121) | BTC Migration Kit compatibility report | Request for testing | – |
-| SeedSigner | [1125](https://github.com/SeedSigner/seedsigner/issues/1125) | Custom paths in address tools | Feature | – |
-| BlueWallet | [8854](https://github.com/BlueWallet/BlueWallet/issues/8854) | Android backup works despite `allowBackup=false` | Bug | Emulator; may need a real phone |
-| BlueWallet | [8857](https://github.com/BlueWallet/BlueWallet/issues/8857) | Last languages hidden behind the navigation bar | Bug | Emulator |
-| BlueWallet | [8860](https://github.com/BlueWallet/BlueWallet/issues/8860) | Multisig Share button cut off | Bug | Emulator |
-| BlueWallet | [8879](https://github.com/BlueWallet/BlueWallet/issues/8879) | Send silently switches to another wallet | Bug | Code test |
-| BlueWallet | [8881](https://github.com/BlueWallet/BlueWallet/issues/8881) | xpub at a short or testnet path imports as legacy | Bug | Code test |
-| BlueWallet | [8882](https://github.com/BlueWallet/BlueWallet/issues/8882) | Same key imported twice doubles the balance | Bug (may be by design) | Code test |
-| BlueWallet | [8884](https://github.com/BlueWallet/BlueWallet/issues/8884) | Watch-only backup drops path and fingerprint | Bug | Code test |
-| BlueWallet | [8895](https://github.com/BlueWallet/BlueWallet/issues/8895) | Copy transaction amounts | Feature | – |
-| BlueWallet | [8958](https://github.com/BlueWallet/BlueWallet/issues/8958) | Several address types in one wallet | Feature | – |
-| BlueWallet | [8974](https://github.com/BlueWallet/BlueWallet/issues/8974) | SOCKS5 proxy setting | Feature | – |
-| BlueWallet | [8975](https://github.com/BlueWallet/BlueWallet/issues/8975) | BIP-353 names for Silent Payments | Feature | – |
-| BlueWallet | [9127](https://github.com/BlueWallet/BlueWallet/issues/9127) | iPhone Duo support | Feature | – |
-| BlueWallet | [9145](https://github.com/BlueWallet/BlueWallet/issues/9145) | Web version offered as a branch | Offer | – |
-| BlueWallet | [9149](https://github.com/BlueWallet/BlueWallet/issues/9149) | Transaction and its fee bump both shown | Bug | Code test with a fake server |
-| BlueWallet | [9160](https://github.com/BlueWallet/BlueWallet/issues/9160) | Make the Android build reproducible | Feature | – |
-| BlueWallet | [9167](https://github.com/BlueWallet/BlueWallet/issues/9167) | Spanish passphrase label is wrong again | Bug | Code test |
-| BlueWallet | [9221](https://github.com/BlueWallet/BlueWallet/issues/9221) | Play Protect's "Learn more" opens BlueWallet | Bug | Real phone |
-| BlueWallet | [9233](https://github.com/BlueWallet/BlueWallet/issues/9233) | Import and restore give wrong addresses in six cases | Bug | Code test |
-| BlueWallet | [9259](https://github.com/BlueWallet/BlueWallet/issues/9259) | Show PayNyms instead of payment codes | Feature | – |
-
-</details>
+The full list of the 49 issues is in [this comment on pull request 11](https://github.com/saiy2k/swarm-review/pull/11#issuecomment-8089266805).
 
 ## Projects by Indian Bitcoiners
 
