@@ -16,7 +16,7 @@ BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects
 |---|---|---|
 | Starts from | The project's code | Bug reports its users already filed |
 | What agents do | Look for a new bug in one part of the code | Work out which reports are the same bug, reproduce it, and find the cause |
-| Who sees it | Private by default, as described below | Every volunteer, because the report is already public |
+| Who sees it | Private by default, as described below | Every volunteer, because the report is already public. Security problems are the exception |
 | What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
 
 The rest is shared: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
@@ -44,7 +44,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
 | How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks |
 | Public task list | Which parts of the code need review, and triage tasks | Every open task, except ones about private findings |
-| What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything, except private findings |
+| What the public sees | How much was reviewed and by whom, and triage reports, with no hint of open findings | Everything, except private findings |
 | After a fix | The maintainer chooses whether to publish | Already public |
 
 **Why private is the default:** a public finding in a live wallet is a set of instructions for thieves. shrincs.review can publish everything because SHRINCS is a draft. Even so, since 17 December it has [paused unsolicited findings](https://shrincs.review/status/) "pending private CVD workflow for third-party crypto libraries" (CVD is coordinated vulnerability disclosure).
@@ -143,11 +143,11 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
 **For a user's report**
 
 1. **Group.** An agent suggests which reports are the same bug. They are linked only after step 3 shows the same cause, because a wrong link hides a real bug.
-2. **Reproduce.** Volunteers try the bug, on the device and version the report names if that matters. There are four answers: reproduced, already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Any answer but "reproduced" counts only when a second person gets the same one. It then goes straight to the maintainer, who decides whether to ask the reporter.
+2. **Reproduce.** Volunteers try the bug, on the device and version the report names if that matters. There are four answers: reproduced, already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Any answer but "reproduced" counts only when a second person gets the same one. It then goes to the maintainer's page, within the weekly limit. Nothing is posted on the issue unless the maintainer says so.
 3. **Find the cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
 4. **Check, deliver and decide.** These are steps 1 to 5 for a finding, with a few differences. In every project, private ones too, the report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
 
-**A public report can't be made secret again.** If the work shows something worse than the report says, that part becomes a private finding, and nothing public mentions it.
+**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. A report that describes a security problem never becomes a public task. If the work shows one later, nothing public mentions it. Either way the steps, the test and the cause become a private finding, in public projects too.
 
 **The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 

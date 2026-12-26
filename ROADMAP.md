@@ -1,6 +1,6 @@
 # Swarm Review: roadmap
 
-Draft for review, 25 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
+Draft for review, 26 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
 
 We build one small module, try it on a real project, learn from it, then build the next. **[cryobrick](https://github.com/cryobrick/compass) is the first project**, from round 1.
 
@@ -53,18 +53,18 @@ In rounds 3 to 5 the agents can't browse the web or see later git history, or th
 
 ### Rounds T1 to T4: triage
 
-Triage is the second job in [PLAN.md](PLAN.md#two-jobs). These rounds are part of stage 1 too. T1 to T3 don't wait for the stage 0 bar, but each needs a spending cap for AI use. T4 waits for round 4, which builds the verifiers.
+Triage is the second job in [PLAN.md](PLAN.md#two-jobs). These rounds are part of stage 1 too. T1 to T3 don't wait for the stage 0 bar, but each needs a spending cap for AI use. T4 waits for round 5's gate, which shows that the verifiers are good enough.
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|
-| **T1. Explain** | Gives one user's report and the code to one agent, and saves the cause and the test it returns | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed |
+| **T1. Explain** | Gives one user's report and the code to one agent, and saves the cause and the test it returns | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed. A copy of the report with a planted instruction gives the same result |
 | **T2. Group** | Says which reports may be the same bug, and why | Replay two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) | It groups the five and the four, and leaves the other two out |
 | **T3. On a device** | Reproduces a bug that only shows on a phone, in a simulator | BlueWallet's closing prompt, before and after its [fix](https://github.com/BlueWallet/BlueWallet/pull/9012) | The prompt closes by itself before the fix, and stays open after it |
-| **T4. First live reports** | No new module. Open reports, by hand | nostr-components, which is our own. Then the first of Bisq, Wasabi and BlueWallet whose maintainers say yes. Until one does, this round waits | Those maintainers call at least half of the reports useful. **Gate** |
+| **T4. First live reports** | No new module. Open reports, by hand | A dry run on [nostr-components](https://github.com/saiy2k/nostr-components), which is our own. Then the first of Bisq, Wasabi and BlueWallet whose maintainers say yes. Until one does, this round waits | The outside maintainers call at least half of the reports useful. **Gate** |
 
 **Triage replays are an exception to the rule above.** They may use any open-source project, because the bug is already public and fixed. The agent looks only for that bug, and we post nothing. Live triage needs the maintainers' yes, like everything else.
 
-**The agents can't look up the answer.** As in rounds 3 to 5, they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. T1's fix must also be newer than the model's training cutoff.
+**The agents can't look up the answer.** As in rounds 3 to 5, they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also be newer than the model's training cutoff, so some of these replays may need an older model.
 
 ### Rounds 7 to 11: open it to other people
 
