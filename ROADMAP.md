@@ -20,7 +20,7 @@ The next round starts only when this one works on the real project.
 | | Replay | Live |
 |---|---|---|
 | What we run on | Old code from just before a public bug was fixed, or a private copy with a bug we plant | Today's code |
-| Which projects | Rounds 1 to 5: any open-source project. F1 and F2: only ones whose maintainers said yes | Only ones whose maintainers said yes |
+| Which projects | Rounds 1 to 5: any open-source project. F1 and F2: only ones whose maintainers said yes | Triage: any with public issues. Finding: only ones whose maintainers said yes |
 | Why | We know the right answer, so we can check our own work | It is the real job |
 | Used in | Rounds 1 to 5, F1 and F2 | Round 6 onwards, and F3 |
 
@@ -36,7 +36,7 @@ This is stage 1 in PLAN.md, for triage, the main job in [PLAN.md](PLAN.md#two-jo
 
 **Rounds 3 to 5 may use any open-source project,** because they replay users' reports whose bug is already public and fixed. The agents look only for that bug, and we post nothing.
 
-**Round 6 waits for the stage 0 bar:** the maintainers of BlueWallet or SeedSigner say yes, and Rob Hamilton isn't already building the same thing. It also waits for round 5's gate, which shows that the verifiers are good enough.
+**Round 6 waits for the stage 0 bar:** Rob Hamilton isn't already building the same thing. It also waits for round 5's gate, which shows that the verifiers are good enough. It needs no yes from the project, because the issues are public.
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|
@@ -47,7 +47,7 @@ This is stage 1 in PLAN.md, for triage, the main job in [PLAN.md](PLAN.md#two-jo
 | **3c. On a screen** | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: a phone app in a simulator, a desktop app on a virtual screen in Docker, a web app in a browser | BlueWallet's closing prompt, before and after its [fix](https://github.com/BlueWallet/BlueWallet/pull/9012). The desktop and web app bugs are still to be picked | Each of the three bugs shows before its fix, and not after it. BlueWallet's prompt, for example, closes by itself before the fix and stays open after it |
 | **4. Disprove** | Two separate agents try to disprove a finding, and a third breaks a tie | Ten findings about users' reports like the ones in round 3: five true ones, and five false ones we write, one of them with a faked test. The reports are still to be picked | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
 | **5. Measure** | Runs everything on users' reports of 20 or more different bugs, and compares the four systems in PLAN.md | Replay reports from BlueWallet, SeedSigner and other open-source projects | The verifier bar in PLAN.md is met. **Gate** |
-| **6. First live reports** | No new module. Open reports, by hand, with at most five reports handed over | The first of BlueWallet and SeedSigner whose maintainers say yes. Until one does, this round waits | Its maintainers call at least half of the reports useful. **Gate** |
+| **6. First live reports** | No new module. Open reports, by hand, with at most five reports handed over | BlueWallet or SeedSigner | Its maintainers call at least half of the reports useful. **Gate** |
 
 **The agents can't look up the answer.** In rounds 3 to 5 they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also have been fixed after the model's training cutoff, so some of these replays may need an older model.
 

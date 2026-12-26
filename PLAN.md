@@ -6,11 +6,13 @@ Draft, 26 December 2026.
 
 ## Goal
 
-BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each get their users' bug reports triaged, and their code reviewed, with a single click. The work is done by a decentralized multi-agent system with independent verification and human-in-the-loop approval. shrincs.review showed that this works for reviewing code.
+BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each get their users' bug reports triaged by default, and their code reviewed with a single click. The work is done by a decentralized multi-agent system with independent verification and human-in-the-loop approval. shrincs.review showed that this works for reviewing code.
 
 ## Two jobs
 
 **Decided 26 December: the network does both, and triage is the main one.** It is built first.
+
+**Decided 26 December: triage starts by default, without asking the project,** because the issues are already public. We follow the project's own rules on AI, and stop if a maintainer asks us to. Looking for new bugs still needs the maintainers' yes.
 
 | | Triage | Find |
 |---|---|---|
@@ -23,7 +25,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 
 ## Current approach
 
-A maintainer installs a GitHub App, volunteers point their own AI agents at the project, other people's agents check what they find, and the maintainer has the final say.
+Triage starts from a project's public issues, and a maintainer installs a GitHub App to get the code reviewed too. Volunteers point their own AI agents at the project, other people's agents check what they find, and the maintainer has the final say.
 
 ## What "decentralized" means here
 
@@ -105,7 +107,7 @@ The code is MIT licensed, so parts can be reused with credit. Don't fork it: it 
 
 1. Click **Install** and choose one repository.
 2. The app opens one pull request with a settings file and a README badge, filled in from the repository.
-3. Merging it turns reviews on. Deleting the file turns them off.
+3. Merging it turns code reviews on. Deleting the file turns them off. Triage of public issues needs no setup.
 
 So it is one click to install and one merge to agree. The merge is worth keeping, because it puts the project's consent on record.
 
@@ -174,7 +176,7 @@ BlueWallet, Blockstream wallet, Bull Bitcoin wallet and Alby are target users, i
 
 ### For triage: BlueWallet and SeedSigner
 
-**Decided 26 December.** Neither of the two has been contacted.
+**Decided 26 December.** We start without asking them.
 
 The counts are bug reports from people outside the project between 26 June and 26 December. Scripts sorted them, a different one for each project, so they are approximate.
 
@@ -222,9 +224,9 @@ Each stage has a bar. If it isn't met, stop there.
 
 ### Stage 0: ask first
 
-Write to Rob Hamilton, to the maintainers of BlueWallet and SeedSigner for triage, and to those of cryobrick, rust-payjoin, Cashu CDK and Alby Hub for finding. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
+Write to Rob Hamilton, and to the maintainers of cryobrick, rust-payjoin, Cashu CDK and Alby Hub for finding. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off. Triage needs no yes.
 
-**Bar:** Rob Hamilton isn't already building the same thing. For triage, BlueWallet or SeedSigner says yes. For finding, two maintainers agree to a pilot. A yes to triage isn't a yes to finding.
+**Bar:** Rob Hamilton isn't already building the same thing. For finding, two maintainers also agree to a pilot.
 
 Rounds 1 to 5 of the [roadmap](ROADMAP.md) can run while we wait for replies. They replay bugs that are already public and fixed, the agents look only for that bug, and we post nothing. Round 6 and the finding rounds wait for this bar.
 
@@ -245,7 +247,7 @@ Rules for a fair test:
 - Record bugs found, false alarms, cost, time, how many reports a person had to read, and how often the claimed severity was wrong.
 - Plant a few prompt-injection attempts in users' reports, and in the code.
 
-Then run it on open reports from BlueWallet or SeedSigner, whichever says yes first, and hand over at most five reports.
+Then run it on open reports from BlueWallet or SeedSigner, and hand over at most five reports.
 
 Once the verifiers have met their bar, do the same for finding, only in repositories whose maintainers said yes: 20 or more bugs, fixed or planted by us, then a live run on cryobrick with at most five findings.
 
@@ -286,7 +288,7 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 
 ## Risks
 
-- **Maintainers are tired of AI reports.** This is the biggest risk, and the reason for stage 0. Never look for new bugs in a project that hasn't opted in, and never post there.
+- **Maintainers are tired of AI reports.** This is the biggest risk, and the reason for stage 0. Never look for new bugs in a project that hasn't opted in, and never post any there. Triage doesn't ask first, so it only adds to reports that users already filed, and each one has to be worth reading.
 - **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: serious private findings are never shared with other volunteers.
 - **A live wallet picks public without thinking it through.** That is what the safeguards above are for.
 - **The setup app could push code.** To open the setup pull request, a GitHub App [needs](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps) the `Contents: write` permission, which also allows pushing code. If our server were hacked, the attacker could push to every wallet that installed the app, wherever branch protection doesn't stop them. A safer option is to open GitHub with the settings file already filled in, which needs no access. It has not been tested.
@@ -323,7 +325,8 @@ Stage 1 can start without these. Stage 2 cannot.
 ## Still to decide
 
 - How to handle claims that a bug is severe or a security problem (before stage 2)
-- Where a project says which of the two jobs it takes (before stage 2)
+- How to judge round 6 if the maintainers don't reply (before round 6)
+- The weekly limit for a project with no settings file, and how it turns triage off (before stage 2)
 - When to design the private setting, and how triage works with it (before the first private project)
 - Whether setup uses a GitHub App or a filled-in link (before stage 3)
 - Whether two reviewers for each part of the code are enough (before stage 4)
