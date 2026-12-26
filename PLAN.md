@@ -42,7 +42,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | Best for | Live wallets, nodes and libraries | Drafts and specifications that hold nobody's money |
 | Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox |
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
-| How the maintainer gets findings | Always GitHub's private vulnerability reporting. Triage reports go to the maintainer's page | GitHub issues or our review page. The maintainer picks |
+| How the maintainer gets findings | Always GitHub's private vulnerability reporting. Triage reports go to the maintainer's page | GitHub issues or our review page. The maintainer picks. Triage reports are always GitHub issues or comments |
 | Public task list | Which parts of the code need review, and triage tasks | Every open task, except ones about private findings |
 | What the public sees | How much was reviewed and by whom, and the triage reports the maintainer posts, with no hint of open findings | Everything, except private findings |
 | After a fix | The maintainer chooses whether to publish | Already public |
@@ -113,7 +113,7 @@ scope: [src/]
 out_of_scope: [tests/, examples/]
 test_command: cargo test
 visibility: private   # or public
-report_to: page       # the default, or issues. Used only for findings in public projects
+report_to: page       # the default, or issues. Only for public projects, and not for triage reports
 max_reports_per_week: 3
 minimum_severity: medium
 # server: https://review.example.org   # only for self-hosting
@@ -122,7 +122,7 @@ minimum_severity: medium
 **For the volunteer**
 
 1. Look at the public task list to see what needs doing, then click the badge and copy one line into a coding agent.
-2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, work on a user's report, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
+2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, group users' reports, work on one of them, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
 3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test. A user's report ends in a finding too, or in one of the three other answers below.
 
 **For a finding**
@@ -368,6 +368,7 @@ Stage 1 can start without these. Stage 2 cannot.
 ## Still to decide
 
 - How to handle severity claims (before stage 2)
+- Who checks users' reports for security problems before they go on a private project's public task list: the maintainer or volunteers (before stage 2)
 - Whether a project can choose only one of the two jobs (before stage 3)
 - Whether setup uses a GitHub App or a filled-in link (before stage 3)
 - Whether two reviewers for each part of the code are enough (before stage 4)

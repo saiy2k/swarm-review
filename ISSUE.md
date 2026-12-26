@@ -18,3 +18,4 @@
 - **Minor:** PLAN.md doesn't say where a triage report waits among findings when the weekly limit is full. Findings wait "most serious first", and a triage report has no severity. It matters when the queue is built.
 - **Minor:** PLAN.md has no way to deliver a private finding to a project with GitHub's private reporting off, like BlueWallet. It matters when round 9 automates private reports.
 - **Minor:** stage 1 in PLAN.md doesn't mention round T4, its live run for triage, and no document says how many reports T4 may hand over. It matters before T4 starts.
+- **Minor:** no round in ROADMAP.md tries "already fixed", "works as intended" and "couldn't reproduce", the second person's check of these answers, or leaving out feature requests. It matters before T4 starts.
