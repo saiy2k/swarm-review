@@ -1,6 +1,6 @@
 # Swarm Review: roadmap
 
-Draft for review, 25 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
+Draft for review, 26 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
 
 We build one small module, try it on a real project, learn from it, then build the next. **[cryobrick](https://github.com/cryobrick/compass) is the first project**, from round 1.
 
@@ -20,15 +20,15 @@ The next round starts only when this one works on the real project.
 | | Replay | Live |
 |---|---|---|
 | What we run on | Old code from just before a public bug was fixed, or a private copy with a bug we plant | Today's code |
-| Which projects | Rounds 1 and 2: any open-source project. From round 3: only ones whose maintainers said yes | Only ones whose maintainers said yes |
+| Which projects | Rounds 1 and 2, and T1 to T3: any open-source project. From round 3: only ones whose maintainers said yes | Only ones whose maintainers said yes |
 | Why | We know the right answer, so we can check our own work | It is the real job |
-| Used in | Rounds 1 to 5 | Round 6 onwards |
+| Used in | Rounds 1 to 5, and T1 to T3 | Round 6 onwards, and T4 |
 
 **If a replay finds something new:** old code shares most of its lines with today's code, so an agent may find a bug that is still there. We stop, keep it out of this repository and out of any published results, and a person reports it the way that project's security policy asks.
 
 ## The rounds
 
-The [flow chart](FLOW.md#the-order-we-build-in) shows all eleven rounds in order.
+The [flow chart](FLOW.md#the-order-we-build-in) shows rounds 1 to 11 in order. The triage rounds, T1 to T4, have their own table below.
 
 ### Rounds 1 to 6: are the findings any good?
 
@@ -51,17 +51,32 @@ In rounds 3 to 5 the agents can't browse the web or see later git history, or th
 
 **Needed first:** Docker before round 1, and `jq` before round 2. The stage 0 bar and a spending cap for AI use before round 3.
 
+### Rounds T1 to T4: triage
+
+Triage is the second job in [PLAN.md](PLAN.md#two-jobs). These rounds are part of stage 1 too. T1 to T3 don't wait for the stage 0 bar, but each needs a spending cap for AI use. T4 waits for round 5's gate, which shows that the verifiers are good enough.
+
+| Round | Module | Real project to try it on | It works when |
+|---|---|---|---|
+| **T1. Find from a report** | Find, with a user's report as its input. Gives the report and the code to one agent, and saves the finding it returns, with the cause and a failing test | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed. A copy of the report with a planted instruction gives the same result |
+| **T2. Group** | Says which reports may be the same bug, and why | Replay two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) | It groups the five and the four, and leaves the other two out |
+| **T3. On a screen** | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: a phone app in a simulator, a desktop app on a virtual screen in Docker, a web app in a browser | BlueWallet's closing prompt, before and after its [fix](https://github.com/BlueWallet/BlueWallet/pull/9012). The desktop and web app bugs are still to be picked | Each of the three bugs shows before its fix, and not after it. BlueWallet's prompt, for example, closes by itself before the fix and stays open after it |
+| **T4. First live reports** | No new module. Open reports, by hand | The first of BlueWallet and SeedSigner whose maintainers say yes. Until one does, this round waits | Its maintainers call at least half of the reports useful. **Gate** |
+
+**Triage replays are an exception to the rule that, from round 3 on, agents only read code from projects that said yes.** They may use any open-source project, because the bug is already public and fixed. The agent looks only for that bug, and we post nothing. Live triage needs the maintainers' yes, like everything else.
+
+**The agents can't look up the answer.** As in rounds 3 to 5, they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also be newer than the model's training cutoff, so some of these replays may need an older model.
+
 ### Rounds 7 to 11: open it to other people
 
-These are stages 2 and 3 in PLAN.md. They are rough, and rounds 1 to 6 will change them.
+These are stages 2 and 3 in PLAN.md, for both jobs. Each job joins once its own gate is passed: round 6 for finding, T4 for triage. They are rough, and the earlier rounds will change them.
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|
-| **7. Share the work** | The task server, and a public list of open tasks. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same part twice, a part leaves the list once both accounts have reviewed it, and an abandoned task comes back. For a private project, the list gives no hint that a finding exists |
+| **7. Share the work** | The task server, and a public list of the parts of the code that need review. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same part twice, a part leaves the list once both accounts have reviewed it, and an abandoned task comes back. The list gives no hint that a private finding exists |
 | **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
 | **9. Check each other** | Verifying by volunteers, with our server choosing who verifies what, and private reports | Five invited people, one of them with a stake in the project, plus three bad agents we plant | Nobody can pick what they verify, and nobody on the project's stake list is asked to. No false report gets through, no part counts as reviewed on the lazy agent's word alone, and nothing private leaks. **Gate** |
 | **10. One click** | The setup page | A maintainer who has never seen it | They are live in under 10 minutes without help |
-| **11. Run by itself** | Automatic reports, one-word answers and public pages. Public projects pick GitHub issues or the review page | Three projects, at least one public and using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
+| **11. Run by itself** | Automatic reports, one-word answers and public pages. Projects pick GitHub issues or the review page | Three projects, at least one using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
 
 ## What each round taught us
 
