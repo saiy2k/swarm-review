@@ -9,7 +9,7 @@ defaults="gemini fable"
 # One line for each reviewer, which gets $prompt and prints its answer. Its own settings must make it read-only.
 ask() {
 	case "$1" in
-	gemini) agy --add-dir "$dir" --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$prompt" </dev/null ;;
+	gemini) agy --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$prompt" </dev/null ;;
 	fable) from_claude fable-reviewer ;;
 	gpt) printf '%s\n' "$prompt" | codex exec --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --sandbox read-only --ephemeral - ;;
 	esac
@@ -53,16 +53,14 @@ mode=$1
 pr=$2
 shift 2
 
-# The reviewers get $dir, which the system cleans up. Only Claude reads $answers and $private, which are locked while they run.
-dir=${TMPDIR:-/tmp}
-dir=${dir%/}/second-opinion-$(basename "$PWD")-$pr
+# The reviewers get $dir. Only Claude reads $answers and $private, which are locked while they run.
+dir=var/second-opinion/$pr
 answers=$dir/answers
-private=var/second-opinion/$pr
-mkdir -p "$dir" "$private"
-chmod 700 "$dir" "$private"
+private=$dir/private.md
 mkdir -p "$answers"
-chmod 700 "$answers"
-touch "$answers/verdicts.md" "$private/private.md"
+touch "$private"
+chmod u+rwX "$answers" "$private"
+touch "$answers/verdicts.md"
 
 if [ "$mode" = check ]; then
 	last=$(gh pr view "$pr" --json headRefOid --jq .headRefOid)
@@ -74,7 +72,7 @@ if [ "$mode" = check ]; then
 	exit
 fi
 
-verdicts=$(cat "$answers/verdicts.md" "$private/private.md")
+verdicts=$(cat "$answers/verdicts.md" "$private")
 if [ "$mode" = discuss ]; then
 	reviewers=$(printf '%s\n' "$verdicts" | awk -F ' *[|] *' '$5 == "open" { split($2, id, /[-.]/); print id[2] }' | sort -u)
 	[ -n "$reviewers" ] || die "No verdict is open."
@@ -90,7 +88,7 @@ state() {
 	gh pr view "$pr" --json headRefOid --jq .headRefOid || die "gh failed."
 	git rev-parse HEAD
 	git status --porcelain
-	cksum "$answers/verdicts.md" "$private/private.md"
+	cksum "$answers/verdicts.md" "$private"
 }
 before=$(state)
 [ "$(git rev-parse HEAD)" = "$(echo "$before" | head -n 1)" ] && [ -z "$(git status --porcelain)" ] ||
@@ -113,7 +111,7 @@ rounds=$(git diff --numstat --no-renames "$from" HEAD | awk -F '\t' '
 
 # A read-only reviewer can still read any file, so until all have ended, nobody may read an answer, or a log that could hold one.
 held=$(mktemp -d)
-trap 'rm -rf "$held"; chmod 700 "$answers" "$private"' EXIT
+trap 'rm -rf "$held"; chmod u+rwX "$answers" "$private"' EXIT
 chmod 0 "$answers" "$private"
 exec 3>&2
 for name in $reviewers; do
@@ -123,7 +121,7 @@ for name in $reviewers; do
 done
 wait
 chmod 644 "$held"/*.md "$held"/*.log
-chmod 700 "$answers" "$private"
+chmod u+rwX "$answers" "$private"
 
 after=$(state)
 [ "$after" = "$before" ] || die "The pull request, the checkout, or the verdicts changed during the run, so no answer was saved."

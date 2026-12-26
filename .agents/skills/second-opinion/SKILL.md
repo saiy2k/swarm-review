@@ -13,7 +13,7 @@ Work in a clean checkout of the pull request's branch. Only review a branch of t
 .agents/skills/second-opinion/review.sh check <PR>
 ```
 
-[`review.sh`](review.sh) lists the reviewers. Name them only if the user asks for other ones than the default. If they ask for 3 models, name the first three in the list. It prints where it saves the answers: `<answers>` below is that folder, which the system cleans up.
+[`review.sh`](review.sh) lists the reviewers. Name them only if the user asks for other ones than the default. If they ask for 3 models, name the first three in the list. It saves the answers in `var/second-opinion/<PR>/answers`.
 
 Start each command in the background, and change nothing until it ends. When it says to start `fable-reviewer`, do so in the background, give it the rows it prints and nothing about the other reviewers, and send its whole answer, unchanged, with the command it prints, never from a file, because the others could read one. Then check whether it asks once more, which means that it refused the answer. If Fable gives no answer, or this session has no `fable-reviewer`, send an empty one each time, and don't use another subagent. If the pull request changed during the run, pull and run it again. If a reviewer failed twice, tell the user, and never switch to another model yourself.
 
@@ -22,7 +22,7 @@ Start each command in the background, and change nothing until it ends. When it 
 `find` ends by saying how many rounds this pull request gets at most.
 
 1. Run `find`, and read every answer. Reproduce each critical or major finding: it is only a claim, and so is its severity.
-2. Add a row for each finding to `<answers>/verdicts.md`. Never delete a row.
+2. Add a row for each finding to `var/second-opinion/<PR>/answers/verdicts.md`. Never delete a row.
 
    `| 1-gemini.2 | major | fix | open | <the finding> | <why> |`
 
@@ -32,7 +32,7 @@ Start each command in the background, and change nothing until it ends. When it 
 
 ## Finish
 
-1. This must print nothing: `grep -E '\| (fix|open) \|' <answers>/verdicts.md var/second-opinion/<PR>/private.md`. If a reviewer failed, make the verdict of every `open` row `asked`, and its state `not discussed`.
+1. This must print nothing: `grep -E '\| (fix|open) \|' var/second-opinion/<PR>/answers/verdicts.md var/second-opinion/<PR>/private.md`. If a reviewer failed, make the verdict of every `open` row `asked`, and its state `not discussed`.
 2. Add the `noted` rows of `verdicts.md` to `ISSUE.md`, under `## Review notes`, and push. Leave the numbers out, here and in the comment, because a gap shows that something is private.
 3. Run `check`. If the last commit was not reviewed, tell the user, and say what changed since the reviewed one.
 4. Ask the user before you comment on the pull request with `verdicts.md`. Report what was fixed, what waits for them, and everything in `private.md`. Do not merge.
