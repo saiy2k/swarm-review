@@ -43,7 +43,7 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox |
 | High and critical findings | Sandbox test, then straight to the maintainer | Verified by agents like the rest, then a person must confirm |
 | How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks |
-| Public task list | Only which parts of the code need review | Every open task, except ones about private findings |
+| Public task list | Which parts of the code need review, and triage tasks | Every open task, except ones about private findings |
 | What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything, except private findings |
 | After a fix | The maintainer chooses whether to publish | Already public |
 
@@ -93,7 +93,7 @@ The code is MIT licensed, so parts can be reused with credit. Don't fork it: it 
 | **Metabase's Repro-Bot** | [One agent that reproduces a reported issue](https://metabase.com/blog/reprobot-github-issue-triage-agent), writes a failing test and points to the likely code. MIT licensed, and built for one company's app. It doesn't group reports, and nobody else's agent checks it |
 | **OpenAI's Patch the Planet** and similar | [Company-run, with engineers checking findings](https://www.eweek.com/news/openai-patch-the-planet-open-source-security/). Not open to volunteers |
 
-**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask them first. Only rounds 1 and 2 of the [roadmap](ROADMAP.md) may start while we wait. If they are already working on it, contributing the private workflow there beats competing.
+**Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask them first. Only rounds 1 and 2 of the [roadmap](ROADMAP.md), and triage replays, may start while we wait. If they are already working on it, contributing the private workflow there beats competing.
 
 **What would be ours:** one click for any project, on the maintainer's terms: they opt in, set the limits, choose public or private, and get findings that have been reproduced.
 
@@ -122,7 +122,7 @@ minimum_severity: medium
 **For the volunteer**
 
 1. Look at the public task list to see what needs doing, then click the badge and copy one line into a coding agent.
-2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
+2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, work on a user's report, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
 3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test.
 
 **For a finding**
@@ -143,9 +143,9 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
 **For a user's report**
 
 1. **Group.** An agent suggests which reports are the same bug. They are linked only after step 3 shows the same cause, because a wrong link hides a real bug.
-2. **Reproduce.** Volunteers try the bug, on the device and version the report names if that matters. There are four answers: reproduced, already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for.
+2. **Reproduce.** Volunteers try the bug, on the device and version the report names if that matters. There are four answers: reproduced, already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Any answer but "reproduced" counts only when a second person gets the same one. It then goes straight to the maintainer, who decides whether to ask the reporter.
 3. **Find the cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
-4. **Verify, deliver and decide.** These are steps 3 to 5 for a finding. The maintainer gets one report, with every original report linked as evidence.
+4. **Check, deliver and decide.** These are steps 1 to 5 for a finding, with a few differences. In every project, private ones too, the report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
 
 **A public report can't be made secret again.** If the work shows something worse than the report says, that part becomes a private finding, and nothing public mentions it.
 
@@ -177,9 +177,19 @@ These came up while planning and look like good early candidates:
 | rust-payjoin | Rust, small, private reporting is on. It already asks contributors to run an AI review, and has written review criteria | No agent-driven pull requests |
 | Cashu CDK | Rust, private reporting is on, has agent instructions | Handles real money, so keep it private |
 | Alby Hub | Private reporting is on, has agent instructions | Written in Go |
-| [bisq-mobile](https://github.com/bisq-network/bisq-mobile) | Kotlin, private reporting is on, has agent instructions and many tests. It fits both jobs: it gets [thin user reports](https://github.com/bisq-network/bisq-mobile/issues/2057), and its maintainer welcomed [a bug found by an agent](https://github.com/bisq-network/bisq-mobile/issues/2098) | Bisq has [paused routine review](https://bisq.network/blog/open-source-development-in-the-age-of-ai/) of new contributors' pull requests. Few user reports reach its GitHub issues |
+| [bisq-mobile](https://github.com/bisq-network/bisq-mobile) | Kotlin, private reporting is on, has agent instructions and many tests. Its maintainer welcomed [a bug found by an agent](https://github.com/bisq-network/bisq-mobile/issues/2098) | Bisq has [paused routine review](https://bisq.network/blog/open-source-development-in-the-age-of-ai/) of new contributors' pull requests. For finding only, because few user reports reach its GitHub issues |
 
-cryobrick had no GitHub issues on 26 December, so it suits finding only.
+### Test projects for triage
+
+**Decided 26 December: Bisq's desktop apps, Wasabi and BlueWallet.** cryobrick had no GitHub issues to triage. None of the three has been contacted.
+
+The counts are bug reports from people outside the project between 26 June and 26 December. A script sorted them, so they are approximate.
+
+| Project | Reports | Without numbered steps | Why | Watch out for |
+|---|---|---|---|---|
+| Bisq, [version 1](https://github.com/bisq-network/bisq) and [version 2](https://github.com/bisq-network/bisq2) | 47 | 38 | Java. Five people reported one memory bug within three weeks. Its [AI policy](https://github.com/bisq-network/bisq/blob/HEAD/AI_POLICY.md) allows AI tools if their use is disclosed | Routine review of new contributors' pull requests is paused |
+| [Wasabi](https://github.com/WalletWasabi/WalletWasabi) | 58 | 52 | C#. The vaguest reports: some are an empty form or only an error message | Some reports may be too empty to act on |
+| [BlueWallet](https://github.com/BlueWallet/BlueWallet) | 32 | 20 | TypeScript. Four people reported one bug within a week | It is a phone app, so some bugs need a simulator. Private reporting on GitHub is off, so security problems go by email |
 
 ## Projects by Indian Bitcoiners
 
@@ -236,15 +246,17 @@ Each stage has a bar. If it isn't met, stop there.
 
 ### Stage 0: ask first
 
-Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu CDK and Alby Hub. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
+Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu CDK and Alby Hub, and for triage to Bisq, Wasabi and BlueWallet. Ask whether they would choose public or private, how many reports a week they would read, and what would make them switch it off.
 
 **Bar:** two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing.
 
 Rounds 1 and 2 of the [roadmap](ROADMAP.md) can run while we wait for replies, because they are cheap and no agent looks for bugs. Round 3 waits for this bar.
 
+Triage replays, rounds T1 to T3, can run too. They use bugs that are already public and fixed, the agent looks only for that bug, and we post nothing.
+
 ### Stage 1: prove the findings are good
 
-No website and no app. Run the pipeline by script on 20 or more known bugs, already fixed or planted by us, in repositories whose maintainers said yes. Compare:
+No website and no app. Run the pipeline by script on 20 or more known bugs, already fixed or planted by us, in repositories whose maintainers said yes. Only [triage replays](ROADMAP.md#rounds-t1-to-t4-triage) may use other projects. Compare:
 
 1. One agent
 2. One agent with the same budget as system 4
@@ -257,7 +269,7 @@ Rules for a fair test:
 - A person checks any finding outside the answer key before it counts as a false alarm. It may be a real bug.
 - Try a different model for one of the verifiers. Two agents on the same model share blind spots.
 - Record bugs found, false alarms, cost, time, how many reports a person had to read, and how often the claimed severity was wrong.
-- Plant a few prompt-injection attempts in the code.
+- Plant a few prompt-injection attempts in the code, and in users' reports.
 
 Then run it on cryobrick, if its maintainers agree, and hand over at most five findings.
 
@@ -298,7 +310,7 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 
 ## Risks
 
-- **Maintainers are tired of AI reports.** This is the biggest risk, and the reason for stage 0. Never review a project that hasn't opted in.
+- **Maintainers are tired of AI reports.** This is the biggest risk, and the reason for stage 0. Never look for new bugs in a project that hasn't opted in, and never post there.
 - **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: serious private findings are never shared with other volunteers.
 - **A live wallet picks public without thinking it through.** That is what the safeguards above are for.
 - **The setup app could push code.** To open the setup pull request, a GitHub App [needs](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps) the `Contents: write` permission, which also allows pushing code. If our server were hacked, the attacker could push to every wallet that installed the app, wherever branch protection doesn't stop them. A safer option is to open GitHub with the settings file already filled in, which needs no access. It has not been tested.
@@ -313,7 +325,7 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 - **A self-hosted project puts the sandbox and the server on one machine.** A test that escapes the sandbox could then reach the unfixed findings and the server's GitHub credentials. The self-host instructions must ask for two machines.
 - **Someone runs a fake server.** Its join line could send a volunteer's agent harmful tasks, or collect findings on a project that never opted in. Checking the settings file catches a server the project didn't name. It doesn't help if the attacker owns the repository, or if the join line leaves the check out, so the check can't depend on the join line alone.
 - **Hostile text inside a repository.** Treat all of it as data. Agents get no secrets.
-- **Hostile or private text in a user's report.** Anyone can write one. Volunteers never open its files or links, use only throwaway wallets, and keep the reporter's addresses and contact details out of our report.
+- **Hostile or private text in a user's report.** Anyone can write one, and strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues. Treat all of it as data. Read attached logs as plain text, and open no other file or link. Use only throwaway wallets, and keep the reporter's addresses and contact details out of our report.
 - **Too few reports to triage.** In the six months to 26 December, people outside the projects filed about seven issues a week across BlueWallet, ZEUS, Bull Bitcoin, Alby Hub and bisq-mobile together, feature requests included. The network needs many projects, or their backlogs.
 - **AI companies may block security work.** Rob Hamilton [reported being blocked by OpenAI](https://cryptobriefing.com/openai-blocks-bitcoin-security-researcher/). Support several models.
 - **It becomes a service that needs running.** Stages 0 to 2 are useful even if the project stops there.
@@ -327,6 +339,7 @@ Stage 1 can start without these. Stage 2 cannot.
 - The task server's calls, and sign-in
 - The instructions an outside agent follows, and how it knows they are genuine, including on a self-hosted server
 - How code is split into tasks
+- How a cause in another repository, or a bug that only a device shows, gets through the form check and the sandbox
 - How we find out who has a stake in a project, and who keeps that list
 - A threat model covering the sandbox, private findings and fake accounts
 - How a project announces and pays a prize. This one can wait until stage 3. The simplest start is for the maintainer to pay the finder directly, so we never hold any money. The safeguards already say when a prize can be announced
