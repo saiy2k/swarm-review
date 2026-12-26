@@ -8,7 +8,7 @@ Decentralized means that anyone can join with their own agent, and nobody checks
 
 Swarm Review's main job is triage: turning the bug reports users have already filed into one clear report, with the cause and a failing test. Its second job is finding new bugs. Neither works from start to end yet.
 
-This project is at an early stage. Read the [project plan](PLAN.md) and the [roadmap](ROADMAP.md).
+This project is at an early stage. Read the [project plan](PLAN.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md).
 
 So far two pieces work, and both jobs need them. With Docker running and `jq` installed, the scripts in `replays/` try them on real bugs that are already fixed.
 
