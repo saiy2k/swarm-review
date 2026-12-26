@@ -28,7 +28,7 @@ The next round starts only when this one works on the real project.
 
 ## The rounds
 
-The [flow chart](FLOW.md#the-order-we-build-in) shows all eleven rounds in order.
+The [flow chart](FLOW.md#the-order-we-build-in) shows rounds 1 to 11 in order. The triage rounds, T1 to T4, have their own table below.
 
 ### Rounds 1 to 6: are the findings any good?
 
@@ -51,9 +51,22 @@ In rounds 3 to 5 the agents can't browse the web or see later git history, or th
 
 **Needed first:** Docker before round 1, and `jq` before round 2. The stage 0 bar and a spending cap for AI use before round 3.
 
+### Rounds T1 to T4: triage
+
+Triage is the second job in [PLAN.md](PLAN.md#two-jobs). These rounds are part of stage 1 too, and can run beside rounds 3 to 6.
+
+| Round | Module | Real project to try it on | It works when |
+|---|---|---|---|
+| **T1. Explain** | Gives one user's report and the code to one agent, and saves the cause and the test it returns | Replay bisq-mobile's [profile error](https://github.com/bisq-network/bisq-mobile/issues/2057), a log with no version, device or steps, on the code from just before the [fix](https://github.com/bisq-network/bisq-mobile/pull/2072) | Its test goes through rounds 1 and 2 with no hand editing, and it names the code that the fix changed. If it can't, it names the missing detail to ask for |
+| **T2. Group** | Says which reports are the same bug, and why. Findings use it to check for duplicates | Replay BlueWallet's four October reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), with [another co-signing report](https://github.com/BlueWallet/BlueWallet/issues/9143) that isn't the same bug | It links the four and leaves the fifth out |
+| **T3. On a device** | Reproduces a bug that only shows on a phone, in a simulator | The same BlueWallet bug, before and after its [fix](https://github.com/BlueWallet/BlueWallet/pull/9012) | The prompt closes by itself before the fix, and stays open after it |
+| **T4. First live reports** | No new module. Open reports, by hand | nostr-components, which is our own, then bisq-mobile if its maintainers say yes | bisq-mobile's maintainers call at least half of the reports useful. **Gate** |
+
+**Triage replays are an exception to the rule above.** They may use any open-source project, because the bug is already public and fixed. The agent looks only for that bug, and we post nothing. Live triage needs the maintainers' yes, like everything else.
+
 ### Rounds 7 to 11: open it to other people
 
-These are stages 2 and 3 in PLAN.md. They are rough, and rounds 1 to 6 will change them.
+These are stages 2 and 3 in PLAN.md, for both jobs. They are rough, and the earlier rounds will change them.
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|

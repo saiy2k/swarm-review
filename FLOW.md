@@ -51,6 +51,8 @@ block-beta
 | **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
+A user's bug report takes the same path from Verify on. [How it works][how] describes the steps before that, for a user's report.
+
 The dotted arrows on the left are for high and critical private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software.
 
 The other rounds build what surrounds this path. Round 5 measures it, round 7 hands out the tasks, and round 10 is the setup page.
@@ -72,6 +74,8 @@ flowchart LR
 
 The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 waits for the bar of [stage 0][s0]: two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing. One of the two must be cryobrick, and there must be a spending cap for AI use.
 
+The triage rounds, T1 to T4, can run beside rounds 3 to 6. They are in the [roadmap][triage], not in this chart.
+
 | Round | What it builds | Described in |
 |---|---|---|
 | **1. Reproduce** | Runs one finding's test in a sandbox and gives one of three answers | [Roadmap][early], [stage 1][s1] |
@@ -89,6 +93,7 @@ The six-sided boxes are gates: if the bar isn't met, we stop there. Round 3 wait
 [how]: PLAN.md#how-it-works
 [risks]: PLAN.md#risks
 [early]: ROADMAP.md#rounds-1-to-6-are-the-findings-any-good
+[triage]: ROADMAP.md#rounds-t1-to-t4-triage
 [late]: ROADMAP.md#rounds-7-to-11-open-it-to-other-people
 [s0]: PLAN.md#stage-0-ask-first
 [s1]: PLAN.md#stage-1-prove-the-findings-are-good

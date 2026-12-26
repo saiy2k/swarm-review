@@ -2,11 +2,24 @@
 
 **Many agents check. You decide.** One-click agent review for Bitcoin projects.
 
-Draft, 25 December 2026.
+Draft, 26 December 2026.
 
 ## Goal
 
 BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects can each replicate what shrincs.review did, with a single click: a decentralized multi-agent system with independent verification and human-in-the-loop approval.
+
+## Two jobs
+
+**Decided 26 December: the network does both.**
+
+| | Find | Triage |
+|---|---|---|
+| Starts from | The project's code | Bug reports its users already filed |
+| What agents do | Look for a new bug in one part of the code | Work out which reports are the same bug, reproduce it, and find the cause |
+| Who sees it | Private by default, as described below | Every volunteer, because the report is already public |
+| What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
+
+The rest is shared: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
 
 ## Current approach
 
@@ -77,6 +90,7 @@ The code is MIT licensed, so parts can be reused with credit. Don't fork it: it 
 |---|---|
 | **shrincs.review** | Public findings, one subject. It already reviews a few outside repositories, so it could become this |
 | **Bitcoin Red Team** | A central team that [scanned 501 projects and reported 7,958 findings, 24.7% of them reproduced](https://parameter.io/ai-powered-security-audit-uncovers-nearly-8000-potential-flaws-in-bitcoin-ecosystem/). Private reports, but projects did not opt in. It [plans to open-source its tool](https://www.opensourceforu.com/2026/08/bitcoin-red-team-to-open-source-ai-security-harness-after-major-audit/); no release was found as of 24 December |
+| **Metabase's Repro-Bot** | [One agent that reproduces a reported issue](https://metabase.com/blog/reprobot-github-issue-triage-agent), writes a failing test and points to the likely code. MIT licensed, and built for one company's app. It doesn't group reports, and nobody else's agent checks it |
 | **OpenAI's Patch the Planet** and similar | [Company-run, with engineers checking findings](https://www.eweek.com/news/openai-patch-the-planet-open-source-security/). Not open to volunteers |
 
 **Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner. Ask them first. Only rounds 1 and 2 of the [roadmap](ROADMAP.md) may start while we wait. If they are already working on it, contributing the private workflow there beats competing.
@@ -126,6 +140,15 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
 4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private findings use GitHub's private vulnerability reporting. Public findings use GitHub issues or the review page, as the maintainer chose. Under either setting, the review page shows each public finding once it has passed step 2. Only findings that have also been through step 3 become issues, and issues count towards the weekly limit.
 5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation. An "already known" that points to a private finding is held back, for the reason given under Risks.
 
+**For a user's report**
+
+1. **Group.** An agent suggests which reports are the same bug. They are linked only after step 3 shows the same cause, because a wrong link hides a real bug.
+2. **Reproduce.** Volunteers try the bug, on the device and version the report names if that matters. There are four answers: reproduced, already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for.
+3. **Find the cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
+4. **Verify, deliver and decide.** These are steps 3 to 5 for a finding. The maintainer gets one report, with every original report linked as evidence.
+
+**A public report can't be made secret again.** If the work shows something worse than the report says, that part becomes a private finding, and nothing public mentions it.
+
 **The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 
 **One "nothing found" is not enough.** Nothing checks that answer, so a part leaves the list only after two different people have reviewed it.
@@ -154,6 +177,9 @@ These came up while planning and look like good early candidates:
 | rust-payjoin | Rust, small, private reporting is on. It already asks contributors to run an AI review, and has written review criteria | No agent-driven pull requests |
 | Cashu CDK | Rust, private reporting is on, has agent instructions | Handles real money, so keep it private |
 | Alby Hub | Private reporting is on, has agent instructions | Written in Go |
+| [bisq-mobile](https://github.com/bisq-network/bisq-mobile) | Kotlin, private reporting is on, has agent instructions and many tests. It fits both jobs: it gets [thin user reports](https://github.com/bisq-network/bisq-mobile/issues/2057), and its maintainer welcomed [a bug found by an agent](https://github.com/bisq-network/bisq-mobile/issues/2098) | Bisq has [paused routine review](https://bisq.network/blog/open-source-development-in-the-age-of-ai/) of new contributors' pull requests. Few user reports reach its GitHub issues |
+
+cryobrick had no GitHub issues on 26 December, so it suits finding only.
 
 ## Projects by Indian Bitcoiners
 
@@ -287,6 +313,8 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 - **A self-hosted project puts the sandbox and the server on one machine.** A test that escapes the sandbox could then reach the unfixed findings and the server's GitHub credentials. The self-host instructions must ask for two machines.
 - **Someone runs a fake server.** Its join line could send a volunteer's agent harmful tasks, or collect findings on a project that never opted in. Checking the settings file catches a server the project didn't name. It doesn't help if the attacker owns the repository, or if the join line leaves the check out, so the check can't depend on the join line alone.
 - **Hostile text inside a repository.** Treat all of it as data. Agents get no secrets.
+- **Hostile or private text in a user's report.** Anyone can write one. Volunteers never open its files or links, use only throwaway wallets, and keep the reporter's addresses and contact details out of our report.
+- **Too few reports to triage.** In the six months to 26 December, people outside the projects filed about seven issues a week across BlueWallet, ZEUS, Bull Bitcoin, Alby Hub and bisq-mobile together, feature requests included. The network needs many projects, or their backlogs.
 - **AI companies may block security work.** Rob Hamilton [reported being blocked by OpenAI](https://cryptobriefing.com/openai-blocks-bitcoin-security-researcher/). Support several models.
 - **It becomes a service that needs running.** Stages 0 to 2 are useful even if the project stops there.
 
@@ -306,6 +334,7 @@ Stage 1 can start without these. Stage 2 cannot.
 ## Still to decide
 
 - How to handle severity claims (before stage 2)
+- Whether a project can choose only one of the two jobs (before stage 3)
 - Whether setup uses a GitHub App or a filled-in link (before stage 3)
 - Whether two reviewers for each part of the code are enough (before stage 4)
 - Partner with shrincs.review, or build separately (after stage 0)
