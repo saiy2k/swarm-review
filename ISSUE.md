@@ -6,3 +6,10 @@
 - **Minor:** no round in ROADMAP.md builds the check for duplicates, which PLAN.md makes after Reproduce.
 - **Minor:** FLOW.md leaves round 7 out for the form check, in the first chart's box, in both tables, and in the sentence about the other rounds.
 - **Minor:** in ROADMAP.md, round 7's "It works when" cell has no test for the form check that moves into the server.
+- **Minor:** `review.sh find 15 gemini gemini` says that Gemini failed twice, though its answer was saved.
+- **Minor:** `review.sh` reads the names of the reviewers as patterns, so it refuses a name like `g.*` only after the models ran.
+- **Minor:** the description of the second-opinion skill says that Claude settles findings with the models the user names, but `discuss` only asks the default ones.
+- **Minor:** `review.sh` saves answers with mode 644, also if the user's umask is stricter.
+- **Minor:** `review.sh discuss` always waits for Fable, so it only works from Claude Code. Its usage text doesn't say so.
+- **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
+- **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.
