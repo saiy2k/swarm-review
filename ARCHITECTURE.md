@@ -54,7 +54,7 @@ Most projects will never have heard of us, so that is the normal case. A merged 
 | `already fixed`, `works as intended`, `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page. Until round 11 builds it, a person passes them on |
 | How to stop us | Say so in any reply | `triage: off`. Deleting the file stops code review |
 
-Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A stop holds until the project turns triage on again, also if it deletes its settings file later.
+Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project turns triage on again, also if it deletes its settings file later.
 
 ### What stays with a person
 
@@ -83,7 +83,7 @@ A folder with these files:
 **The fix answers two questions without a model:**
 
 - **Is the cause right?** The test must fail without the fix and pass with it. The fix must change the blamed file or, with `upstream`, only the project's copy of that code, such as in `node_modules`. If there is no copy there, the report says the cause wasn't checked.
-- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify, and again just before sending.
+- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify, and again just before sending. If the fixes can't tell by then, the report links the other finding.
 
 Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass, and none of the three embit fixes made another's test pass. Fixes written by agents are not tested yet.
 
@@ -100,7 +100,7 @@ Tried on 26 December with the real fixes of the five examples in [findings/](fin
 
 A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. So does leaving out a question or a feature request. After three people without a match, the report rests until something new is posted on it.
 
-If either person says that the report is about a security problem, the answer goes only to the maintainer, the way a private finding does. We then delete our copy.
+If anyone says that a set of reports is about a security problem, everything that comes out of it is private. An answer without a finding then goes to the maintainer the way a private finding does. Once it is sent, we delete the content and keep the row.
 
 ### States
 
@@ -116,12 +116,13 @@ stateDiagram-v2
     Delivered --> Closed: public and answered, or private and gone
 ```
 
-A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
+A stop isn't drawn. A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
 - **Private** is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once and Verify carries on. Only the maintainer can remove it.
 - **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit. If the test can't run there, a person decides.
 - **One severe claim at a time.** Each person can have one unanswered finding in a project that they marked private themselves, critical ones included. Their next ones wait. After 30 days without an answer it no longer counts.
-- **If a project stops triage or code review,** the public findings from that job are closed. A waiting private one is still sent once, unless the limit for each person holds it back.
+- **If a project stops triage or code review,** the public findings from that job are closed. A waiting private one is still sent once, unless the limit for each person holds it back. Those are not sent later, unless the project turns the job on again.
+- **`minimum_severity`** drops only public findings from reviewing code.
 - **Just before sending,** the test runs once more on the newest commit. If it can't run there, the finding is sent anyway and names the commit it last failed on.
 
 ## The runner
