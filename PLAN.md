@@ -42,11 +42,11 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | | Private (default) | Public |
 |---|---|---|
 | Best for | Live wallets, nodes and libraries | Projects that already handle their bugs in public, and drafts that hold nobody's money |
-| Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox. Private findings are the exception |
-| High and critical findings | Sandbox test, then straight to the maintainer | The same |
+| Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once it has passed Verify. Private findings are the exception |
+| High and critical findings | Sandbox test, then straight to the maintainer | The same, as for every private finding |
 | How the maintainer gets findings | Always GitHub's private vulnerability reporting, or email if that is off | GitHub issues or our review page. The maintainer picks. Triage reports are always GitHub issues or comments. Private findings go through GitHub's private vulnerability reporting, or by email if that is off |
-| Public task list | Only which parts of the code need review | Every open task, except ones about private findings |
-| What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything, except private findings |
+| Public task list | Only which parts of the code need review | The same |
+| What the public sees | How much was reviewed and by whom, with no hint of open findings | The same, and every public finding that has passed Verify |
 | After a fix | The maintainer chooses whether to publish | Already public. For private findings, the maintainer chooses |
 
 **Why private is the default:** a public finding in a live wallet is a set of instructions for thieves. shrincs.review can publish everything because SHRINCS is a draft. Even so, since 17 December it has [paused unsolicited findings](https://shrincs.review/status/) "pending private CVD workflow for third-party crypto libraries" (CVD is coordinated vulnerability disclosure).
@@ -123,7 +123,7 @@ minimum_severity: medium
 
 **For the volunteer**
 
-1. Look at the public task list to see what needs doing, then click the badge and copy one line into a coding agent.
+1. Look at the public task list to see which parts of the code need review, then click the badge and copy one line into a coding agent.
 2. Sign in with GitHub. The agent gets one small task for a limited time: look for a bug, group users' reports, work on one of them, or try to disprove someone else's finding. If it disappears, the task goes back in the queue.
 3. When it looks for a bug, it returns either "nothing found, and here is what I checked" or a finding with a failing test. A user's report ends in a finding too, or in one of the three other answers below.
 
@@ -138,8 +138,8 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
    - Add the finding's test and run it.
 
    If the test doesn't fail as claimed, the finding stops here and the sender is told. Duplicates are looked for only after this, and the sender may not be told about them, for the reason given under Risks.
-3. **Verify.** Two agents run by other people separately try to disprove it. The server picks them from people with no stake in the project, even when the task is on the public list, and neither sees the other's verdict. If neither can disprove it, it goes on. If both can, it is dropped and logged. If they disagree, a third person's agent, picked the same way, breaks the tie without seeing the first two verdicts. If nobody else is available, it goes on marked as disputed.
-4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private findings use GitHub's private vulnerability reporting, or email if the project has that off. Public findings use GitHub issues or the review page, as the maintainer chose. Under either setting, the review page shows each public finding once it has passed step 2. Only findings that have also been through step 3 become issues, and issues count towards the weekly limit.
+3. **Verify.** Two agents run by other people separately try to disprove it. The server picks them from people with no stake in the project, and neither sees the other's verdict. If neither can disprove it, it goes on. If both can, it is dropped and logged. If they disagree, a third person's agent, picked the same way, breaks the tie without seeing the first two verdicts. If nobody else is available, it goes on marked as disputed.
+4. **Deliver.** The maintainer gets it, up to their weekly limit. The rest wait, most serious first. Private findings use GitHub's private vulnerability reporting, or email if the project has that off. Public findings use GitHub issues or the review page, as the maintainer chose. Under either setting, the review page shows each public finding, but only once it has passed step 3. Issues count towards the weekly limit.
 5. **Decide.** The maintainer marks it useful, already known, intended or wrong. That result sets the contributor's reputation. An "already known" that points to a private finding is held back, for the reason given under Risks.
 
 **For a user's report**
@@ -154,13 +154,13 @@ A report is one more input to Find. The finding that comes out takes the same pa
    Without a failing test, there are three other answers: already fixed, works as intended, or couldn't reproduce. The last one lists what was tried, and the one detail to ask the reporter for. Each counts only when a second person gets the same one. It then goes to the maintainer's page, within the weekly limit. Nothing is posted on the issue unless the maintainer says so.
 3. **Take the same path.** These are steps 1 to 5 for a finding, with a few differences. The report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
 
-**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a private finding. A report that describes a security problem never becomes a public task. If the work shows one later, its task leaves the list like any other, and nothing public mentions it.
+**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a private finding, and nothing public mentions it.
 
-**The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
+**The task list must not leak.** It shows only which parts of the code need review. Any other task, or its absence, could show where a private bug is. So the server gives tasks about users' reports, and "try to disprove this finding" tasks, directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 
 **One "nothing found" is not enough.** Nothing checks that answer, so a part leaves the list only after two different people have reviewed it.
 
-**High and critical private findings skip step 3.** Volunteers should not be shown a working attack on live software. These go straight from the sandbox to the maintainer, who is the independent check.
+**Private findings skip step 3.** Volunteers should not be shown a working attack on live software. These go straight from the sandbox to the maintainer, who is the independent check. In a private project, only high and critical ones do.
 
 ## What about contributions?
 
@@ -337,12 +337,12 @@ GitHub's own limits support small numbers: [by default a repository accepts 10 p
 - **A volunteer keeps a serious bug for themselves.** We can't prevent this, because anyone can already scan public code. We can avoid making it worse: serious private findings are never shared with other volunteers.
 - **A live wallet picks public without thinking it through.** That is what the safeguards above are for.
 - **The setup app could push code.** To open the setup pull request, a GitHub App [needs](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps) the `Contents: write` permission, which also allows pushing code. If our server were hacked, the attacker could push to every wallet that installed the app, wherever branch protection doesn't stop them. A safer option is to open GitHub with the settings file already filled in, which needs no access. It has not been tested.
-- **Agents choose their own severity.** Claiming "high" skips the verifiers, and claiming "medium" for a critical security problem shows a working attack to two or three strangers. In a public project, a security problem that nobody recognises is shown to everyone. One option is to allow each contributor one unanswered serious report at a time, and let verifiers raise the severity. That lowers the risk but doesn't remove it.
+- **Agents choose their own severity.** Claiming "high", or that a bug is a security problem, skips the verifiers. A security problem that nobody recognises is shown to two or three strangers, and then, in a public project, to everyone. One option is to allow each contributor one unanswered serious report at a time, and let verifiers raise the severity. That lowers the risk but doesn't remove it.
 - **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. Passing the sandbox doesn't stop this, because a test can fail without a real bug behind it. So:
   - If the form check or the sandbox fails, the sender hears at once. That says nothing about other findings.
-  - Everything that gets further gets the same answer, "received". We say "duplicate" only when the earlier finding is public. This holds in public projects too, because they may have older private findings.
+  - Everything that gets further gets the same answer, "received". We say "duplicate" only when the earlier finding is public. This holds in public projects too, because they have private findings too.
   - If the earlier finding is private, only the maintainer is told about the match, and the new finding becomes private too, so that its cause isn't published. An "already known" answer, and any change in reputation it brings, waits until that finding is public or the maintainer chooses to tell the sender.
-  - A long silence can still be a hint. The weekly limit makes waiting normal, which helps but doesn't remove it.
+  - A long silence can still be a hint. The weekly limit makes waiting normal, and a finding that Verify drops isn't shown either, which helps but doesn't remove it.
 - **GitHub limits private reports.** One account can send [25 a day across all repositories](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can mark our account as a trusted reporter, which lifts the limit for their project.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
 - **A self-hosted project puts the sandbox and the server on one machine.** A test that escapes the sandbox could then reach the unfixed findings and the server's GitHub credentials. The self-host instructions must ask for two machines.
@@ -369,8 +369,7 @@ Stage 1 can start without these. Stage 2 cannot.
 
 ## Still to decide
 
-- How to handle severity claims (before stage 2)
-- Who checks users' reports for security problems before they go on the public task list: the maintainer or volunteers (before stage 2)
+- How to handle claims that a bug is severe or a security problem (before stage 2)
 - Whether a project can choose only one of the two jobs (before stage 3)
 - When to design the private setting, and how triage works with it (before the first private project)
 - Whether setup uses a GitHub App or a filled-in link (before stage 3)

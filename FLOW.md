@@ -21,7 +21,7 @@ block-beta
     space:4
     space duplicates["Look for duplicates<br/>no round yet"] space:2
     space:4
-    skip["High or critical<br/>private finding"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
+    skip["Private finding"] verify["Verify<br/>rounds 4 and 9"] space dropped(["Dropped and logged"])
     space:4
     space deliver["Deliver<br/>rounds 6, 9 and 11"] space:2
     space:4
@@ -53,7 +53,7 @@ block-beta
 
 A user's bug report joins this path at Find, and then takes the same steps. Before Find, an agent guesses which reports are the same bug. [How it works][how] describes this, and the few differences, for a user's report. [Round T2][triage] builds the grouping, T3 lets Reproduce run a test on a screen, and T4 is the first live run, by hand.
 
-The dotted arrows on the left are for high and critical private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software.
+The dotted arrows on the left are for private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software.
 
 The other rounds build what surrounds this path. Round 5 measures it, round 7 hands out the tasks, and round 10 is the setup page.
 
@@ -84,7 +84,7 @@ The triage rounds, T1 to T4, are in the [roadmap][triage], not in this chart.
 | **4. Disprove** | Two agents try to disprove a finding, and a third breaks a tie | [Roadmap][early], [stage 1][s1] |
 | **5. Measure** (gate) | Runs everything on 20 or more known bugs and compares four systems | [Roadmap][early], [stage 1][s1] |
 | **6. First live project** (gate) | No new module. One full run on today's code of cryobrick, by hand | [Roadmap][early], [stage 1][s1] |
-| **7. Share the work** | The task server, and a public list of open tasks | [Roadmap][late], [stage 2][s2] |
+| **7. Share the work** | The task server, and a public list of the parts of the code that need review | [Roadmap][late], [stage 2][s2] |
 | **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | [Roadmap][late], [stage 2][s2] |
 | **9. Check each other** (gate) | Verifying by volunteers, with our server choosing who verifies what, and private reports | [Roadmap][late], [stage 2][s2] |
 | **10. One click** | The setup page for maintainers | [Roadmap][late], [stage 3][s3] |
