@@ -217,6 +217,23 @@ fn own_tests_that_fail() {
     );
 }
 
+#[test]
+fn empty_settings_count_as_not_set() {
+    let commit = finding("embit-extra-space")["commit"].clone();
+    build("empty-labels:before", "embit", commit.as_str().unwrap());
+    extend(
+        "empty-labels",
+        "empty-labels:before",
+        r#"LABEL test="" memory="""#,
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+        .env("TIMEOUT", "")
+        .args(["check", "empty-labels", "findings/embit-extra-space"])
+        .output()
+        .unwrap();
+    assert!(output.stdout.ends_with(b"fails as claimed\n"));
+}
+
 /// cryobrick's extra comma, before and after the fix, and tests that can't give an answer.
 #[test]
 fn extra_comma() {
