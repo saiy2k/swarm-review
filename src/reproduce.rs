@@ -34,8 +34,10 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
     }
 
     let labels = labels(image)?;
-    let memory = labels["memory"].as_str().unwrap_or("1g");
-    if let Some(own) = labels["test"].as_str() {
+    // An empty label counts as not set.
+    let label = |name: &str| labels[name].as_str().filter(|text| !text.is_empty());
+    let memory = label("memory").unwrap_or("1g");
+    if let Some(own) = label("test") {
         let (code, output) = run(
             image,
             memory,
@@ -96,7 +98,8 @@ fn run(
     script: &str,
     command: &str,
 ) -> Result<(i32, Vec<u8>)> {
-    let limit = env::var("TIMEOUT").unwrap_or("300".into());
+    let limit = env::var("TIMEOUT").unwrap_or_default();
+    let limit = if limit.is_empty() { "300" } else { &limit };
     let (mut reader, writer) = io::pipe()?;
     // The command is dropped here, and its ends of the pipe with it, or the reading below would never end.
     let mut docker = Command::new("docker")
@@ -120,7 +123,7 @@ fn run(
             "1024",
         ])
         .args(["--memory", memory, "--entrypoint", "timeout", image])
-        .args(["-s", "KILL", &limit, "sh", "-c", script, "sh", command])
+        .args(["-s", "KILL", limit, "sh", "-c", script, "sh", command])
         .stdin(File::open(patch)?)
         .stdout(writer.try_clone()?)
         .stderr(writer)
