@@ -137,7 +137,7 @@ minimum_severity: medium   # not for triage
 
 1. **Group.** An agent guesses which reports are the same bug. They are linked only once the finding has passed Verify, because a wrong link hides a real bug. Feature requests and questions are left out, once a second person agrees.
 2. **Find.** An agent returns a finding with two things:
-   - **The cause:** a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass, so the finding brings that change as a patch. The cause can be in another repository. If the patch can't reach that code, the report says the cause wasn't checked.
+   - **The cause:** a file and line, and the change that introduced the bug if it can be found. The finding can bring a fix as a patch, but only one that changes at most three lines. It must make the failing test pass, which checks the cause. The cause can be in another repository. Without a fix, or if the patch can't reach that code, the report says the cause wasn't checked.
    - **A failing test.** The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app and clicks through it. iPhone apps are not covered yet, because their simulator needs a Mac.
 
    There are three other answers: already fixed, which names the fix, works as intended, or couldn't reproduce, which lists what was tried and what to ask the reporter. Each counts only when a second person gets the same one. It goes to the maintainer's page, within the weekly limit, or to the project's public page on our site if there is no settings file. Nothing is posted on the issue unless the maintainer says so.

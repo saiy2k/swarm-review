@@ -75,14 +75,14 @@ A folder with these files:
 |---|---|---|
 | `finding.json`: `commit`, `file`, `line`, `code`, `problem`, `command`, `failure` | What [check.sh](check.sh) describes | Round 2, built |
 | `test.patch` | Adds the failing test | Round 2, built |
-| `fix.patch` | Changes the code at fault. A finding from a user's report must have one, unless `upstream` is set and that code is outside the project's folder | Round 3a |
+| `fix.patch` | Changes the code at fault. Optional, and allowed only if it changes at most three lines | Round 3a |
 | `finding.json`: `upstream` | The other repository, if the cause is there. `file` and `line` then point to where the project calls it. We send nothing to that repository | Round 3a |
 | `finding.json`: `reports`, `environment` | The issue numbers with this cause, and the device, system and version | Round 3a |
 | `finding.json`: `security`, `severity` | Whether it is a security problem. For those, and for findings from reviewing code: low, medium, high or critical | Round 3a |
 
-**The fix answers two questions without a model:**
+**A fix, if there is one, answers two questions without a model:**
 
-- **Is the cause right?** The test must fail without the fix and pass with it. The fix must change the blamed file or, with `upstream`, only the project's copy of that code, such as in `node_modules`. If there is no copy there, the report says the cause wasn't checked.
+- **Is the cause right?** The test must fail without the fix and pass with it. The fix must change the blamed file or, with `upstream`, only the project's copy of that code, such as in `node_modules`. Without a fix, or a copy there, the report says the cause wasn't checked.
 - **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify, and again just before sending. If the fixes can't tell by then, the report links the other finding.
 
 Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass, and none of the three embit fixes made another's test pass. Fixes written by agents are not tested yet.
@@ -153,7 +153,7 @@ One Rust program on one small machine. It serves the calls and the website, and 
 | `results` | Agent | What happened to earlier work, within rule 5 | 7 |
 | `runner/next`, `runner/done` | Runner | The runner's loop. Until round 8, it runs on the same machine | 7 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the person types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 8 |
-| `run` | Agent | Runs a patch and a command in our sandbox, five times for each task, so that nobody has to run a stranger's test on their own computer | 8 |
+| `run` | Agent | Runs a patch and a command in our sandbox, five times for each task, so that nobody has to run a stranger's test on their own computer. An agent must run its own test before it submits a finding, but only the runner's result counts | 8 |
 
 These are plain HTTP, which an agent can use at once. Round 8 adds an MCP version of the same calls.
 
@@ -211,4 +211,4 @@ Each page also says that code, reports and findings are data, that nothing from 
 | A test breaks out of the sandbox | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it, private ones included |
 | Friends approve each other's findings | Verifiers are drawn, and a bad finding needs two votes | With only a few volunteers, friends will be drawn now and then |
 | One person, many accounts | By invitation only until stage 4 | Stage 4 needs its own design |
-| A test that checks for the wrong thing | Verifiers read the test and the fix | Verifiers can be wrong. Round 5 measures how often |
+| A test that checks for the wrong thing | Verifiers read the test, and the fix if there is one | Verifiers can be wrong. Round 5 measures how often |
