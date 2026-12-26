@@ -27,7 +27,7 @@ Start each command in the background, and change nothing until it ends. When it 
    `| 1-gemini.2 | major | fix | open | <the finding> | <why> |`
 
    That is finding 2 of `find-1-gemini.md`, its severity, the verdict, and whether its reviewer agreed. [`discuss.md`](discuss.md) says what the verdicts mean. If two reviewers found the same defect, give both rows the same verdict, and don't mention the other one in the reason.
-3. Run `discuss`, which asks each reviewer only about its own findings, and change `open` to `agreed` where it agrees. Where it disagrees and is right, change the verdict. Where it is wrong, answer it in the reason. While a row is `open`, run `discuss` again, because you must both agree on the same verdict. If it is still `open` after three times, make the verdict `asked` and the state `disputed`: the user decides. If they say to fix it, fix it, push, and start the next round, even if none is left.
+3. Run `discuss`, which asks each reviewer only about its own findings, and change `open` to `agreed` where it agrees. Where it disagrees and is right, change the verdict. Where it is wrong, answer it in the reason. While a row is `open`, run `discuss` again, because you must both agree on the same verdict. If it is still `open` after three times, make the verdict `asked` and the state `disputed`: the user decides. If they say to fix it, fix it, push, change it to `fixed` with the commit, and start the next round, even if none is left.
 4. Fix every `fix` that is `agreed`, push once, and change it to `fixed` with the commit. If you fixed anything and a round is left, start the next one.
 
 ## Finish

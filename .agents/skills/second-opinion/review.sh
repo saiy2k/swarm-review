@@ -19,7 +19,7 @@ ask() {
 # Claude picks WORD once it has the answer, so that no answer can end the command early and have the shell run the rest.
 from_claude() {
 	[ -p "$held/$1" ] || mkfifo "$held/$1"
-	echo "Start the $1 subagent on $skill/$mode.md, in the checkout $PWD, with the folder $dir, and give it these rows, its own earlier findings, word for word:
+	printf '%s\n' "Start the $1 subagent on $skill/$mode.md, in the checkout $PWD, with the folder $dir, and give it these rows, its own earlier findings, word for word:
 ${rows:-(none)}
 Then send its answer with: cat >'$held/$1' <<'WORD', where WORD is one that is not in the answer." >&3
 	cat "$held/$1"
