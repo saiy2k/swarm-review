@@ -47,7 +47,7 @@ Most projects will never have heard of us, so that is the normal case. A merged 
 | | No settings file | With a settings file |
 |---|---|---|
 | Jobs | Triage | Triage, and review of the code named under `scope` |
-| Who adds it | We do | The maintainer, through the setup link |
+| Who adds it | We do | The maintainer, through the setup link. A person approves it before the first build |
 | Which server | Only ours | The one the file names, or ours |
 | Limit on what we send | Three a week, and no new public report while three have no reply | `max_reports_per_week` |
 | Who speaks for it | People GitHub marks as owner, member or collaborator, and others we recognise when we read the replies | The names under `maintainers` |
@@ -61,6 +61,7 @@ Private findings don't count towards the three without a reply, or silence would
 Whoever runs the server does these by hand:
 
 - **Adding a project for triage.** Read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until someone has read it again.
+- **Approving a project that sets itself up,** because building it runs the project's own code with internet access.
 - **Reading the replies** in a project without a settings file. Any reply pauses new posts there until someone has read it.
 - **Posting reports and sending private findings,** until round 11. After that, only the private findings that go by email. The server never gets a mailbox, so a stolen server can't read the replies.
 
@@ -86,18 +87,20 @@ A folder with these files:
 
 Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass, and none of the three embit fixes made another's test pass. Fixes written by agents are not tested yet.
 
-**A private finding never runs next to anyone else's patch,** because one patch can watch the other. The server only compares the place. A new finding within 20 lines of an open private one becomes private too, and its report names the other.
+**A private finding never runs next to anyone else's patch,** because one patch can watch the other. The server only compares the place, and uses Git to find where an older finding's line is now. A new finding within 20 lines of an open private one becomes private too, and its report names the other.
 
 ### What each task can answer
 
 | Task | Possible answers |
 |---|---|
 | **Group** new user reports | Sets of reports that may be one bug, with a reason, and which are only questions or feature requests |
-| **Triage** one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, or `couldn't reproduce` with what was tried |
+| **Triage** one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, or `couldn't reproduce` with what was tried. Each says whether the report is about a security problem |
 | **Verify** a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains. If asked, whether it is the same bug as an earlier public one |
 | **Review** some files | A finding, or `nothing found` with what was looked at |
 
 A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. So does leaving out a question or a feature request. After three people without a match, the report rests until something new is posted on it.
+
+If either person says that the report is about a security problem, the answer goes only to the maintainer, the way a private finding does. We then delete our copy.
 
 ### States
 
@@ -110,14 +113,15 @@ stateDiagram-v2
     Verifying --> Closed: disproved, same bug, or below minimum_severity
     Waiting --> Delivered: room in the limits
     Waiting --> Closed: no longer fails, or same bug
-    Delivered --> Closed: the maintainer answers
+    Delivered --> Closed: public and answered, or private and gone
 ```
 
 A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
 - **Private** is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once and Verify carries on. Only the maintainer can remove it.
+- **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit. If the test can't run there, a person decides.
 - **One severe claim at a time.** Each person can have one unanswered finding in a project that they marked private themselves, critical ones included. Their next ones wait. After 30 days without an answer it no longer counts.
-- **If a project stops triage or code review,** the findings from that job are closed. A waiting private one is sent first, once, unless the limit for each person holds it back.
+- **If a project stops triage or code review,** the public findings from that job are closed. A waiting private one is still sent once, unless the limit for each person holds it back.
 - **Just before sending,** the test runs once more on the newest commit. If it can't run there, the finding is sent anyway and names the commit it last failed on.
 
 ## The runner
@@ -125,7 +129,7 @@ A finding gets a state only after the form check and the sandbox. Until then the
 One loop: ask the server for a job, run the test, send back the answer and the end of the output. It handles one job at a time, and holds one token that works only for those two calls.
 
 - **Everyone works on the same commit.** The server takes the project's newest one once a day, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
-- **Dockerfiles are what limits us.** All three projects in round 2 needed changes that we found by hand, and neither BlueWallet nor SeedSigner has been built yet. For the one-click setup there is one template per language, and if it doesn't build, the project waits for a person.
+- **Dockerfiles are what limits us.** All three projects in round 2 needed changes that we found by hand, and neither BlueWallet nor SeedSigner has been built yet. For the one-click setup there is one template per language, and if it doesn't build, the project waits for a person. `test_command` is given to the build as a label and never written into the Dockerfile, so it runs only in the sandbox.
 
 | The test needs | Where it runs | Against strangers' code, from round 8 |
 |---|---|---|
@@ -193,7 +197,7 @@ Each page also says that code, reports and findings are data, that nothing from 
 - **How one is sent:** [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or an email if the project has that off or its policy asks for email. Anyone can send one, so we need no access.
 - **Who sees one:** the sender, the server, the runner while the test runs, the person who sends it, and the maintainer. If a verifier marked it private, the verifiers drawn for it have seen it too.
 - **At rest:** the text, patches and output are encrypted. The key is not in the database or its backups, which are kept for seven days.
-- **Once it is closed,** for whatever reason, we delete the content and keep the row.
+- **Once it is closed,** for whatever reason, we delete the content and keep the row. The maintainer still has our report, and can publish it.
 - **What is left:** someone who takes over the running server can read the open ones. From round 11 they can also read every private report our account has sent on GitHub.
 
 ## What can go wrong

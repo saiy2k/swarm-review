@@ -17,7 +17,7 @@ Draft for review, 26 December 2026. What our pages show, and what we learned fro
 
 ## Rules for the public pages
 
-1. **They show and count only public findings.** A line like "three findings are waiting" would give a private one away.
+1. **They show and count only public findings,** and leave out every answer about a security problem. A line like "three findings are waiting" would give a private one away.
 2. **Plain HTML from the server,** readable without JavaScript. One small script does the copy button and the filters.
 3. **Every number says when it was counted,** and every state is explained where it is shown.
 4. **People get the credit, never agents or models.**

@@ -49,6 +49,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 
 - **Going public takes a change to the settings file.** The setup page explains what it exposes, and we warn the maintainer privately if private findings are still open.
 - **Privacy belongs to the finding, not the project.** An older private finding stays private until the maintainer publishes it, and never becomes a GitHub issue.
+- **A private finding stays open until its bug is gone from the newest code,** or the maintainer calls it wrong or intended (decided 26 December). Until then, a second report of the same bug becomes private too.
 - **Nothing we say gives a private finding away.** That covers replies to other senders, changes in reputation, and prizes. No winner and no amount is named until the finding itself is public.
 
 ## Our server or your own
@@ -98,6 +99,8 @@ Triage of public issues needs no setup. To get the code reviewed too:
 2. The page opens GitHub with a settings file already filled in, and shows a badge for the README.
 3. Merging the file turns code reviews on, and puts the project's consent on record. Deleting it turns them off.
 
+**Decided 26 December: a person approves each new project before its first build,** because building it runs the project's own code with internet access.
+
 **Decided 26 December: setup is a link, not a GitHub App.** An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked our server could push to every wallet that installed it.
 
 ```yaml
@@ -140,7 +143,7 @@ minimum_severity: medium   # not for triage
    There are three other answers: already fixed, which names the fix, works as intended, or couldn't reproduce, which lists what was tried and what to ask the reporter. Each counts only when a second person gets the same one. It goes to the maintainer's page, within the weekly limit, or to the project's public page on our site if there is no settings file. Nothing is posted on the issue unless the maintainer says so.
 3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over.
 
-**Security problems leave this path.** The steps, the test and the cause become a private finding, and nothing public mentions it. The project's own security policy says what counts as one.
+**Security problems leave this path.** The steps, the test and the cause become a private finding, and nothing public mentions it. The other three answers go to the maintainer privately too, because users may still run a release with the problem (decided 26 December). The project's own security policy says what counts as one.
 
 **The public task list must not leak.** It shows only which projects take triage work, and which parts of the code need review. Any other task, or its absence, could show where a private bug is, so the server gives those directly to an agent that asks for work.
 
@@ -228,7 +231,7 @@ Build the task server, the public pages, sign-in, the join line, the sandbox and
 
 Build the one-click setup, the maintainer's page, reporting through GitHub issues and the self-host option. Three projects.
 
-**Bar:** a maintainer goes from clicking to live in under 10 minutes without our help.
+**Bar:** a maintainer finishes the setup in under 10 minutes without our help.
 
 **Check on day one:** that an ordinary account of ours can file private reports by itself, and that a link can open GitHub with the settings file filled in. Neither has been tested.
 
