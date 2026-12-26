@@ -85,7 +85,7 @@ The six-sided boxes are gates: if the bar isn't met, we stop there. Rounds 6 and
 | **2. Describe** | The format of a finding, and the form check | [Roadmap][early], [stage 1][s1] |
 | **3. Find from a report** | Gives a user's report to one agent and saves the finding it returns (3a), groups reports of the same bug (3b), and runs a test on a screen (3c) | [Roadmap][early], [stage 1][s1] |
 | **4. Disprove** | Two agents try to disprove a finding, and a third breaks a tie | [Roadmap][early], [stage 1][s1] |
-| **5. Measure** (gate) | Runs everything on 20 or more users' reports and compares four systems | [Roadmap][early], [stage 1][s1] |
+| **5. Measure** (gate) | Runs everything on users' reports of 20 or more different bugs and compares four systems | [Roadmap][early], [stage 1][s1] |
 | **6. First live reports** (gate) | No new module. Open reports from BlueWallet or SeedSigner, by hand | [Roadmap][early], [stage 1][s1] |
 | **F1. Find in the code** | Gives one part of the code to one agent and saves what it returns | [Roadmap][finding], [stage 1][s1] |
 | **F2. Measure again** (gate) | Round 5 again, on 20 or more bugs in the code | [Roadmap][finding], [stage 1][s1] |

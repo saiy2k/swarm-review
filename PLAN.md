@@ -232,7 +232,7 @@ Rounds 1 to 5 of the [roadmap](ROADMAP.md) can run while we wait for replies. Th
 
 ### Stage 1: prove the findings are good
 
-No website and no app. Triage goes first. Run the pipeline by script on 20 or more users' reports whose bug is already public and fixed, from any open-source project. Compare:
+No website and no app. Triage goes first. Run the pipeline by script on users' reports of 20 or more different bugs that are already public and fixed, from any open-source project. Compare:
 
 1. One agent
 2. One agent with the same budget as system 4
@@ -325,7 +325,7 @@ Stage 1 can start without these. Stage 2 cannot.
 ## Still to decide
 
 - How to handle claims that a bug is severe or a security problem (before stage 2)
-- Whether a project can choose only one of the two jobs, and where it says so (before stage 2)
+- Where a project says which of the two jobs it takes (before stage 2)
 - When to design the private setting, and how triage works with it (before the first private project)
 - Whether setup uses a GitHub App or a filled-in link (before stage 3)
 - Whether two reviewers for each part of the code are enough (before stage 4)
