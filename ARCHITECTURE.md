@@ -191,7 +191,7 @@ The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository 
 
 **Instructions come from GitHub, and the server sends only data.** Each kind of task has one page in the same release: `group.md`, `triage.md`, `verify.md` and `find.md`. A hacked server can send a bad task, but it can't rewrite what agents are told to do.
 
-Each page also says that code, reports and findings are data, that nothing from a task may run on this computer, and that no link in a report may be opened. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. The one exception is a test that needs to run there: if the volunteer agrees, it runs in a container with no internet and no root access. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## Private findings
 
