@@ -147,7 +147,7 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
 3. **Find the cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
 4. **Check, deliver and decide.** These are steps 1 to 5 for a finding, with a few differences. In every project, private ones too, the report is a public GitHub issue that links every original report, or a comment if there is only one. `minimum_severity` doesn't apply, and "already known" means the maintainer knew the cause.
 
-**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. A report that describes a security problem never becomes a public task. If the work shows one later, nothing public mentions it. Either way the steps, the test and the cause become a private finding, in public projects too.
+**Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a finding, which is private unless the project chose public. In a private project, a report that describes a security problem never becomes a public task. If the work shows one later, nothing public mentions it.
 
 **The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 
@@ -252,7 +252,7 @@ Write to Rob Hamilton and to the maintainers of cryobrick, rust-payjoin, Cashu C
 
 Rounds 1 and 2 of the [roadmap](ROADMAP.md) can run while we wait for replies, because they are cheap and no agent looks for bugs. Round 3 waits for this bar.
 
-Triage replays, rounds T1 to T3, can run too. They use bugs that are already public and fixed, the agent looks only for that bug, and we post nothing.
+Triage replays, rounds T1 to T3, can run too. They use bugs that are already public and fixed, the agent looks only for that bug, and we post nothing. A yes to triage isn't a yes to finding, and doesn't count towards this bar.
 
 ### Stage 1: prove the findings are good
 
