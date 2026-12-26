@@ -51,7 +51,7 @@ block-beta
 | **Deliver** | The maintainer gets it, up to their weekly limit | [Round 6][early] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | [Round 6][early] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
-A user's bug report joins this path at Find, and then takes the same steps. Before Find, an agent guesses which reports are the same bug. [How it works][how] describes this, and the few differences, for a user's report.
+A user's bug report joins this path at Find, and then takes the same steps. Before Find, an agent guesses which reports are the same bug. [How it works][how] describes this, and the few differences, for a user's report. [Round T2][triage] builds the grouping, T3 lets Reproduce run a test on a screen, and T4 is the first live run, by hand.
 
 The dotted arrows on the left are for high and critical private findings. Once one fails as claimed, it skips Verify, so volunteers are never shown a working attack on live software.
 

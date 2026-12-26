@@ -144,7 +144,7 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
 
 A report is one more input to Find. The finding that comes out takes the same path as any other.
 
-1. **Group.** Before Find, an agent guesses which reports are the same bug. They are linked only after step 2 shows the same cause, because a wrong link hides a real bug.
+1. **Group.** Feature requests and questions are left out. Before Find, an agent guesses which reports are the same bug. The finding says which of them have the same cause, and they are linked only once it has passed Verify, because a wrong link hides a real bug.
 2. **Find.** An agent reads the report and the code, and returns a finding with two things:
    - **The cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
    - **A failing test,** for the device and version the report names if that matters. The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app, goes to that screen, gives the input and clicks. A phone app runs in a simulator, a desktop app on a virtual screen in Docker, and a web app in a browser.
@@ -208,7 +208,7 @@ People outside the two projects filed these 49 issues between 26 June and 26 Dec
 | What the bugs are mostly about | An error screen after an unusual QR code or an unsupported option (6), and a wrong or unrecognised QR code (3) | Import, export and restore (4) |
 | How the bugs could be reproduced | About 10 with a small code test | About 7 with a code test, 3 with an Android emulator, and 1 only on a real phone |
 
-**What this means for triage:** most of these bug reports already give steps or point to the code. Confirming, linking and ranking them should help more than explaining the cause.
+**What this means for triage:** most of these bug reports already give steps or point to the code, so much of the work is to confirm and link them.
 
 The full list of the 49 issues is in [this comment on pull request 11](https://github.com/saiy2k/swarm-review/pull/11#issuecomment-8089266805).
 
@@ -277,7 +277,7 @@ Triage replays, rounds T1 to T3, can run too. They use bugs that are already pub
 
 ### Stage 1: prove the findings are good
 
-No website and no app. Run the pipeline by script on 20 or more known bugs, already fixed or planted by us, in repositories whose maintainers said yes. Only [triage replays](ROADMAP.md#rounds-t1-to-t4-triage) may use other projects. Compare:
+No website and no app. Run the pipeline by script on 20 or more known bugs, already fixed or planted by us, in repositories whose maintainers said yes. Only rounds 1 and 2 and the [triage replays](ROADMAP.md#rounds-t1-to-t4-triage) may use other projects. Compare:
 
 1. One agent
 2. One agent with the same budget as system 4
