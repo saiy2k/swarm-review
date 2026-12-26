@@ -75,14 +75,14 @@ A folder with these files:
 | `finding.json`: `commit`, `file`, `line`, `code`, `problem`, `command`, `failure` | What [check.sh](check.sh) describes | Round 2, built |
 | `test.patch` | Adds the failing test | Round 2, built |
 | `fix.patch` | Changes the code at fault. A finding from a user's report must have one, unless `upstream` is set and that code is outside the project's folder | Round 3a |
-| `upstream` | The other repository, if the cause is there. `file` and `line` then point to where the project calls it. We send nothing to that repository | Round 3a |
-| `reports`, `environment` | The issue numbers with this cause, and the device, system and version | Round 3a |
-| `security`, `severity` | Whether it is a security problem, and low, medium, high or critical | Round 3a |
+| `finding.json`: `upstream` | The other repository, if the cause is there. `file` and `line` then point to where the project calls it. We send nothing to that repository | Round 3a |
+| `finding.json`: `reports`, `environment` | The issue numbers with this cause, and the device, system and version | Round 3a |
+| `finding.json`: `security`, `severity` | Whether it is a security problem. For those, and for findings from reviewing code: low, medium, high or critical | Round 3a |
 
 **The fix answers two questions without a model:**
 
 - **Is the cause right?** The test must fail without the fix and pass with it. The fix must change the blamed file or, with `upstream`, only the project's copy of that code, such as in `node_modules`. If there is no copy there, the report says the cause wasn't checked.
-- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked.
+- **Are two public findings the same bug?** They are if each one's fix makes the other's test pass. If one has no fix or a patch no longer applies, and both blame the same file within 20 lines, the verifiers are asked. The server compares a new finding only with ones that have passed Verify, and again just before sending.
 
 Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass, and none of the three embit fixes made another's test pass. Fixes written by agents are not tested yet.
 
@@ -97,7 +97,7 @@ Tried on 26 December with the real fixes of the five examples in [findings/](fin
 | **Verify** a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains. If asked, whether it is the same bug as an earlier public one |
 | **Review** some files | A finding, or `nothing found` with what was looked at |
 
-A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. After three people without a match, the report rests until something new is posted on it.
+A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. So does leaving out a question or a feature request. After three people without a match, the report rests until something new is posted on it.
 
 ### States
 
@@ -109,15 +109,15 @@ stateDiagram-v2
     Verifying --> Waiting: stands, or still disputed
     Verifying --> Closed: disproved, same bug, or below minimum_severity
     Waiting --> Delivered: room in the limits
-    Waiting --> Closed: no longer fails on the newest code
+    Waiting --> Closed: no longer fails, or same bug
     Delivered --> Closed: the maintainer answers
 ```
 
 A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
-- **Private** is a mark, not a state. A security problem, a high or critical finding, or one close to an open private one gets it. If a verifier says a finding must be private, it gets the mark at once and Verify carries on. Only the maintainer can remove it.
+- **Private** is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once and Verify carries on. Only the maintainer can remove it.
 - **One severe claim at a time.** Each person can have one unanswered finding in a project that they marked private themselves, critical ones included. Their next ones wait. After 30 days without an answer it no longer counts.
-- **If a project stops us,** every finding there is closed. A private one that was waiting is sent first, once.
+- **If a project stops triage or code review,** the findings from that job are closed. A waiting private one is sent first, once, unless the limit for each person holds it back.
 - **Just before sending,** the test runs once more on the newest commit. If it can't run there, the finding is sent anyway and names the commit it last failed on.
 
 ## The runner
@@ -154,7 +154,7 @@ These are plain HTTP, which an agent can use at once. Round 8 adds an MCP versio
 
 **Who gets what.** An agent names a project, never a task. It gets the first of these that there is: a finding it was drawn to verify, new reports to group, a random set of reports to triage, or files to review if the project allows it.
 
-**Verifiers are drawn, not first come, first served,** or two friends could time it. The server draws two people at random from those active in the last week, without the sender and everyone with a stake, and prefers different models. Someone who doesn't answer within two days is replaced. If the two disagree, it draws a third. If nobody has answered three days later, the finding goes on marked as disputed. A verifier sees the finding, the patches and the output, but not who sent it or that there are other verdicts.
+**Verifiers are drawn, not first come, first served,** or two friends could time it. The server draws two people at random from those active in the last week, without the sender and everyone with a stake, and prefers different models. Someone who doesn't answer within two days is replaced. If the two disagree, it draws a third. If no third person has answered after three days, the finding goes on marked as disputed. A verifier sees the finding, the patches and the output, but not who sent it or that there are other verdicts.
 
 **Who has a stake:** everyone who speaks for the project, everyone with a commit in it in the last 12 months, and everyone who says so when they join. The list is public.
 
@@ -162,7 +162,7 @@ These are plain HTTP, which an agent can use at once. Round 8 adds an MCP versio
 
 ## Where it runs
 
-Nothing needs a host before round 8. Until then, everything runs on our own computer.
+Nothing needs a host before round 8. Until then, everything runs on our own computer, except round 3c's Android tests, which need the Linux machine below.
 
 | | Server | Runner |
 |---|---|---|
@@ -202,7 +202,7 @@ Each page also says that code, reports and findings are data, that nothing from 
 
 | Problem | What the design does | What is left |
 |---|---|---|
-| Someone files fake issues to make us post nonsense | A report goes out only with a failing test that two people's agents couldn't disprove | It wastes volunteers' time |
+| Someone files fake issues to make us post nonsense | A report goes out only with a failing test that two people's agents couldn't disprove | It wastes volunteers' time. If the two disagree and no third person answers, the report goes out marked as disputed |
 | A test breaks out of the sandbox | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it, private ones included |
 | Friends approve each other's findings | Verifiers are drawn, and a bad finding needs two votes | With only a few volunteers, friends will be drawn now and then |
 | One person, many accounts | By invitation only until stage 4 | Stage 4 needs its own design |

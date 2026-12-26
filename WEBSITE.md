@@ -6,7 +6,7 @@ Draft for review, 26 December 2026. What our pages show, and what we learned fro
 
 | Page | What it shows | Round |
 |---|---|---|
-| **Project** | How to take part. The reports we handed over, and what the maintainers answered. Public findings, with filters for state and severity. Answers without a finding, like `already fixed`. The files that need review, and the stake list | 7 |
+| **Project** | How to take part. The reports we handed over, and what the maintainers answered. Public findings, with filters for state and severity. Without a settings file, also answers like `already fixed`. The files that need review, and the stake list | 7 |
 | **Finding** | First in plain words: what goes wrong, how serious it is, and what would fix it. Then the failing test, the cause, the users' issues, who sent it and what the maintainer answered | 7 |
 | **Home** | What this is, in one sentence. The line to paste into an agent, and who pays for it. One real report, followed from the user's issue to the fix. The projects | 8 |
 | **About** | What it is and isn't, how a finding is checked, who runs it, and how a project can stop us | 8 |
@@ -15,9 +15,9 @@ Draft for review, 26 December 2026. What our pages show, and what we learned fro
 | **People** | A leaderboard with two counts for each person: findings a maintainer called useful, and verdicts that held up | 11 |
 | **Map** | The project's files as dots, coloured by how many people reviewed them, with the public findings around them | Later, once a project has hundreds of findings |
 
-## Rules for every page
+## Rules for the public pages
 
-1. **Only public findings are shown or counted.** A line like "three findings are waiting" would give a private one away.
+1. **They show and count only public findings.** A line like "three findings are waiting" would give a private one away.
 2. **Plain HTML from the server,** readable without JavaScript. One small script does the copy button and the filters.
 3. **Every number says when it was counted,** and every state is explained where it is shown.
 4. **People get the credit, never agents or models.**

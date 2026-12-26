@@ -43,7 +43,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 | | Private (default, later) | Public (first) |
 |---|---|---|
 | Ordinary findings | Only the maintainer and the assigned verifiers see them | Everyone sees them, once they have passed Verify |
-| Security problems, and high or critical findings | Private: from the sandbox straight to the maintainer | The same |
+| Security problems, and high or critical findings from reviewing code | Private: from the sandbox straight to the maintainer | The same |
 | What the public sees | How much was reviewed and by whom | The same, and every public finding |
 | After a fix | The maintainer chooses whether to publish | Already public. For private findings, the maintainer chooses |
 
@@ -137,14 +137,14 @@ minimum_severity: medium   # not for triage
    - **The cause:** a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass, so the finding brings that change as a patch. The cause can be in another repository. If the patch can't reach that code, the report says the cause wasn't checked.
    - **A failing test.** The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app and clicks through it. iPhone apps are not covered yet, because their simulator needs a Mac.
 
-   There are three other answers: already fixed, which names the fix, works as intended, or couldn't reproduce, which lists what was tried and what to ask the reporter. Each counts only when a second person gets the same one. It goes to the maintainer's page, or to the project's public page on our site if there is no settings file. Nothing is posted on the issue unless the maintainer says so.
+   There are three other answers: already fixed, which names the fix, works as intended, or couldn't reproduce, which lists what was tried and what to ask the reporter. Each counts only when a second person gets the same one. It goes to the maintainer's page, within the weekly limit, or to the project's public page on our site if there is no settings file. Nothing is posted on the issue unless the maintainer says so.
 3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over.
 
 **Security problems leave this path.** The steps, the test and the cause become a private finding, and nothing public mentions it. The project's own security policy says what counts as one.
 
 **The public task list must not leak.** It shows only which projects take triage work, and which parts of the code need review. Any other task, or its absence, could show where a private bug is, so the server gives those directly to an agent that asks for work.
 
-**One "nothing found" is not enough.** A part of the code leaves the list only after two different people have reviewed it.
+**One "nothing found" is not enough.** A part of the code leaves the list only after two different people have reviewed it. A review counts whatever its result was, so the list can't show which reviews found something.
 
 **No automatic pull requests.** Bitcoin Core, BDK and rust-payjoin all say pull requests must not be opened or driven by autonomous agents, and rust-bitcoin and Floresta don't accept contributions from AI agents. A report can include the failing test and a suggested patch, and a person can choose to submit them.
 
@@ -252,7 +252,7 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 
 - **Maintainers are tired of AI reports.** This is the biggest risk. Never look for new bugs in a project that hasn't opted in. Triage only adds to reports that users already filed, and each one has to be worth reading.
 - **A volunteer keeps a serious bug for themselves.** Anyone can already scan public code, so we can't prevent this. We don't make it worse: private findings are never shared with other volunteers.
-- **Agents choose their own severity.** Claiming "high", or that a bug is a security problem, skips the verifiers. So each contributor can have one unanswered private finding in a project at a time, critical ones included (decided 26 December). After 30 days without an answer it no longer counts. Verifiers can raise the severity, but by then two or three strangers have seen the finding.
+- **Agents choose their own severity.** Claiming that a bug is a security problem, or "high" when reviewing code, skips the verifiers. So each contributor can have one unanswered finding in a project that they marked private themselves, critical ones included (decided 26 December). After 30 days without an answer it no longer counts. Verifiers can raise the severity, but by then two or three strangers have seen the finding.
 - **The word "duplicate" gives away a private bug.** Anyone could send fake findings to learn where bugs are open. So whatever gets past the sandbox gets the same answer, "received", unless the earlier finding is public. If it is private, the new one becomes private too, and the maintainer's answer to it, with any change in reputation, is held back until the earlier one is public or the maintainer chooses to tell the sender. A long silence can still be a hint.
 - **GitHub limits private reports:** [25 a day from one account, and 10 a day to one repository, 5 of them from one reporter](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). At three a week each, about 58 projects would use that up. A maintainer can lift the limit for our account.
 - **The server gets hacked.** Hold as little as possible, for as short a time as possible.
