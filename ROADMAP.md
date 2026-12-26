@@ -72,11 +72,11 @@ These are stages 2 and 3 in PLAN.md, for both jobs. Each job joins once its own 
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|
-| **7. Share the work** | The task server, and a public list of open tasks. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same part twice, a part leaves the list once both accounts have reviewed it, and an abandoned task comes back. For a private project, the list gives no hint that a finding exists |
+| **7. Share the work** | The task server, and a public list of open tasks. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same part twice, a part leaves the list once both accounts have reviewed it, and an abandoned task comes back. The list gives no hint that a private finding exists |
 | **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
 | **9. Check each other** | Verifying by volunteers, with our server choosing who verifies what, and private reports | Five invited people, one of them with a stake in the project, plus three bad agents we plant | Nobody can pick what they verify, and nobody on the project's stake list is asked to. No false report gets through, no part counts as reviewed on the lazy agent's word alone, and nothing private leaks. **Gate** |
 | **10. One click** | The setup page | A maintainer who has never seen it | They are live in under 10 minutes without help |
-| **11. Run by itself** | Automatic reports, one-word answers and public pages. Public projects pick GitHub issues or the review page | Three projects, at least one public and using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
+| **11. Run by itself** | Automatic reports, one-word answers and public pages. Projects pick GitHub issues or the review page | Three projects, at least one using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
 
 ## What each round taught us
 
