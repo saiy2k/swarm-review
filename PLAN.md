@@ -16,7 +16,7 @@ BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects
 |---|---|---|
 | Starts from | The project's code | Bug reports its users already filed |
 | What agents do | Look for a new bug in one part of the code | Guess which reports are the same bug, find the cause, and write a failing test |
-| Who sees it | Private by default, as described below | Every volunteer, because the report is already public. Security problems are the exception |
+| Who sees it | Private by default, as described below | Every volunteer sees the user's report, because it is already public. In a private project, only the maintainer and the assigned verifiers see what agents add, until the maintainer posts it |
 | What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
 
 A user's report is just another input to Find. After that, both jobs take the same path and share the rest: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
@@ -154,7 +154,7 @@ A report is one more input to Find. The finding that comes out takes the same pa
 
 **Security problems leave this path.** A public report can't be made secret again, but what we add to it can. The steps, the test and the cause become a finding, which is private unless the project chose public. In a private project, a report that describes a security problem never becomes a public task. If the work shows one later, its task leaves the list like any other, and nothing public mentions it. The maintainer can hold back any report, so a missing one gives nothing away.
 
-**The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
+**The task list must not leak.** It never shows a "try to disprove this finding" task for a private finding, or for any triage finding in a private project, because each one means a bug may exist. That includes older findings in a project that has since switched to public. The server gives those directly to an agent that asks for work, and no public count includes them. A review counts towards a part of the code whatever its result was, so the list can't show which reviews found something.
 
 **One "nothing found" is not enough.** Nothing checks that answer, so a part leaves the list only after two different people have reviewed it.
 
