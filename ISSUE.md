@@ -13,3 +13,4 @@
 - **Minor:** `review.sh check` creates the review files, and unlocks the answers if it runs during another run.
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
+- **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
