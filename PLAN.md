@@ -16,7 +16,7 @@ BlueWallet, Blockstream wallet, Bull Bitcoin wallet, Alby and 100 other projects
 |---|---|---|
 | Starts from | The project's code | Bug reports its users already filed |
 | What agents do | Look for a new bug in one part of the code | Guess which reports are the same bug, find the cause, and write a failing test |
-| Who sees it | Private by default, as described below | Everyone, because the report is already public. Security problems are the exception |
+| Who sees it | Everyone, except security problems and high or critical findings, as described below | Everyone, because the report is already public. Security problems are the exception |
 | What the maintainer gets | A finding with a failing test | One report for all the linked issues: the exact environment, the steps, a failing test and the cause |
 
 A user's report is just another input to Find. After that, both jobs take the same path and share the rest: the sandbox, the rules on who verifies, the weekly limit, and the maintainer's final say.
@@ -42,18 +42,18 @@ A maintainer installs a GitHub App, volunteers point their own AI agents at the 
 | | Private (default) | Public |
 |---|---|---|
 | Best for | Live wallets, nodes and libraries | Projects that already handle their bugs in public, and drafts that hold nobody's money |
-| Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox. Security problems stay private |
+| Who sees a finding | The maintainer, plus the assigned verifiers for lower-severity ones (two, or three if they disagree) | Everyone, once its test has failed in the sandbox. Private findings are the exception |
 | High and critical findings | Sandbox test, then straight to the maintainer | The same |
-| How the maintainer gets findings | Always GitHub's private vulnerability reporting | GitHub issues or our review page. The maintainer picks. Triage reports are always GitHub issues or comments. Security problems go through GitHub's private vulnerability reporting, or by email if that is off |
+| How the maintainer gets findings | Always GitHub's private vulnerability reporting, or email if that is off | GitHub issues or our review page. The maintainer picks. Triage reports are always GitHub issues or comments. Private findings go through GitHub's private vulnerability reporting, or by email if that is off |
 | Public task list | Only which parts of the code need review | Every open task, except ones about private findings |
 | What the public sees | How much was reviewed and by whom, with no hint of open findings | Everything, except private findings |
-| After a fix | The maintainer chooses whether to publish | Already public |
+| After a fix | The maintainer chooses whether to publish | Already public. For private findings, the maintainer chooses |
 
 **Why private is the default:** a public finding in a live wallet is a set of instructions for thieves. shrincs.review can publish everything because SHRINCS is a draft. Even so, since 17 December it has [paused unsolicited findings](https://shrincs.review/status/) "pending private CVD workflow for third-party crypto libraries" (CVD is coordinated vulnerability disclosure).
 
 **Safeguards**
 
-- Going public takes a deliberate change to the settings file, and the app explains what it exposes. If private findings are still open, the app warns the maintainer before the switch takes effect. Someone else could find the same bug, and that new finding would be public. The warning is private, because a public one would show that those findings exist.
+- Going public takes a deliberate change to the settings file, and the app explains what it exposes. If private findings are still open, the app warns the maintainer before the switch takes effect. Someone else could find the same bug, and if nobody notices the match, that new finding would be public. The warning is private, because a public one would show that those findings exist.
 - **Privacy belongs to the finding, not the project.** Switching to public affects new findings only. Older private ones stay private until the maintainer publishes them. Until then they stay off the review page and the task list, and they never become GitHub issues, whatever `report_to` says.
 - **Nothing we say gives a private finding away.** That covers replies to other senders and changes in reputation, as explained under Risks.
 - **Prizes wait too.** No winner and no amount is named until the finding itself is public. A public fix is not enough, because the maintainer may choose never to say it fixed a security bug. They can still pay the finder privately.
@@ -146,7 +146,7 @@ The [flow chart](FLOW.md#the-path-of-one-finding) shows these steps as a picture
 
 A report is one more input to Find. The finding that comes out takes the same path as any other.
 
-1. **Group.** Feature requests and questions are left out. Before Find, an agent guesses which reports are the same bug. The finding says which of them have the same cause, and they are linked only once it has passed Verify, because a wrong link hides a real bug.
+1. **Group.** Feature requests and questions are left out, once a second person agrees. Before Find, an agent guesses which reports are the same bug. The finding says which of them have the same cause, and they are linked only once it has passed Verify, because a wrong link hides a real bug.
 2. **Find.** An agent reads the report and the code, and returns a finding with two things:
    - **The cause.** This is a file and line, and the change that introduced the bug if it can be found. It counts only if changing that code makes the failing test pass. The cause can be in another repository.
    - **A failing test,** for the device and version the report names if that matters. The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app, goes to that screen, gives the input and clicks. A phone app runs in a simulator, a desktop app on a virtual screen in Docker, and a web app in a browser.
@@ -372,6 +372,7 @@ Stage 1 can start without these. Stage 2 cannot.
 - How to handle severity claims (before stage 2)
 - Who checks users' reports for security problems before they go on the public task list: the maintainer or volunteers (before stage 2)
 - Whether a project can choose only one of the two jobs (before stage 3)
+- When to design the private setting, and how triage works with it (before the first private project)
 - Whether setup uses a GitHub App or a filled-in link (before stage 3)
 - Whether two reviewers for each part of the code are enough (before stage 4)
 - Partner with shrincs.review, or build separately (after stage 0)
