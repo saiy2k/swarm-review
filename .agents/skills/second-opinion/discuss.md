@@ -5,7 +5,7 @@ Your findings and their verdicts are listed below: the number, the severity, the
 - `fix`: real, and major, or in lines that change anyway.
 - `noted`: real, but minor, so the code stays.
 - `dismissed`: not real, or the same as another one of yours.
-- `asked`: real, but only the user can decide what to do.
+- `asked`: real, but only the user can decide what to do. A real critical finding, leaked secret or live bug, and any other report of the same defect, is always `asked`, never `fix`.
 
 Answer every row that is `open`, one line each, and end with the line `END-OF-REVIEW`. Do not add new findings.
 
