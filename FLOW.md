@@ -48,7 +48,7 @@ block-beta
 | **Reproduce** | The finding's test runs in a sandbox with no internet. Only "fails as claimed" lets the finding go on | [Round 1][early]. [Round 2][early] runs the project's own tests first, [round 3c][early] runs a test on a screen, and [round 8][late] moves the sandbox to its own machine | [How it works][how], step 2 |
 | **Look for duplicates** | The finding is compared with earlier ones. The sender hears about a match only if the earlier finding is public. If it is private, only the maintainer is told | [Round 7][late] | [How it works][how], step 2, and [Risks][risks] |
 | **Verify** | Two agents run by other people try to disprove it, and a third breaks a tie | [Round 4][early] with our own agents, [round 9][late] with volunteers | [How it works][how], step 3 |
-| **Deliver** | The maintainer gets it, up to their weekly limit | Rounds [6][early] and [F3][finding] by hand, [round 9][late] for private reports, [round 11][late] automatically | [How it works][how], step 4 |
+| **Deliver** | The maintainer gets it, up to their weekly limit | Rounds [6][early] and [F3][finding] by hand, [round 9][late] for private reports, also by hand, [round 11][late] automatically | [How it works][how], step 4 |
 | **Decide** | The maintainer marks it useful, already known, intended or wrong | Rounds [6][early] and [F3][finding] by hand, [round 11][late] with one-word answers | [How it works][how], step 5 |
 
 A user's bug report joins this path at Find, and then takes the same steps. Before Find, an agent guesses which reports are the same bug. [How it works][how] describes this, and the few differences, for a user's report. [Round 3b][early] builds the grouping.
@@ -91,10 +91,10 @@ The six-sided boxes are gates: if the bar isn't met, we stop there. Rounds 6 and
 | **F2. Measure again** (gate) | Round 5 again, on 20 or more bugs in the code | [Roadmap][finding], [stage 1][s1] |
 | **F3. First live project** (gate) | No new module. One full run on today's code of cryobrick, by hand | [Roadmap][finding], [stage 1][s1] |
 | **7. Share the work** | The task server, the public task list, each project's public page, and the check for duplicates | [Roadmap][late], [stage 2][s2] |
-| **8. Join** | Sign-in and the one-line invitation, with the sandbox on its own machine | [Roadmap][late], [stage 2][s2] |
+| **8. Join** | Sign-in, the one-line invitation and the MCP version of the calls, with the sandbox on its own machine | [Roadmap][late], [stage 2][s2] |
 | **9. Check each other** (gate) | Verifying by volunteers, with our server choosing who verifies what, and private reports | [Roadmap][late], [stage 2][s2] |
 | **10. One click** | The setup page for maintainers | [Roadmap][late], [stage 3][s3] |
-| **11. Run by itself** (gate) | Automatic reports, one-word answers and public pages | [Roadmap][late], [stage 3][s3] |
+| **11. Run by itself** (gate) | Automatic reports, one-word answers and the maintainer's page | [Roadmap][late], [stage 3][s3] |
 
 [how]: PLAN.md#how-it-works
 [risks]: PLAN.md#risks
