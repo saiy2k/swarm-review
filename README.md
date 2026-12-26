@@ -6,11 +6,11 @@ Many agents check. You decide. One-click agent review for Bitcoin projects.
 
 Decentralized means that anyone can join with their own agent, and nobody checks their own work. Each project still has one server that hands out its tasks, so this is not a peer-to-peer network.
 
-Swarm Review has two jobs: finding new bugs, and triaging the bug reports users have already filed. Triage isn't built yet.
+Swarm Review's main job is triage: turning the bug reports users have already filed into one clear report, with the cause and a failing test. Its second job is finding new bugs. Neither works from start to end yet.
 
 This project is at an early stage. Read the [project plan](PLAN.md) and the [roadmap](ROADMAP.md).
 
-Two pieces work so far. With Docker running and `jq` installed, the scripts in `replays/` try them on real bugs that are already fixed.
+So far two pieces work, and both jobs need them. With Docker running and `jq` installed, the scripts in `replays/` try them on real bugs that are already fixed.
 
 - [check.sh](check.sh) checks that a finding has the right form: a real file and line, what goes wrong, a test, and what its failure looks like. Then it hands the finding to `reproduce.sh`. [findings/](findings) has five examples.
 - [reproduce.sh](reproduce.sh) runs a finding's test in a container with no internet, and says whether it fails as claimed. If the project has its own tests, they must pass first.
