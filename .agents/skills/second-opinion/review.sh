@@ -1,14 +1,15 @@
 #!/bin/sh
 # Ask models about a pull request, all at once and read-only, and print the paths of their answers. Run it in a checkout of the branch.
 #   review.sh find PR [REVIEWER...]   look for defects in the whole diff
-#   review.sh discuss PR              answer the open verdicts
+#   review.sh discuss PR              answer the open verdicts, each by the reviewer that made the finding
+#   review.sh check PR                say whether the last commit was reviewed
 set -eu
 defaults="gemini fable"
 
 # One line for each reviewer, which gets $prompt and prints its answer. Its own settings must make it read-only.
 ask() {
 	case "$1" in
-	gemini) agy --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$prompt" </dev/null ;;
+	gemini) agy --add-dir "$dir" --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$prompt" </dev/null ;;
 	fable) from_claude fable-reviewer ;;
 	gpt) printf '%s\n' "$prompt" | codex exec --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --sandbox read-only --ephemeral - ;;
 	esac
@@ -18,14 +19,22 @@ ask() {
 # Claude picks WORD once it has the answer, so that no answer can end the command early and have the shell run the rest.
 from_claude() {
 	[ -p "$held/$1" ] || mkfifo "$held/$1"
-	echo "Start the $1 subagent on $skill/$mode.md, in the checkout $PWD, with the folder $dir. Then send its answer with: cat >'$held/$1' <<'WORD', where WORD is one that is not in the answer." >&3
+	echo "Start the $1 subagent on $skill/$mode.md, in the checkout $PWD, with the folder $dir, and give it these rows, its own earlier findings, word for word:
+${rows:-(none)}
+Then send its answer with: cat >'$held/$1' <<'WORD', where WORD is one that is not in the answer." >&3
 	cat "$held/$1"
 }
 
 # Ask at most twice, and keep only a whole answer.
 ask_twice() {
+	rows=$(printf '%s\n' "$verdicts" | grep "^| [0-9]*-$1\\.") || true
+	prompt="$(cat "$skill/$mode.md")
+
+The folder is \`$dir\`. Your own earlier findings:
+
+${rows:-(none)}"
 	for try in 1 2; do
-		if answer=$(ask "$1") && [ "$(printf '%s\n' "$answer" | tail -n 1)" = DONE ]; then
+		if answer=$(ask "$1") && [ "$(printf '%s\n' "$answer" | tail -n 1)" = END-OF-REVIEW ]; then
 			printf '%s\n' "$answer" >"$held/$1.md"
 			return
 		fi
@@ -37,26 +46,51 @@ die() {
 	echo "$*" >&2
 	exit 1
 }
-case "$# ${1:-} ${2:-}" in [2-9]" find "[0-9]* | "2 discuss "[0-9]*) ;; *) die "$(sed -n '2,4s/^# *//p' "$0")" ;; esac
+case "$# ${1:-} ${2:-}" in [2-9]" find "[0-9]* | "2 discuss "[0-9]* | "2 check "[0-9]*) ;; *) die "$(sed -n '2,5s/^# *//p' "$0")" ;; esac
 skill=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 cd "$(git rev-parse --show-toplevel)"
 mode=$1
 pr=$2
 shift 2
-reviewers=${*:-$defaults}
+
+# The reviewers get $dir, which the system cleans up. Only Claude reads $answers and $private, which are locked while they run.
+dir=${TMPDIR:-/tmp}
+dir=${dir%/}/second-opinion-$(basename "$PWD")-$pr
+answers=$dir/answers
+private=var/second-opinion/$pr
+mkdir -p "$dir" "$private"
+chmod 700 "$dir" "$private"
+mkdir -p "$answers"
+chmod 700 "$answers"
+touch "$answers/verdicts.md" "$private/private.md"
+
+if [ "$mode" = check ]; then
+	last=$(gh pr view "$pr" --json headRefOid --jq .headRefOid)
+	newest=$(ls -t "$answers"/find-* 2>/dev/null | head -n 1)
+	[ -n "$newest" ] || die "No commit was reviewed. The last one is $last."
+	reviewed=$(sed -n '1s/^Reviewed commit //p' "$newest")
+	[ "$reviewed" = "$last" ] || die "The last commit, $last, was not reviewed. The last reviewed one is $reviewed."
+	echo "The last commit, $last, was reviewed."
+	exit
+fi
+
+verdicts=$(cat "$answers/verdicts.md" "$private/private.md")
+if [ "$mode" = discuss ]; then
+	reviewers=$(printf '%s\n' "$verdicts" | awk -F ' *[|] *' '$5 == "open" { split($2, id, /[-.]/); print id[2] }' | sort -u)
+	[ -n "$reviewers" ] || die "No verdict is open."
+else
+	reviewers=${*:-$defaults}
+fi
 for name in $reviewers; do
 	grep -q "^	$name) " "$skill/review.sh" || die "There is no reviewer called $name."
 done
-dir=var/second-opinion/$pr
-mkdir -p "$dir"
-touch "$dir/verdicts.md" "$dir/private.md"
 
 # What must not change while the reviewers run: the pull request's last commit, the checkout, and the verdicts.
 state() {
 	gh pr view "$pr" --json headRefOid --jq .headRefOid || die "gh failed."
 	git rev-parse HEAD
 	git status --porcelain
-	cksum "$dir/verdicts.md" "$dir/private.md"
+	cksum "$answers/verdicts.md" "$private/private.md"
 }
 before=$(state)
 [ "$(git rev-parse HEAD)" = "$(echo "$before" | head -n 1)" ] && [ -z "$(git status --porcelain)" ] ||
@@ -64,21 +98,23 @@ before=$(state)
 
 base=$(gh pr view "$pr" --json baseRefName --jq .baseRefName)
 git fetch -q origin "+refs/heads/$base:refs/remotes/origin/$base"
-git diff "origin/$base...HEAD" >"$dir/diff.patch"
+from=$(git merge-base "origin/$base" HEAD)
+git diff "$from" HEAD >"$dir/diff.patch"
 # One round if only these documents change, by 100 lines or fewer, added and removed. Or else up to three.
 # Other .md files, like SKILL.md, tell an agent what to do, so they count as code.
-rounds=$(git diff --numstat --no-renames "origin/$base...HEAD" | awk -F '\t' '
+rounds=$(git diff --numstat --no-renames "$from" HEAD | awk -F '\t' '
 	$3 !~ /^((README|PLAN|ROADMAP|FLOW|ISSUE)\.md|LICENSE)$/ { code = 1 }
 	{ lines += $1 + $2 }
 	END { print (code || lines > 100) ? 3 : 1 }')
-gh pr view "$pr" --json title,body --jq '"# " + .title + "\n\n" + .body' >"$dir/pull-request.md"
-prompt="$(cat "$skill/$mode.md")
-
-The folder is \`$dir\`."
+{
+	printf 'Last commit: %s\nBase commit: %s\n\n' "$(git rev-parse HEAD)" "$from"
+	gh pr view "$pr" --json title,body --jq '"# " + .title + "\n\n" + .body'
+} >"$dir/pull-request.md"
 
 # A read-only reviewer can still read any file, so until all have ended, nobody may read an answer, or a log that could hold one.
 held=$(mktemp -d)
-trap 'rm -rf "$held"' EXIT
+trap 'rm -rf "$held"; chmod 700 "$answers" "$private"' EXIT
+chmod 0 "$answers" "$private"
 exec 3>&2
 for name in $reviewers; do
 	touch "$held/$name.md" "$held/$name.log"
@@ -87,17 +123,18 @@ for name in $reviewers; do
 done
 wait
 chmod 644 "$held"/*.md "$held"/*.log
+chmod 700 "$answers" "$private"
 
 after=$(state)
 [ "$after" = "$before" ] || die "The pull request, the checkout, or the verdicts changed during the run, so no answer was saved."
 
 n=1
-while ls "$dir/$mode-$n-"* >/dev/null 2>&1; do n=$((n + 1)); done
+while ls "$answers/$mode-$n-"* >/dev/null 2>&1; do n=$((n + 1)); done
 failed=0
 for name in $reviewers; do
 	if [ -s "$held/$name.md" ]; then
-		mv "$held/$name.md" "$dir/$mode-$n-$name.md"
-		echo "$dir/$mode-$n-$name.md"
+		{ echo "Reviewed commit $(git rev-parse HEAD)" && cat "$held/$name.md"; } >"$answers/$mode-$n-$name.md"
+		echo "$answers/$mode-$n-$name.md"
 	else
 		echo "$name failed twice. $(tail -n 5 "$held/$name.log")" >&2
 		failed=1
