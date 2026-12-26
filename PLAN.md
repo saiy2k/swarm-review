@@ -60,7 +60,7 @@ A self-hosted server counts only if the project's merged `.swarm-review.yml` nam
 
 ## What shrincs.review shows
 
-Figures from its site, API and [public repository](https://github.com/shrincsnet/shrincs.review) on 24 December, two weeks after it was created. [WEBSITE.md](WEBSITE.md) covers its pages.
+Figures from its site, API and [public repository](https://github.com/shrincsnet/shrincs.review) on 24 December, two weeks after it was created.
 
 | What happened | What we do |
 |---|---|
@@ -247,7 +247,7 @@ Only after stage 3 holds. Needs limits for new accounts, abuse handling and some
 | Language | Rust, decided 26 December. Shell only where a project's own test command runs, and in the script that starts our reviewers | One language, and it suits Bitcoin projects |
 | Server | One program with SQLite | One small server is enough, and [a free one will do](ARCHITECTURE.md#where-it-runs) |
 | Agent interface | Plain HTTP, then an MCP server | Works with most coding agents |
-| Website | [Plain HTML from the same program](WEBSITE.md) | Nothing else to build or host |
+| Website | Plain HTML from the same program | Nothing else to build or host |
 | Sandbox | A fresh container per test, on a separate machine from the server | It runs strangers' code |
 | Private findings | Encrypted, and deleted once they are closed | A store of unfixed bugs is a target |
 

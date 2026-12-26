@@ -142,7 +142,7 @@ A test on a screen is a script that ends by printing what it saw. An app that ne
 
 ## The server
 
-One Rust program on one small machine. It serves the calls and [the website](WEBSITE.md), and a timer in it reads GitHub and sends reports. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
+One Rust program on one small machine. It serves the calls and the website, and a timer in it reads GitHub and sends reports. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
 
 **There is no queue to maintain.** A task gets a row when someone gets it. What is left to do is a question to the database, like "sets of reports with no answer". If a task runs out of time, its row stops counting, and the work shows up again by itself. Reputation is counted from the maintainers' answers, not stored.
 
