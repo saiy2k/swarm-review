@@ -3,8 +3,6 @@
 ## Review notes
 
 - **Minor:** the stage 1 rule in PLAN.md about trying a different model still assumes two verifiers. If a third agent uses the same model as one of the first two, that model gets two of the three votes. It matters when round 4 is built.
-- **Minor:** FLOW.md leaves round 7 out for the form check, in the first chart's box, in both tables, and in the sentence about the other rounds.
-- **Minor:** in ROADMAP.md, round 7's "It works when" cell has no test for the form check that moves into the server.
 - **Minor:** `review.sh` reads the names of the reviewers as patterns, so it refuses a name like `g.*` only after the models ran.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.

@@ -4,7 +4,7 @@ Draft for review, 26 December 2026. Round 1 works on cryobrick, and round 2 on c
 
 We build one small module, try it on a real project, learn from it, then build the next. **Triage comes first**, on [BlueWallet](https://github.com/BlueWallet/BlueWallet) and [SeedSigner](https://github.com/SeedSigner/seedsigner). Finding new bugs comes after it, on [cryobrick](https://github.com/cryobrick/compass) first.
 
-[PLAN.md](PLAN.md) says what we are building and why. [ARCHITECTURE.md](ARCHITECTURE.md) says what the parts are and how they fit together. This page says what we build first.
+[PLAN.md](PLAN.md) says what we are building and why, and [ARCHITECTURE.md](ARCHITECTURE.md) how the parts fit together. This page says what we build first.
 
 ## Each round
 
@@ -32,11 +32,9 @@ The [flow chart](FLOW.md#the-order-we-build-in) shows them in order.
 
 ### Rounds 1 to 6: are the findings any good?
 
-This is stage 1 in PLAN.md, for triage, the main job in [PLAN.md](PLAN.md#two-jobs). Rounds 1 to 5 can run while we wait for replies to the stage 0 messages.
+This is [stage 1](PLAN.md#stage-1-prove-the-findings-are-good) for triage. Rounds 1 to 5 can run while we wait for replies to the stage 0 messages, because the agents look only for bugs that are already public and fixed, and we post nothing.
 
-**Rounds 3 to 5 may use any open-source project,** because they replay users' reports whose bug is already public and fixed. The agents look only for that bug, and we post nothing.
-
-**Round 6 waits for the stage 0 bar:** Rob Hamilton isn't already building the same thing. It also waits for round 5's gate, which shows that the verifiers are good enough. It needs no yes from the project, because the issues are public.
+**Round 6 waits for two things:** Rob Hamilton isn't already building the same thing, and round 5's gate, which shows that the verifiers are good enough. It needs no yes from the project, because the issues are public.
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|
@@ -51,13 +49,13 @@ This is stage 1 in PLAN.md, for triage, the main job in [PLAN.md](PLAN.md#two-jo
 
 **The agents can't look up the answer.** In rounds 3 to 5 they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also have been fixed after the model's training cutoff, so some of these replays may need an older model.
 
-**Needed first:** Docker before round 1, and `jq` before round 2. A Linux machine with `/dev/kvm` before round 3c, because the Android emulator needs it and Docker on our Mac doesn't have it. A spending cap for AI use before each of rounds 3a to 6.
+**Needed first:** Docker before round 1, and `jq` before round 2. A Linux machine with `/dev/kvm` before round 3c, because the Android emulator needs it and Docker on our Mac doesn't have it. A spending cap for AI use before each of rounds 3a to 6 and F1 to F3.
 
 ### Rounds F1 to F3: finding new bugs
 
-This is the second job, and stage 1 again for it. These rounds wait for round 5's gate, but not for round 6. They also wait for their own part of the stage 0 bar: two maintainers agree to a pilot, and Rob Hamilton isn't already building the same thing. One of the two maintainers must be cryobrick's, because these rounds use its code. Each round needs a spending cap for AI use. If both jobs can go on, triage goes first.
+This is stage 1 again, for the second job. These rounds wait for round 5's gate, but not for round 6. They also wait until two maintainers agree to a pilot, one of them cryobrick's, and Rob Hamilton isn't already building the same thing. If both jobs can go on, triage goes first.
 
-**Here, agents only read code from projects that said yes.** Old code, or a copy with a planted bug, is usually close to today's code. Letting agents loose on it is close to a real review, and we only review projects that opted in.
+**Here, agents only read code from projects that said yes.** Letting them loose on old code is close to a real review, because most of it is still in use.
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|
@@ -65,19 +63,19 @@ This is the second job, and stage 1 again for it. These rounds wait for round 5'
 | **F2. Measure again** | No new module. Round 5 again, on 20 or more bugs in the code, fixed or planted | cryobrick, then the other projects that said yes | The verifier bar in PLAN.md is met. **Gate** |
 | **F3. First live project** | No new module. One full run, by hand | cryobrick, today's code | Its maintainers call at least half of the reports useful. **Gate** |
 
-In F1 and F2 the agents can't look up the answer either. A bug must be planted by us, or fixed after the model's training cutoff. cryobrick's public fixes are from July and August 2026, so a recent model may already know them. That is why F1 uses a planted one.
+The agents can't look up the answer here either. cryobrick's public fixes are from July and August 2026, so a recent model may already know them. That is why F1 uses a planted bug.
 
 ### Rounds 7 to 11: open it to other people
 
-These are stages 2 and 3 in PLAN.md, for both jobs. Each job joins once its own gate is passed: round 6 for triage, F3 for finding. A job that joins later first passes its own conditions in rounds 7, 9 and 11. They are rough, and the earlier rounds will change them.
+These are stages 2 and 3 in PLAN.md. Each job joins once its own gate is passed: round 6 for triage, F3 for finding. A job that joins later first passes its own conditions in rounds 7, 9 and 11. The earlier rounds will change these.
 
 | Round | Module | How we try it | It works when |
 |---|---|---|---|
-| **7. Share the work** | The task server, the public task list, each project's public page, and the check for duplicates. The form check in `check.sh` becomes part of the server, in Rust. `reproduce.sh` stays a script | Two of our own agents, each with its own test account, work through one queue for the live project | No task is done twice, no account gets the same report or the same part of the code twice, an abandoned task comes back, a bug sent twice is reported once, and the list gives no hint that a private finding exists. For finding, a part leaves the list once both accounts have reviewed it |
-| **8. Join** | Sign-in, the one-line invitation and the MCP version of the server's calls, with the sandbox on its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
+| **7. Share the work** | The task server with the form check, the public task list, [each project's page](WEBSITE.md) with its public findings, and the check for duplicates. The runner asks it for work, still on the same machine | Two of our own agents, each with its own test account, work through one queue for the live project | A finding with the wrong form is refused. No task is done twice, no account gets the same report or the same part of the code twice, an abandoned task comes back, a bug sent twice is reported once, and the list gives no hint that a private finding exists. For finding, a part leaves the list once both accounts have reviewed it |
+| **8. Join** | Sign-in, the one-line invitation, the home and about pages, and the MCP version of the server's calls. The runner moves to its own machine | One person we know joins from their own computer | They finish a task without asking us anything |
 | **9. Check each other** | Verifying by volunteers, with our server choosing who verifies what, and private reports. A person sends these by hand, on GitHub or by email | Five invited people, one of them with a stake in the project, plus three bad agents we plant | Nobody can pick what they verify, and nobody on the project's stake list is asked to. No false report gets through. No answer about a user's report counts, and no part of the code counts as reviewed, on the lazy agent's word alone. Nothing private leaks. **Gate** |
 | **10. One click** | The setup page | A maintainer who has never seen it | They are live in under 10 minutes without help |
-| **11. Run by itself** | Automatic reports, one-word answers and the maintainer's page. Private reports by email are still sent by hand. For finding, projects pick GitHub issues or the review page | Three projects, at least one using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
+| **11. Run by itself** | Automatic reports, one-word answers, the maintainer's page and the leaderboard. Private reports by email are still sent by hand. For finding, projects pick GitHub issues or the review page | Three projects, at least one using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
 
 ## What each round taught us
 
