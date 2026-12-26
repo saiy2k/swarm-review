@@ -16,7 +16,9 @@ Work in a clean checkout of the pull request's branch. Only review a branch of t
 
 Start each command in the background, and change nothing until it ends. When it says to start `fable-reviewer`, do so in the background, and send its whole answer, unchanged, with the command it prints, never from a file, because the others could read one. Then check whether it asks once more, which means that it refused the answer. If Fable gives no answer, or this session has no `fable-reviewer`, send an empty one each time, and don't use another subagent. If the pull request changed during the run, pull and run it again. If a reviewer failed twice, tell the user, and never switch to another model yourself.
 
-## Each round, up to three
+## Each round
+
+`find` ends by saying how many rounds this pull request gets at most.
 
 1. Run `find`, and read every answer. Reproduce each critical or major finding: it is only a claim, and so is its severity.
 2. Add a row for each finding to `var/second-opinion/<PR>/verdicts.md`. Never delete a row.
@@ -25,7 +27,7 @@ Start each command in the background, and change nothing until it ends. When it 
 
    That is finding 2 of `find-1-gemini.md`, its severity, the verdict, and whether the default reviewers agreed. [`discuss.md`](discuss.md) says what the verdicts mean.
 3. Run `discuss`, and change `open` to `agreed` where they all agree. Where one disagrees and is right, change the verdict. Where it is wrong, answer it in the reason. While a row is `open`, run `discuss` again, because they and you must agree on the same verdict. If it is still `open` after three times, make the verdict `asked` and the state `disputed`.
-4. Fix every `fix` that is `agreed`, push once, and change it to `fixed` with the commit. If you fixed anything, start the next round.
+4. Fix every `fix` that is `agreed`, push once, and change it to `fixed` with the commit. If you fixed anything and a round is left, start the next one.
 
 ## Finish
 

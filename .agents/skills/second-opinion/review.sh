@@ -65,6 +65,9 @@ before=$(state)
 base=$(gh pr view "$pr" --json baseRefName --jq .baseRefName)
 git fetch -q origin "+refs/heads/$base:refs/remotes/origin/$base"
 git diff "origin/$base...HEAD" >"$dir/diff.patch"
+# One round if only these documents change, or else up to three. Other .md files, like SKILL.md, tell an agent what to do.
+rounds=1
+if git diff --name-only --no-renames "origin/$base...HEAD" | grep -qvxE '(README|PLAN|ROADMAP|FLOW|ISSUE)\.md|LICENSE'; then rounds=3; fi
 gh pr view "$pr" --json title,body --jq '"# " + .title + "\n\n" + .body' >"$dir/pull-request.md"
 prompt="$(cat "$skill/$mode.md")
 
@@ -97,4 +100,5 @@ for name in $reviewers; do
 		failed=1
 	fi
 done
+[ "$mode" = discuss ] || echo "Rounds for this pull request: at most $rounds."
 exit $failed
