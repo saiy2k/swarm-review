@@ -216,8 +216,6 @@ These came up while planning and look like good early candidates:
 | Alby Hub | Private reporting is on, has agent instructions | Written in Go |
 | [bisq-mobile](https://github.com/bisq-network/bisq-mobile) | Kotlin, private reporting is on, has agent instructions and many tests. Its maintainer welcomed [a bug found by an agent](https://github.com/bisq-network/bisq-mobile/issues/2098) | Bisq has [paused routine review](https://bisq.network/blog/open-source-development-in-the-age-of-ai/) of new contributors' pull requests. For finding only, because few user reports reach its GitHub issues |
 
-More candidates are in [PROJECTS.md](PROJECTS.md).
-
 ## Stages
 
 Each stage has a bar. If it isn't met, stop there.
