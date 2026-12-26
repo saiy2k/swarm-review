@@ -15,9 +15,10 @@ ask() {
 }
 
 # A script can't start a subagent, so say what to start, and wait for Claude to send the answer through a pipe.
+# The end marker is quoted and random, so that the shell runs nothing from the answer.
 from_claude() {
 	[ -p "$held/$1" ] || mkfifo "$held/$1"
-	echo "Start the $1 subagent on $skill/$mode.md, in the checkout $PWD, with the folder $dir. Then cat its answer into the pipe $held/$1" >&3
+	echo "Start the $1 subagent on $skill/$mode.md, in the checkout $PWD, with the folder $dir. Then send its answer with: cat >'$held/$1' <<'${held##*.}'" >&3
 	cat "$held/$1"
 }
 
