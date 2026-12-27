@@ -100,7 +100,7 @@ Tried on 26 December with the real fixes of the five examples in [findings/](fin
 | **Verify** a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains. If asked, whether it is the same bug as an earlier public one |
 | **Review** some files | A finding, or `nothing found` with what was looked at |
 
-A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. So does leaving out a question or a feature request. After three people without a match, the report rests until something new is posted on it. A report that couldn't be reproduced is triaged again when someone other than us posts something new on it.
+A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. So does leaving out a question or a feature request. After three people without a match, the report rests until something new is posted on it. A report that couldn't be reproduced is triaged again, on its own, when someone other than us posts something new on it.
 
 If anyone says that a set of reports is about a security problem, everything that comes out of it is private. An answer without a finding then goes to the maintainer the way a private finding does. Once it is sent, we delete the content and keep the row.
 
