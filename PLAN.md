@@ -27,7 +27,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 - **A critical private finding doesn't wait for a weekly limit,** also not for `max_reports_per_week`.
 - **If a project stops us,** a waiting private finding is still sent once, privately, unless the [limit for each person](#risks) holds it back. The stop holds until the project turns triage on again.
 
-**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so. The agreement ends when the file is deleted or turns both off. The rule isn't about our own site, which shows public results without a person approving them.
+**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so. The agreement ends when a maintainer tells us to stop, or when the file is deleted or turns both off. The rule isn't about our own site, which shows public results without a person approving them.
 
 ## What "decentralized" means here
 
@@ -214,7 +214,7 @@ Then run it on open reports from BlueWallet or SeedSigner, and hand over at most
 
 Once the verifiers have met their bar, do the same for finding, only in repositories whose maintainers said yes: 20 or more bugs, fixed or planted by us, then a live run on cryobrick with at most five findings.
 
-**Decided 27 December: a finding or answer that other people's agents haven't checked says so,** wherever we send or publish it. That is all of them until their job reaches round 9, and the private findings that skip Verify after that.
+**Decided 27 December: a finding or answer that other people's agents haven't checked says so,** wherever we send or publish it. In stage 1, that is all of them.
 
 **Draft bar for the verifiers, to be fixed before any run:** system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more. If the verifiers miss their bar, improve them before going on.
 

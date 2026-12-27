@@ -23,7 +23,7 @@ Copying what shrincs.review did is just a start. The framework will keep evolvin
 
 Three parts of the plan don't fully match it. They are deliberate, and [PLAN.md](PLAN.md) has the details:
 
-- **Approval can come after a report arrives.** From [round 11](ROADMAP.md#rounds-7-to-11-open-it-to-other-people), reports go out by themselves to projects that agreed to it by merging a settings file with triage or code review on, and the maintainer decides on each one after it arrives. A person sends everything that goes to any other project, and every private report that goes by email. Nothing on our own site is approved by a person first.
+- **Approval can come after a report arrives.** From [round 11](ROADMAP.md#rounds-7-to-11-open-it-to-other-people), reports go out by themselves to projects that agreed to it by merging a settings file with triage or code review on, and the maintainer decides on each one after it arrives. A person sends everything that goes to any other project, and every private report that goes by email. Our own site shows public results without a person approving them first.
 - **Findings that are private from the start skip the other agents.** These are mostly security problems, and high or critical findings from reviewing code. Volunteers should not be shown a working attack on live software, so the maintainer is the independent check.
 - **At first, only our own agents check a finding.** Volunteers' agents start in round 9. A finding they haven't checked says so, wherever we send or publish it.
 
