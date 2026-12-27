@@ -2,7 +2,7 @@
 
 ## Review notes
 
-- **Minor:** only BlueWallet's own tests are held to one Jest worker. A finding's command that runs more than one test file can still run out of memory on a computer with more CPUs, so round 3a must tell the agent to run only its own.
+- **Minor:** BlueWallet's own tests failed in one of 11 runs, and passed when we ran them again. The finding then gets "couldn't run", although nothing is wrong with it.
 - **Minor:** `review.sh` reads the names of the reviewers as patterns, so it refuses a name like `g.*` only after the models ran.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.
