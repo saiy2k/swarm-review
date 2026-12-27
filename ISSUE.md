@@ -11,3 +11,5 @@
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
 - **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
+- **Minor:** PLAN.md says that a project's page must say when the project hasn't endorsed us, but round 7 in ROADMAP.md, which builds these pages, doesn't mention or check it.
+- **Minor:** docs/ALTERNATIVES.md links to a section of PLAN.md, `what-about-contributions`, that no longer exists. The rule is now under "How it works", at "No automatic pull requests".

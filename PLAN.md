@@ -116,7 +116,7 @@ minimum_severity: medium   # not for triage
 
 **For the volunteer**
 
-1. Copy one line from the project's page on our site into a coding agent, and sign in with GitHub. If the project hasn't merged a settings file, its page says that it hasn't endorsed this.
+1. Copy one line from the project's page on our site into a coding agent, and sign in with GitHub. If the project hasn't [agreed to automatic reports](#two-jobs), its page says that it hasn't endorsed this.
 2. The agent gets one small task for a limited time: group users' reports, work on one of them, look for a new bug, or try to disprove someone else's finding.
 3. It returns a finding with a failing test, or says what it checked and why there is none.
 
