@@ -231,7 +231,7 @@ About the design:
 
 ## How we try each round
 
-[POC.md](POC.md#build-order) lists the rounds in plain words. This table has the exact bugs and the exact bar.
+[ROADMAP.md](ROADMAP.md#poc) lists the rounds in plain words. This table has the exact bugs and the exact bar.
 
 | Round | Module | Real project to try it on | It works when |
 |---|---|---|---|

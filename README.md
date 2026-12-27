@@ -10,6 +10,7 @@ This project is at an early stage, and doesn't work from start to end yet. Read:
 
 - [VISION.md](VISION.md): where this is going
 - [POC.md](POC.md): what we build first, and the steps to v1
+- [ROADMAP.md](ROADMAP.md): the order we build it in
 - [ARCHITECTURE.md](ARCHITECTURE.md): the whole system on one page
 - [TECH-DESIGN.md](TECH-DESIGN.md): the details
 
@@ -27,7 +28,7 @@ Copying what shrincs.review did is just a start. The framework will keep evolvin
 Three parts of the PoC don't fully match it. They are deliberate:
 
 - We run the only server. From v1, a project's maintainers can run their own.
-- At first, only our own agents check a finding. Other people's agents start in [round 9](POC.md#build-order). A finding they haven't checked says so, wherever we send or publish it.
+- At first, only our own agents check a finding. Other people's agents start in [round 9](ROADMAP.md#poc). A finding they haven't checked says so, wherever we send or publish it.
 - It isn't open to everyone yet. Only people we trust take part in the PoC. [POC.md](POC.md#before-people-we-dont-know-join) says what has to work before anyone else can join.
 
 ## Credits

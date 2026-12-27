@@ -102,7 +102,7 @@ git diff "$from" HEAD >"$dir/diff.patch"
 # One round if only these documents change, by 100 lines or fewer, added and removed. Or else up to three.
 # Other .md files, like SKILL.md, tell an agent what to do, so they count as code.
 rounds=$(git diff --numstat --no-renames "$from" HEAD | awk -F '\t' '
-	$3 !~ /^((README|VISION|POC|ARCHITECTURE|ISSUE)\.md|LICENSE)$/ { code = 1 }
+	$3 !~ /^((README|VISION|POC|ROADMAP|ARCHITECTURE|ISSUE)\.md|LICENSE)$/ { code = 1 }
 	{ lines += $1 + $2 }
 	END { print (code || lines > 100) ? 3 : 1 }')
 {

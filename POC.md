@@ -1,8 +1,10 @@
-# Swarm Review: PoC and v1
+# PoC and v1
 
 Draft, 27 December 2026.
 
-We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on copies of two projects that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going.
+The PoC and v1 are only for triaging issues.
+
+We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on copies of two projects that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
 
 | | PoC | Beta | v1 |
 |---|---|---|---|
@@ -14,8 +16,6 @@ We get to v1 in three steps. The PoC (proof of concept) shows that the whole sys
 | Who takes part | Us, and about six friends we trust | People we don't know can join, [once it is safe](#before-people-we-dont-know-join) | The same |
 
 The server hands out the work. The runner runs the tests.
-
-All three only work on bug reports from users. Finding new bugs comes in v2, and small patches in v3.
 
 ## PoC
 
@@ -50,34 +50,6 @@ Everyone in the PoC is someone we trust, so a security problem takes the same st
 - Looking for new bugs
 - Reports that go out without a person approving them
 - Pull requests. A report can suggest a fix, and a person can choose to use it
-
-### Build order
-
-We build one small piece, try it on a real project, and only then start the next. Rounds 1 to 5 use old bugs that are already fixed, so we know the right answer. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-round) has the details.
-
-| Round | What we build | State |
-|---|---|---|
-| 1. Reproduce | Run a test safely, and say whether it shows the bug | Done |
-| 2. Describe | One fixed form for every finding, and a check that it is filled in correctly | Done |
-| 3a. Find | An agent goes from a user's report to the cause and a test | Started |
-| 3b. Group | Spot reports that may be about the same bug | |
-| 3c. On a screen | Test bugs that only show on the screen | After the PoC |
-| 4. Disprove | Two agents try to prove a finding wrong, and a third settles it if they disagree | |
-| 5. Measure | Run it all on 20 or more old bugs, and count the mistakes | |
-| 6. First live reports | Set up our forks and the maintainer's own agent, and work on today's reports. Nothing goes to the real maintainers yet | |
-| 7. Share the work | The server that hands out the work | |
-| 8. Join | `JOIN.md` and sign-in, so that friends can take part. The server and the runner move to one small rented machine | |
-| 9. Check each other | Friends' agents check each other's findings | |
-
-After round 9, we pass the first reports on to the real maintainers.
-
-### The PoC has worked when
-
-If we miss one of these, we stop and fix it before going on.
-
-- Round 5: the agents that check findings cut the false alarms by at least half, and lose at most one real bug.
-- Round 9: our friends take part from their own computers, and every finding is checked by people who didn't write it.
-- At the end: we pass at most five reports on to the real maintainers, and they call at least half of them useful.
 
 ## Beta
 
