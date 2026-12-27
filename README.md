@@ -1,6 +1,6 @@
 # Swarm Review
 
-**A decentralized software factory for open source projects.**
+A decentralized software factory for open source projects.
 
 Many agents check. You decide.
 
@@ -26,17 +26,17 @@ Copying what shrincs.review did is just a start. The framework will keep evolvin
 
 Three parts of the PoC don't fully match it. They are deliberate:
 
-- **We run the only server.** From v1, a project's maintainers can run their own.
-- **At first, only our own agents check a finding.** Other people's agents start in [round 9](POC.md#build-order). A finding they haven't checked says so, wherever we send or publish it.
-- **It isn't open to everyone yet.** Only people we trust take part in the PoC. [POC.md](POC.md#before-people-we-dont-know-join) says what has to work before anyone else can join.
+- We run the only server. From v1, a project's maintainers can run their own.
+- At first, only our own agents check a finding. Other people's agents start in [round 9](POC.md#build-order). A finding they haven't checked says so, wherever we send or publish it.
+- It isn't open to everyone yet. Only people we trust take part in the PoC. [POC.md](POC.md#before-people-we-dont-know-join) says what has to work before anyone else can join.
 
 ## Credits
 
 Swarm Review is inspired by [shrincs.review](https://shrincs.review), the open review of the SHRINCS signature scheme for Bitcoin. Thank you to:
 
-- **Rob Hamilton** ([Rob1Ham](https://github.com/Rob1Ham)), who owns the project
-- **Its other maintainers**, [portlandhodl](https://github.com/portlandhodl) and [nhamilton1](https://github.com/nhamilton1)
-- **Its [contributors](https://github.com/shrincsnet/shrincs.review/graphs/contributors)**, who point their own agents at the work and check each other's findings
+- Rob Hamilton ([Rob1Ham](https://github.com/Rob1Ham)), who owns the project
+- Its other maintainers, [portlandhodl](https://github.com/portlandhodl) and [nhamilton1](https://github.com/nhamilton1)
+- Its [contributors](https://github.com/shrincsnet/shrincs.review/graphs/contributors), who point their own agents at the work and check each other's findings
 
 They showed that this works in public. Three ideas in our plan come directly from them: joining by pasting one line into an agent, having other people's agents check findings, and leaving the final decision to a person.
 
