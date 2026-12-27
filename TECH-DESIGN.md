@@ -45,12 +45,12 @@ The PoC's projects have no settings file. From the beta on, a project opts in by
 | `couldn't reproduce` | The project's page on our site, once a person has approved it. Nothing is posted on GitHub | The maintainer's page, and at most one comment on each user's report, which says what was tried for that report and asks for any missing information. There is no comment if anyone says that the set is about a security problem, or if we couldn't try the report only because we lack the device. We never close the issue. A comment is posted only if the second person also approves its text |
 | How to stop us | Say so in any reply | The same, or `triage: off`. Deleting the file stops everything |
 
+If a report is about a security problem, we don't publish an answer to it in the PoC either. A person tells the real maintainers privately.
+
 Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project asks us to start again. In the PoC, it also ends our work on the fork.
 
 ```yaml
 # .swarm-review.yml: with triage or code review on, merging it agrees to automatic reports
-scope: [src/]         # what to review. Without it, the file is only about triage
-out_of_scope: [tests/, examples/]
 test_command: cargo test
 maintainers: [alice]  # GitHub names of the people who speak for the project
 triage: on            # or off
@@ -58,6 +58,8 @@ report_to: page       # the default, or issues. Not for private findings or tria
 max_reports_per_week: 3
 minimum_severity: medium   # not for triage
 # server: https://review.example.org   # only from v1, for the project's own server
+# scope: [src/]       # only from v2, if the project wants us to look for new bugs here
+# out_of_scope: [tests/, examples/]
 ```
 
 Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
@@ -118,7 +120,7 @@ stateDiagram-v2
     Verifying --> Waiting: stands, or still disputed
     Verifying --> Closed: disproved, same bug, or below minimum_severity
     Waiting --> Delivered: room in the limits
-    Waiting --> Closed: no longer fails, or same bug
+    Waiting --> Closed: rejected, no longer fails, or same bug
     Delivered --> Closed: public and answered, or private and gone
 ```
 
@@ -126,8 +128,8 @@ In the PoC, `Waiting` is where the maintainer's verifier agent looks at a findin
 
 A stop isn't drawn. A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
-- **Private** is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once and Verify carries on. Only the maintainer can remove it.
-- **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit. If the test can't run there, a person decides. Public findings that were sent are tried again too, until their test passes once or the maintainer calls them wrong or intended, so that a bug that comes back isn't taken for a duplicate.
+- **Private** is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once. The verifiers who already have it can finish, but nobody new is given it. If they disagree, it goes on marked as disputed. Only the maintainer can remove it.
+- **A private finding stays open until its bug is gone:** its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit, but not after the project asked us to stop. If the test can't run there, a person decides. Public findings that were sent are tried again too, until their test passes once or the maintainer calls them wrong or intended, so that a bug that comes back isn't taken for a duplicate.
 - **One severe claim at a time.** Each person can have one unanswered finding in a project that they marked private themselves, and one that skipped Verify for another reason, critical ones included. The next of the same kind waits. After 30 days without an answer, a finding no longer counts.
 - **If a project stops triage or code review,** the public findings from that job are closed. A waiting private one is still sent once, unless the limit for each person holds it back. Those are not sent later, unless the project turns the job on again.
 - **`minimum_severity`** drops only public findings from reviewing code.
@@ -138,7 +140,7 @@ A stop isn't drawn. A finding gets a state only after the form check and the san
 One loop: ask the server for a job, run the test, send back the answer and the end of the output. It handles one job at a time, and holds one token that works only for those two calls.
 
 - **Everyone works on the same commit.** The server takes the project's newest one once a day, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
-- **Dockerfiles are what limits us.** All three projects in round 2 needed changes that we found by hand, and neither BlueWallet nor SeedSigner has been built yet. For the one-click setup there is one template per language, and if it doesn't build, the project waits for a person. `test_command` is given to the build as a label and never written into the Dockerfile, so it runs only in the sandbox.
+- **Dockerfiles are what limits us.** All three projects in round 2 needed changes that we found by hand, and SeedSigner hasn't been built yet. BlueWallet's Dockerfile is in [an open pull request](https://github.com/saiy2k/swarm-review/pull/20). For the one-click setup there is one template per language, and if it doesn't build, the project waits for a person. `test_command` is given to the build as a label and never written into the Dockerfile, so it runs only in the sandbox.
 
 | The test needs | Where it runs | Against strangers' code, before they join |
 |---|---|---|
@@ -159,7 +161,7 @@ One Rust program on one small machine. It serves the calls and the website, and 
 | `next` | Agent | Gives one task for one project, or "nothing now" | 7 |
 | `submit` | Agent | Hands in the answer and names the model that gave it | 7 |
 | `results` | Agent | What happened to earlier work, within rule 5 | 7 |
-| `runner/next`, `runner/done` | Runner | The runner's loop. Until round 8, it runs on the same machine | 7 |
+| `runner/next`, `runner/done` | Runner | The runner's loop. Until strangers join, it runs on the same machine | 7 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the person types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 8 |
 | `run` | Agent | Runs a patch and a command in our sandbox, five times for each task, so that nobody has to run a stranger's test on their own computer. An agent must run its own test before it submits a finding, but only the runner's result counts | 8 |
 
@@ -246,7 +248,7 @@ Not in the PoC. [POC.md](POC.md#security-problems) says what happens there inste
 | **9. Check each other** | Verifying by the people who take part, with our server choosing who verifies what | About six friends, on today's reports | Nobody can pick what they verify, and nobody gets their own finding. Every finding is checked by two people who didn't write it. **Gate** |
 | **After round 9** | No new module. A person passes at most five reports on to the main repositories, within [the limits](#two-kinds-of-project) | BlueWallet and SeedSigner | Their maintainers call at least half of the reports useful. **Gate** |
 
-**A replay** runs on old code, from just before a public bug was fixed, so we know the right answer. A replay of a real bug counts only if the test fails before the fix and passes after it. Reports that aren't bugs, or can't be reproduced, are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and a person reports it the way that project's security policy asks.
+**A replay** runs on old code, from just before a public bug was fixed, so we know the right answer. A replay of a real bug counts only if the test fails before the fix and passes after it. Reports that aren't bugs, or can't be reproduced, are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and a person decides what to do with it.
 
 **The agents can't look up the answer.** In rounds 3 to 5 they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also have been fixed after the model's training cutoff, so some of these replays may need an older model.
 
@@ -267,6 +269,7 @@ The PoC trusts everyone who takes part. Before that changes:
 
 - **Security problems skip the other volunteers,** as [Private findings](#private-findings) describes.
 - **The runner gets its own machine,** so that a test that breaks out of its container can't reach the server's data.
+- **One person can't take part with many accounts.** How to stop that still has to be designed.
 - **We plant three bad agents:** one that approves everything, one that sends convincing nonsense, and a lazy one that answers "couldn't reproduce" without looking. None of them gets a false report through, and no answer counts on the lazy one's word alone.
 - **Nobody with a stake in a project verifies its findings.** We test this with one person who has one.
 

@@ -85,14 +85,17 @@ A maintainer opts in by adding one small settings file to the project. Deleting 
 
 ### Before people we don't know join
 
-The PoC leaves out two things that protect us from strangers. Both must work first:
+The PoC leaves out the things that protect us from strangers. All of these must work first:
 
 - **Hiding security problems from other volunteers.** They should not be shown a working attack on live software.
+- **A separate machine for the runner,** because it will run code written by strangers.
+- **One person, one account.** Nobody can use a second account to check their own work.
+- **No checking by people with a stake,** like those who work on the project or on a competing one.
 - **A test with [three bad agents](TECH-DESIGN.md#before-strangers-join)** that we add on purpose. None of them may get a false report through.
 
 ## v1
 
-The maintainers run the server and the runner themselves, on their own machines or in their cloud. The runner needs a machine of its own by then, because it runs code written by strangers.
+The maintainers run the server and the runner themselves, on their own machines or in their cloud.
 
 **v1 has worked when** three projects run it without our help.
 
