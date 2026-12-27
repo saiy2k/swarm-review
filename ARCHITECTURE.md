@@ -52,7 +52,8 @@ Most projects will never have heard of us, so that is the normal case. A merged 
 | Which server | Only ours | The one the file names, or ours |
 | Limit on what we send | Three a week, and no new public report while three have no reply | `max_reports_per_week` |
 | Who speaks for it | People GitHub marks as owner, member or collaborator, and others we recognise when we read the replies | The names under `maintainers` |
-| `already fixed`, `works as intended`, `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page. Until round 11 builds it, a person passes them on |
+| `already fixed`, `works as intended` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page. Until round 11 builds it, a person passes them on |
+| `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page, and a comment on the user's report that says what was tried and asks for the missing information. We never close the issue. Until round 11, a person does both |
 | How to stop us | Say so in any reply | The same, or `triage: off`. Deleting the file stops code review |
 
 Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project turns triage on again, also if it deletes its settings file later.
@@ -95,7 +96,7 @@ Tried on 26 December with the real fixes of the five examples in [findings/](fin
 | Task | Possible answers |
 |---|---|
 | **Group** new user reports | Sets of reports that may be one bug, with a reason, and which are only questions or feature requests |
-| **Triage** one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, or `couldn't reproduce` with what was tried. Each says whether the report is about a security problem |
+| **Triage** one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, or `couldn't reproduce` with what was tried and what information is missing. Each says whether the report is about a security problem |
 | **Verify** a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains. If asked, whether it is the same bug as an earlier public one |
 | **Review** some files | A finding, or `nothing found` with what was looked at |
 
@@ -192,7 +193,7 @@ The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository 
 
 **Instructions come from GitHub, and the server sends only data.** Each kind of task has one page in the same release: `group.md`, `triage.md`, `verify.md` and `find.md`. A hacked server can send a bad task, but it can't rewrite what agents are told to do.
 
-Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. There are two exceptions, and both need the volunteer's explicit permission. The agent's own test may run, in a container with no internet and no root access. Someone else's test may run only if it needs a real device, such as a phone, that our runner doesn't have. How to do that safely is [still to be decided](PLAN.md#still-to-decide), and until then it isn't offered. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. There is one exception: with the volunteer's explicit permission, the agent's own test may run, in a container with no internet and no root access. Someone else's test runs only on our runner, and is off by default on a volunteer's computer. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## Private findings
 
