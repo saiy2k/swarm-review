@@ -200,6 +200,25 @@ fn findings_that_are_refused() {
 }
 
 #[test]
+fn code_that_ends_in_a_windows_line_break() {
+    let name = "embit-extra-space";
+    let mut json = finding(name);
+    let image = "windows-line-break:before";
+    build(image, "embit", json["commit"].as_str().unwrap());
+    json["file"] = json!("secp256k1/Makefile");
+    json["line"] = json!(1);
+    json["code"] = json!("CROSS_DLL ?= 0\r");
+    let folder = folder("windows-line-break");
+    fs::write(folder.join("finding.json"), json.to_string()).unwrap();
+    let patch = format!("findings/{name}/test.patch");
+    fs::copy(patch, folder.join("test.patch")).unwrap();
+    assert_eq!(
+        answer(&["check", image, folder.to_str().unwrap()]),
+        "fails as claimed"
+    );
+}
+
+#[test]
 fn own_tests_that_fail() {
     build(
         "own-tests-fail:before",

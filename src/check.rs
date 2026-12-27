@@ -38,7 +38,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     let source = git(image, &["cat-file", "blob", &format!("HEAD:{file}")])
         .map_err(|_| refused(&format!("there is no file {file}")))?;
     if !source
-        .lines()
+        .split('\n')
         .nth(line - 1)
         .is_some_and(|text| text.contains(code))
     {
