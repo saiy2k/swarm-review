@@ -7,12 +7,12 @@ set -eu
 defaults="gemini fable gpt"
 
 # One line for each reviewer, which gets $prompt and prints its answer. Its own settings must make it read-only.
-# Codex's sandbox covers only the shell, so gpt also runs without the user's own MCP servers, connected apps and web search.
+# Codex's sandbox covers only the shell, and a rule that the user saved can let a command out of it. So gpt runs without those rules, and without the user's own MCP servers, connected apps and web search.
 ask() {
 	case "$1" in
 	gemini) agy --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$prompt" </dev/null ;;
 	fable) from_claude fable-reviewer ;;
-	gpt) printf '%s\n' "$prompt" | codex exec --model gpt-6.3-astra --effort high --sandbox read-only --ignore-user-config --disable apps --web-search disabled --ephemeral - ;;
+	gpt) printf '%s\n' "$prompt" | codex exec --model gpt-6.3-astra --effort high --sandbox read-only --ignore-user-config --ignore-rules --disable apps --web-search disabled --ephemeral - ;;
 	esac
 }
 
