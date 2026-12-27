@@ -10,8 +10,6 @@ A decentralized software factory for open source projects.
 
 ## Future ideas
 
-In the order we would likely build them:
-
 1. Checking pull requests: agents test each one before a maintainer spends time on it.
 2. Checking releases: many volunteers build a release from its source code, and compare it with the published download.
 3. Reputation: a way to filter volunteers, for example by the age of their GitHub account and their past contributions.
