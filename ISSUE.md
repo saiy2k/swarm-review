@@ -10,5 +10,5 @@
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
 - **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
-- **Minor:** in ARCHITECTURE.md, the risk about fake issues covers only reports with a failing test, not the comments on reports that couldn't be reproduced.
-- **Minor:** nothing in the settings file or the setup steps in PLAN.md tells the maintainer that merging it also allows comments on reports that couldn't be reproduced.
+- **Minor:** in TECH-DESIGN.md, the risk about fake issues covers only reports with a failing test, not the comments on reports that couldn't be reproduced.
+- **Minor:** nothing in the settings file in TECH-DESIGN.md tells the maintainer that merging it also allows comments on reports that couldn't be reproduced.

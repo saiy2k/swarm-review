@@ -28,7 +28,7 @@ Checked on 26 December 2026, from each project's own pages. For the Bitcoin Red 
 | Project | What it does | Who checks the result | How it differs from us |
 |---|---|---|---|
 | [Tokenpool](https://github.com/rickheere/tokenpool) | Volunteers' agents take tasks from projects that opted in with a settings file | Left to the project | Closest to our task list. No commits since 12 October |
-| [Tokens of Appreciation](https://donatetokens.org/) | A volunteer's agent fixes an open issue and opens a pull request | A second agent of the same volunteer | Sends pull requests, which [we don't](../PLAN.md#how-it-works) |
+| [Tokens of Appreciation](https://donatetokens.org/) | A volunteer's agent fixes an open issue and opens a pull request | A second agent of the same volunteer | Sends pull requests, which [we don't](../POC.md#not-in-the-poc) |
 
 ## Bitcoin projects and OSS Scanner
 
@@ -39,6 +39,6 @@ This matters most for finding, because OSS Scanner covers much of the same groun
 
 ## What this means for us
 
-- **Triage is what sets us apart.** The sentence at the top of our README describes shrincs.review just as well.
-- **Finding is most useful where OSS Scanner isn't available.** Of the projects that asked and weren't enrolled, Alby Hub, Cashu CDK and rust-payjoin are already in [stage 0](../PLAN.md#stage-0-ask-first). Nutshell, ZEUS and Blockstream's Android wallet could come after it.
-- **For triage, the main alternative is a maintainer running one agent.** Our verifiers have to do better than that, and [round 5](../ROADMAP.md#rounds-1-to-6-are-the-findings-any-good) measures it.
+- **Triage is what sets us apart.** Volunteers' agents that check each other's findings are what shrincs.review has too.
+- **Finding is most useful where OSS Scanner isn't available.** Of the projects that asked and weren't enrolled, Alby Hub, Cashu CDK and rust-payjoin are ones we already planned to ask, for [v1](../POC.md#v1). Nutshell, ZEUS and Blockstream's Android wallet could come after them.
+- **For triage, the main alternative is a maintainer running one agent.** Our verifiers have to do better than that, and [round 5](../POC.md#build-order) measures it.
