@@ -53,8 +53,8 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
             r#"exec sh -c "$1" </dev/null 2>&1"#,
             own,
         )?;
+        io::stdout().write_all(&output)?;
         if code != 0 {
-            io::stdout().write_all(&output)?;
             println!("The project's own tests fail, so a new failure proves nothing.");
             return Ok("couldn't run");
         }

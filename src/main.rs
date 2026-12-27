@@ -29,7 +29,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(reason) => {
-            eprintln!("{reason}");
+            eprintln!("{}", reason.to_string().trim_end());
             ExitCode::from(2)
         }
     }
