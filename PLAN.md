@@ -27,7 +27,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 - **A critical private finding doesn't wait for a weekly limit,** also not for `max_reports_per_week`.
 - **If a project stops us,** a waiting private finding is still sent once, privately, unless the [limit for each person](#risks) holds it back. The stop holds until the project turns triage on again.
 
-**Decided 27 December: a person sends everything that goes to a project without a settings file,** also after round 11 makes reports automatic. Merging the file is the project's yes to automatic reports, and the setup page says so.
+**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so.
 
 ## What "decentralized" means here
 
@@ -99,7 +99,7 @@ Triage of public issues needs no setup. To get the code reviewed too:
 
 1. Choose a repository on our setup page.
 2. The page opens GitHub with a settings file already filled in, and shows a badge for the README.
-3. Merging the file turns code reviews on, and puts the project's consent on record. Deleting it turns them off.
+3. Merging the file turns code reviews on, agrees to automatic reports, and puts the project's consent on record. Deleting it turns them off.
 
 **Decided 26 December: a person approves each new project before its first build,** because building it runs the project's own code with internet access.
 
@@ -143,7 +143,7 @@ minimum_severity: medium   # not for triage
    - **A failing test.** The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app and clicks through it. iPhone apps are not covered yet, because their simulator needs a Mac.
 
    There are three other answers: already fixed, which names the fix, works as intended, or couldn't reproduce, which lists what was tried and what to ask the reporter. Each counts only when a second person gets the same one. It goes to the maintainer's page, within the weekly limit, or to the project's public page on our site if there is no settings file. Nothing is posted on the issue unless the maintainer says so.
-3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over, but a person still posts it if the project has no settings file.
+3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over. A person still posts from that account if the project hasn't agreed to automatic reports.
 
 **Security problems leave this path.** The steps, the test and the cause become a private finding, and nothing public mentions it. The other three answers go to the maintainer privately too, because users may still run a release with the problem (decided 26 December). The project's own security policy says what counts as one.
 
@@ -214,7 +214,7 @@ Then run it on open reports from BlueWallet or SeedSigner, and hand over at most
 
 Once the verifiers have met their bar, do the same for finding, only in repositories whose maintainers said yes: 20 or more bugs, fixed or planted by us, then a live run on cryobrick with at most five findings.
 
-**Decided 27 December: until round 9, every report we send says that other people's agents haven't checked it.** They can't verify before then.
+**Decided 27 December: a finding or answer that other people's agents haven't checked says so,** wherever we send or publish it. That is all of them until their job reaches round 9, and the private findings that skip Verify after that.
 
 **Draft bar for the verifiers, to be fixed before any run:** system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more. If the verifiers miss their bar, improve them before going on.
 
@@ -233,7 +233,7 @@ Build the task server, the public pages, sign-in, the join line, the sandbox and
 
 ### Stage 3: the one click
 
-Build the one-click setup, the maintainer's page, reporting through GitHub issues and the self-host option. Three projects with a settings file, and one without.
+Build the one-click setup, the maintainer's page, reporting through GitHub issues and the self-host option. Three projects that agreed to automatic reports, and one that didn't.
 
 **Bar:** a maintainer finishes the setup in under 10 minutes without our help.
 
