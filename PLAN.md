@@ -2,7 +2,7 @@
 
 **Many agents check. You decide.** One-click agent review for Bitcoin projects.
 
-Draft, 26 December 2026.
+Draft, 27 December 2026.
 
 ## Goal
 
@@ -26,6 +26,8 @@ A user's report is just another input to Find. After that, both jobs take the sa
 - **A project without a settings file gets at most three reports a week,** and no new public one while three have no reply.
 - **A critical private finding doesn't wait for a weekly limit,** also not for `max_reports_per_week`.
 - **If a project stops us,** a waiting private finding is still sent once, privately, unless the [limit for each person](#risks) holds it back. The stop holds until the project turns triage on again.
+
+**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so. The agreement ends when a maintainer tells us to stop, or when the file is deleted or turns both off. The rule isn't about our own site, which shows public results without a person approving them.
 
 ## What "decentralized" means here
 
@@ -97,15 +99,15 @@ Triage of public issues needs no setup. To get the code reviewed too:
 
 1. Choose a repository on our setup page.
 2. The page opens GitHub with a settings file already filled in, and shows a badge for the README.
-3. Merging the file turns code reviews on, and puts the project's consent on record. Deleting it turns them off.
+3. Merging the file turns code reviews on, agrees to automatic reports, and puts the project's consent on record. Deleting it turns code reviews and automatic reports off.
 
 **Decided 26 December: a person approves each new project before its first build,** because building it runs the project's own code with internet access.
 
 **Decided 26 December: setup is a link, not a GitHub App.** An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked our server could push to every wallet that installed it.
 
 ```yaml
-# .swarm-review.yml
-scope: [src/]         # what to review. Without it, the file only sets the rules for triage
+# .swarm-review.yml: with triage or code review on, merging it agrees to automatic reports
+scope: [src/]         # what to review. Without it, the file is only about triage
 out_of_scope: [tests/, examples/]
 test_command: cargo test
 maintainers: [alice]  # GitHub names of the people who speak for the project
@@ -141,7 +143,7 @@ minimum_severity: medium   # not for triage
    - **A failing test.** The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app and clicks through it. iPhone apps are not covered yet, because their simulator needs a Mac.
 
    There are three other answers: already fixed, which names the fix, works as intended, or couldn't reproduce, which lists what was tried and what to ask the reporter. Each counts only when a second person gets the same one. It goes to the maintainer's page, within the weekly limit, or to the project's public page on our site if there is no settings file. Nothing is posted on the issue unless the maintainer says so.
-3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over.
+3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over. If the project hasn't agreed to automatic reports, a person still does the posting, from the Swarm Review account.
 
 **Security problems leave this path.** The steps, the test and the cause become a private finding, and nothing public mentions it. The other three answers go to the maintainer privately too, because users may still run a release with the problem (decided 26 December). The project's own security policy says what counts as one.
 
@@ -212,6 +214,8 @@ Then run it on open reports from BlueWallet or SeedSigner, and hand over at most
 
 Once the verifiers have met their bar, do the same for finding, only in repositories whose maintainers said yes: 20 or more bugs, fixed or planted by us, then a live run on cryobrick with at most five findings.
 
+**Decided 27 December: a finding or answer that other people's agents haven't checked says so,** wherever we send or publish it. In stage 1, that is all of them.
+
 **Draft bar for the verifiers, to be fixed before any run:** system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more. If the verifiers miss their bar, improve them before going on.
 
 **Bar for the pilot:** the maintainer calls at least half of the delivered findings useful.
@@ -229,7 +233,7 @@ Build the task server, the public pages, sign-in, the join line, the sandbox and
 
 ### Stage 3: the one click
 
-Build the one-click setup, the maintainer's page, reporting through GitHub issues and the self-host option. Three projects.
+Build the one-click setup, the maintainer's page, reporting through GitHub issues and the self-host option. Three projects that agreed to automatic reports, and for triage also one that didn't.
 
 **Bar:** a maintainer finishes the setup in under 10 minutes without our help.
 

@@ -1,6 +1,6 @@
 # Swarm Review: roadmap
 
-Draft for review, 26 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
+Draft for review, 27 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
 
 We build one small module, try it on a real project, learn from it, then build the next. **Triage comes first**, on [BlueWallet](https://github.com/BlueWallet/BlueWallet) and [SeedSigner](https://github.com/SeedSigner/seedsigner). Finding new bugs comes after it, on [cryobrick](https://github.com/cryobrick/compass) first.
 
@@ -28,7 +28,7 @@ The next round starts only when this one works on the real project.
 
 ## The rounds
 
-The [flow chart](FLOW.md#the-order-we-build-in) shows them in order.
+The [flow chart](FLOW.md#the-order-we-build-in) shows them in order. In every round, a finding or answer that other people's agents haven't checked [says so](PLAN.md#stage-1-prove-the-findings-are-good), wherever we send or publish it.
 
 ### Rounds 1 to 6: are the findings any good?
 
@@ -74,8 +74,8 @@ These are stages 2 and 3 in PLAN.md. Each job joins once its own gate is passed:
 | **7. Share the work** | The task server with the form check, the public task list, each project's page with its public findings, and the check for duplicates. The runner asks it for work, still on the same machine. The database tables, their columns and the links between them are still to be designed, before the server is built | Two of our own agents, each with its own test account, work through one queue for the live project | A finding with the wrong form is refused. No task is done twice, no account gets the same report or the same part of the code twice, an abandoned task comes back, a bug sent twice is reported once, and the list gives no hint that a private finding exists. For finding, a part leaves the list once both accounts have reviewed it |
 | **8. Join** | Sign-in, the one-line invitation, the home and about pages, and the MCP version of the server's calls. The runner moves to its own machine, and agents can try a test on it with `run` | One person we know joins from their own computer | They finish a task without asking us anything |
 | **9. Check each other** | Verifying by volunteers, with our server choosing who verifies what, and private reports. A person sends these by hand, on GitHub or by email | Five invited people, one of them with a stake in the project, plus three bad agents we plant | Nobody can pick what they verify, and nobody on the project's stake list is asked to. No false report gets through. No answer about a user's report counts, and no part of the code counts as reviewed, on the lazy agent's word alone. Nothing private leaks. **Gate** |
-| **10. One click** | The setup page | A maintainer who has never seen it | They finish in under 10 minutes without help, and nothing is built before a person approves the project |
-| **11. Run by itself** | Automatic reports, one-word answers, the maintainer's page and a leaderboard that counts only public findings. Private reports by email are still sent by hand. For finding, projects pick GitHub issues or the review page | Three projects, at least one using issues | All three run without us touching the server, and no private finding reaches an issue. **Gate** |
+| **10. One click** | The setup page | A maintainer who has never seen it | They finish in under 10 minutes without help, the page tells them that merging the file agrees to automatic reports, and nothing is built before a person approves the project |
+| **11. Run by itself** | Automatic reports for projects that [agreed to them](PLAN.md#two-jobs), one-word answers, the maintainer's page and a leaderboard that counts only public findings. A person still sends private reports by email, and everything that goes to any other project. For finding, projects pick GitHub issues or the review page | Three projects that agreed to automatic reports, at least one using issues. For triage, also one that didn't | The three run without us touching the server, the one that didn't agree gets its reports, each one sent by a person, and no private finding reaches an issue. **Gate** |
 
 ## What each round taught us
 

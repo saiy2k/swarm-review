@@ -1,6 +1,6 @@
 # Swarm Review: architecture
 
-Draft for review, 26 December 2026.
+Draft for review, 27 December 2026.
 
 [PLAN.md](PLAN.md) says what we are building and why, and [ROADMAP.md](ROADMAP.md) what we build first. This page says what the parts are, what they pass to each other, and what each one may do. Where it disagrees with PLAN.md, PLAN.md is right.
 
@@ -64,7 +64,7 @@ Whoever runs the server does these by hand:
 - **Adding a project for triage.** Read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until someone has read it again.
 - **Approving a project that sets itself up,** because building it runs the project's own code with internet access.
 - **Reading the replies.** In a project without a settings file, any reply pauses new posts until someone has read it.
-- **Posting reports and sending private findings,** until round 11. After that, only the private findings that go by email. The server never gets a mailbox, so a stolen server can't read the replies.
+- **Posting reports and sending private findings,** until round 11. After that, only the private findings that go by email, and everything that goes to a project that hasn't [agreed to automatic reports](PLAN.md#two-jobs). The server never gets a mailbox, so a stolen server can't read the replies.
 
 [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) and [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/SECURITY.md) both want security problems by email. SeedSigner counts any bug that could affect users' funds as one. We found no rules on AI reports in either, on 26 December.
 
