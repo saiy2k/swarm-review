@@ -136,7 +136,7 @@ A stop isn't drawn, and neither is a repeat that opens again. A finding gets a s
 One loop: ask the server for a job, run the test, send back the answer and the end of the output. It handles one job at a time, and holds one token that works only for those two calls.
 
 - Everyone works on the same commit. The server takes the project's newest one once a day, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
-- Dockerfiles are what limits us. All three projects in round 2 needed changes that we found by hand, and SeedSigner hasn't been built yet. BlueWallet's Dockerfile is in [an open pull request](https://github.com/saiy2k/swarm-review/pull/20). For the one-click setup there is one template per language, and if it doesn't build, the project waits for a person. `test_command` is given to the build as a label and never written into the Dockerfile, so it runs only in the sandbox.
+- Dockerfiles are what limits us. All three projects in round 2, and BlueWallet, needed changes that we found by hand, and SeedSigner hasn't been built yet. For the one-click setup there is one template per language, and if it doesn't build, the project waits for a person. `test_command` is given to the build as a label and never written into the Dockerfile, so it runs only in the sandbox.
 
 | The test needs | Where it runs | Against strangers' code, before they join |
 |---|---|---|
@@ -288,3 +288,5 @@ The PoC trusts everyone who takes part. Before that changes:
 | 2 | embit | A wrong line number still points at some line, so checking that the line exists proves little | A finding quotes text from the line, and the form check compares them |
 | 2 | cryobrick | A library the app needs isn't in its repository, and the instructions for building it leave out three packages | Setting up a project is our work, not the finder's. It lives in one Dockerfile per project |
 | 2 | rust-payjoin | A patch can also change the code it tests. Rust tests sit in those same files, so the form check can't refuse it | Round 4's agents must read the patch, not only the finding |
+| 3a | BlueWallet | Its test tool, Jest, starts more workers on a computer with more CPUs. With three workers, 12 of its 101 test files ran out of memory, so every finding would get "couldn't run" | Its Dockerfile keeps the project's own tests to one worker, and sets a higher memory limit |
+| 3a | BlueWallet | Some of its tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet. "Its own tests pass" doesn't mean that all of them ran |
