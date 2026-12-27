@@ -1,6 +1,6 @@
 # Swarm Review: roadmap
 
-Draft for review, 26 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
+Draft for review, 27 December 2026. Round 1 works on cryobrick, and round 2 on cryobrick, embit and rust-payjoin.
 
 We build one small module, try it on a real project, learn from it, then build the next. **Triage comes first**, on [BlueWallet](https://github.com/BlueWallet/BlueWallet) and [SeedSigner](https://github.com/SeedSigner/seedsigner). Finding new bugs comes after it, on [cryobrick](https://github.com/cryobrick/compass) first.
 
@@ -28,7 +28,7 @@ The next round starts only when this one works on the real project.
 
 ## The rounds
 
-The [flow chart](FLOW.md#the-order-we-build-in) shows them in order.
+The [flow chart](FLOW.md#the-order-we-build-in) shows them in order. In every round, a finding or answer that other people's agents haven't checked [says so](PLAN.md#stage-1-prove-the-findings-are-good), wherever we send or publish it.
 
 ### Rounds 1 to 6: are the findings any good?
 
@@ -45,7 +45,7 @@ This is [stage 1](PLAN.md#stage-1-prove-the-findings-are-good) for triage. Round
 | **3c. On a screen** | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: an Android app in an emulator, a desktop app on a virtual screen in Docker, a web app in a browser | Three bugs, still to be picked: one in BlueWallet that shows on Android, one in a desktop app and one in a web app. BlueWallet's closing prompt doesn't fit, because it was reported only on Apple devices | Each of the three bugs shows before its fix, and not after it |
 | **4. Disprove** | Two separate agents try to disprove a finding, and a third breaks a tie | Ten findings about users' reports like the ones in round 3: five true ones, and five false ones we write, one of them with a faked test. The reports are still to be picked | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
 | **5. Measure** | Runs everything on users' reports of 20 or more different bugs, and compares the four systems in PLAN.md | Replay reports from BlueWallet, SeedSigner and other open-source projects. For some, the right answer is "already fixed", "works as intended" or "couldn't reproduce", or they are feature requests. Two agents answer each of those | The verifier bar in PLAN.md is met. **Gate** |
-| **6. First live reports** | No new module. Open reports, by hand, with at most five reports handed over, within [the limits](PLAN.md#two-jobs) in PLAN.md. Each one says that other people's agents haven't checked it | BlueWallet or SeedSigner | Its maintainers call at least half of the reports useful. **Gate** |
+| **6. First live reports** | No new module. Open reports, by hand, with at most five reports handed over, within [the limits](PLAN.md#two-jobs) in PLAN.md | BlueWallet or SeedSigner | Its maintainers call at least half of the reports useful. **Gate** |
 
 **The agents can't look up the answer.** In rounds 3 to 5 they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also have been fixed after the model's training cutoff, so some of these replays may need an older model.
 
@@ -61,7 +61,7 @@ This is stage 1 again, for the second job. These rounds wait for round 5's gate,
 |---|---|---|---|
 | **F1. Find in the code** | Gives one small task to one agent and saves what it returns | A private copy of cryobrick with a bug we plant in it | The agent's finding goes through rounds 1 and 2 with no hand editing. Finding the planted bug is a bonus here |
 | **F2. Measure again** | No new module. Round 5 again, on 20 or more bugs in the code, fixed or planted | cryobrick, then the other projects that said yes | The verifier bar in PLAN.md is met. **Gate** |
-| **F3. First live project** | No new module. One full run, by hand. Each report says that other people's agents haven't checked it | cryobrick, today's code | Its maintainers call at least half of the reports useful. **Gate** |
+| **F3. First live project** | No new module. One full run, by hand | cryobrick, today's code | Its maintainers call at least half of the reports useful. **Gate** |
 
 The agents can't look up the answer here either. cryobrick's public fixes are from July and August 2026, so a recent model may already know them. That is why F1 uses a planted bug.
 

@@ -106,7 +106,7 @@ Triage of public issues needs no setup. To get the code reviewed too:
 **Decided 26 December: setup is a link, not a GitHub App.** An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked our server could push to every wallet that installed it.
 
 ```yaml
-# .swarm-review.yml: merging it agrees to automatic reports
+# .swarm-review.yml: with triage or code review on, merging it agrees to automatic reports
 scope: [src/]         # what to review. Without it, the file is only about triage
 out_of_scope: [tests/, examples/]
 test_command: cargo test

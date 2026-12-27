@@ -1,6 +1,6 @@
 # Swarm Review: architecture
 
-Draft for review, 26 December 2026.
+Draft for review, 27 December 2026.
 
 [PLAN.md](PLAN.md) says what we are building and why, and [ROADMAP.md](ROADMAP.md) what we build first. This page says what the parts are, what they pass to each other, and what each one may do. Where it disagrees with PLAN.md, PLAN.md is right.
 
