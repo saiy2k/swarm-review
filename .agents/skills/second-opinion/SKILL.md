@@ -5,7 +5,7 @@ description: Have Gemini 4 Neon, Fable and GPT-6.3 Astra, or the models the user
 
 # Second opinion
 
-Work in a clean checkout of the pull request's branch. Only review a branch of this repository whose author the user trusts, because the reviewers load the settings they find there. It needs `gh` and `agy`, and `codex` for `gpt`, signed in.
+Work in a clean checkout of the pull request's branch. Only review a branch of this repository whose author the user trusts, because the reviewers load the settings they find there. It needs `gh`, `agy` for `gemini`, and `codex` for `gpt`, signed in.
 
 ```sh
 .agents/skills/second-opinion/review.sh find <PR> [reviewer...]
