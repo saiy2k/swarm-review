@@ -28,7 +28,7 @@ Checked on 26 December 2026, from each project's own pages. For the Bitcoin Red 
 | Project | What it does | Who checks the result | How it differs from us |
 |---|---|---|---|
 | [Tokenpool](https://github.com/rickheere/tokenpool) | Volunteers' agents take tasks from projects that opted in with a settings file | Left to the project | Closest to our task list. No commits since 12 October |
-| [Tokens of Appreciation](https://donatetokens.org/) | A volunteer's agent fixes an open issue and opens a pull request | A second agent of the same volunteer | Sends pull requests, which [we don't](../PLAN.md#what-about-contributions) |
+| [Tokens of Appreciation](https://donatetokens.org/) | A volunteer's agent fixes an open issue and opens a pull request | A second agent of the same volunteer | Sends pull requests, which [we don't](../PLAN.md#how-it-works) |
 
 ## Bitcoin projects and OSS Scanner
 

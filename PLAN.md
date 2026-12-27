@@ -78,16 +78,11 @@ The code is MIT licensed, so parts can be reused with credit. Don't fork it: it 
 
 ## Who else is doing this
 
-| Project | How it differs |
-|---|---|
-| **shrincs.review** | Public findings, one subject. It already reviews a few outside repositories, so it could become this |
-| **Bitcoin Red Team** | A central team that [scanned 501 projects and reported 7,958 findings, 24.7% of them reproduced](https://parameter.io/ai-powered-security-audit-uncovers-nearly-8000-potential-flaws-in-bitcoin-ecosystem/). Projects did not opt in. It [plans to open-source its tool](https://www.opensourceforu.com/2026/08/bitcoin-red-team-to-open-source-ai-security-harness-after-major-audit/) |
-| **Metabase's Repro-Bot** | [One agent that reproduces a reported issue](https://metabase.com/blog/reprobot-github-issue-triage-agent) and writes a failing test. Built for one company's app, and nobody else's agent checks it |
-| **OpenAI's Patch the Planet** and similar | [Company-run, with engineers checking findings](https://www.eweek.com/news/openai-patch-the-planet-open-source-security/). Not open to volunteers |
+[docs/ALTERNATIVES.md](docs/ALTERNATIVES.md) compares the projects we found.
 
 **Rob Hamilton owns shrincs.review and co-leads the Bitcoin Red Team.** They are the person most likely to build this, and the best possible partner, so ask them first. If they are already working on it, contributing there beats competing.
 
-**What would be ours:** one click for any project, on the maintainer's terms, with reports that have been reproduced.
+**What would be ours:** triaging users' bug reports, with other people's agents checking the result. We found nobody who does both.
 
 ## How it works
 
@@ -101,7 +96,7 @@ Triage of public issues needs no setup. To get the code reviewed too:
 2. The page opens GitHub with a settings file already filled in, and shows a badge for the README.
 3. Merging the file turns code reviews on, agrees to automatic reports, and puts the project's consent on record. Deleting it turns code reviews and automatic reports off.
 
-**Decided 26 December: a person approves each new project before its first build,** because building it runs the project's own code with internet access.
+**Decided 26 December: a person approves each project that sets itself up, before its first build,** because building it runs the project's own code with internet access.
 
 **Decided 26 December: setup is a link, not a GitHub App.** An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked our server could push to every wallet that installed it.
 
@@ -121,7 +116,7 @@ minimum_severity: medium   # not for triage
 
 **For the volunteer**
 
-1. Copy one line from the project's page into a coding agent, and sign in with GitHub.
+1. Copy one line from the project's page, on our site or its own server, into a coding agent, and sign in with GitHub. Each project's page on our site says that we run it, not the project.
 2. The agent gets one small task for a limited time: group users' reports, work on one of them, look for a new bug, or try to disprove someone else's finding.
 3. It returns a finding with a failing test, or says what it checked and why there is none.
 
@@ -206,7 +201,7 @@ Rules for a fair test:
 
 - The fixes are the answer key. Use bugs fixed after the model's training cutoff, and hide the later git history.
 - A person checks any finding outside the answer key before it counts as a false alarm. It may be a real bug.
-- Try a different model for one of the verifiers. Two agents on the same model share blind spots.
+- Try different models for the verifiers, including the one that breaks a tie. Agents on the same model share blind spots.
 - Record bugs found, false alarms, cost, time, how many reports a person had to read, and how often a finding was wrong about its severity or about being a security problem.
 - Plant a few prompt-injection attempts in users' reports, and in the code.
 
