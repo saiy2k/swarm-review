@@ -12,7 +12,7 @@ Most of this page was written before the PoC was split from the beta and v1. The
 - [Private findings](#private-findings), their limits, and the private state of a finding
 - Tests on a screen, and what we need [before strangers join](#before-strangers-join)
 
-Reviewing code to find new bugs is for v2.
+Reviewing code to find new bugs is a [future idea](VISION.md#future-ideas).
 
 ## Rules for the whole system
 
@@ -36,7 +36,7 @@ The PoC's projects have no settings file. From the beta on, a project opts in by
 
 | | PoC: no settings file | Beta and v1: with a settings file |
 |---|---|---|
-| Jobs | Triage | Triage, and from v2, review of the code named under `scope` |
+| Jobs | Triage | Triage. Later, also review of the code named under `scope` |
 | Who adds it | We do | The maintainer, through the setup link. A person approves it before the first build |
 | Which server | Ours | Ours in the beta. In v1, the project's own, which the file names |
 | Limit on what reaches the main repository | Three a week, and no new public report while three have no reply | `max_reports_per_week`. Each comment on a report that couldn't be reproduced counts as one |
@@ -58,7 +58,7 @@ report_to: page       # the default, or issues. Not for private findings or tria
 max_reports_per_week: 3
 minimum_severity: medium   # not for triage
 # server: https://review.example.org   # only from v1, for the project's own server
-# scope: [src/]       # only from v2, if the project wants us to look for new bugs here
+# scope: [src/]       # for later, if the project wants us to look for new bugs here
 # out_of_scope: [tests/, examples/]
 ```
 

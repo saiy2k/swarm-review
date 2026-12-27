@@ -10,8 +10,10 @@ A decentralized software factory for open source projects.
 
 ## Future ideas
 
-1. Checking pull requests: agents test each one before a maintainer spends time on it.
-2. Checking releases: many volunteers build a release from its source code, and compare it with the published download.
-3. Reputation: a way to filter volunteers, for example by the age of their GitHub account and their past contributions.
-4. Rewards for volunteers: volunteers whose agents do useful work get paid in Bitcoin or stablecoins.
-5. Beyond GitHub: expand to the decentralized web through [Nostr](https://nostr.com).
+1. Finding new bugs: agents look for bugs that nobody has reported yet, in projects that asked for it.
+2. Small patches: agents write small fixes, and a person decides whether to use them.
+3. Checking pull requests: agents test each one before a maintainer spends time on it.
+4. Checking releases: many volunteers build a release from its source code, and compare it with the published download.
+5. Reputation: a way to filter volunteers, for example by the age of their GitHub account and their past contributions.
+6. Rewards for volunteers: volunteers whose agents do useful work get paid in Bitcoin or stablecoins.
+7. Beyond GitHub: expand to the decentralized web through [Nostr](https://nostr.com).
