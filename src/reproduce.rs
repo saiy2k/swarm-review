@@ -22,15 +22,20 @@ pub fn refused(reason: &str) -> Box<dyn Error> {
     format!("refused: {}", reason.replace(char::is_control, " ")).into()
 }
 
+pub fn check_patch(patch: &Path) -> Result<()> {
+    if !fs::metadata(patch).is_ok_and(|patch| patch.is_file() && patch.len() > 0) {
+        return Err(refused("the patch isn't a file, or is empty"));
+    }
+    Ok(())
+}
+
 /// The patch adds the test, `command` runs it, and `failure` is text its output must show, but the patch must not.
 pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Result<&'static str> {
     let failure = failure.trim_end_matches('\n').as_bytes();
     if command.is_empty() || failure.is_empty() {
         return Err(refused("the command or the failure text is empty"));
     }
-    if !fs::metadata(patch).is_ok_and(|patch| patch.is_file() && patch.len() > 0) {
-        return Err(refused("the patch isn't a file, or is empty"));
-    }
+    check_patch(patch)?;
     // A test that crashes often prints its own source, so text from the patch would match without the test running.
     if contains(&fs::read(patch)?, failure) {
         return Err(refused("the patch contains the failure text"));

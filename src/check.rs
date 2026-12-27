@@ -8,7 +8,7 @@
 //! - `command`: runs the test
 //! - `failure`: text that the test prints when it fails because of the bug
 
-use crate::reproduce::{Result, contains, refused, reproduce};
+use crate::reproduce::{Result, check_patch, contains, refused, reproduce};
 use serde_json::{Map, Value};
 use std::{fs, path::Path, process::Command};
 
@@ -29,6 +29,8 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         .and_then(Value::as_f64)
         .filter(|line| *line >= 1.0 && line.fract() == 0.0 && *line < 1e9)
         .ok_or_else(|| refused("line is missing, or isn't a line number"))? as usize;
+    let patch = finding.join("test.patch");
+    check_patch(&patch)?;
 
     if git(image, &["rev-parse", "HEAD"])?.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
@@ -45,7 +47,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         )));
     }
 
-    reproduce(image, &finding.join("test.patch"), command, failure)
+    reproduce(image, &patch, command, failure)
 }
 
 fn text<'a>(json: &'a Map<String, Value>, field: &str) -> Result<&'a str> {

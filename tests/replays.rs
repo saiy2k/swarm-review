@@ -51,7 +51,8 @@ fn build(image: &str, project: &str, commit: &str) {
 
 /// Build `image` with more lines on top of `from`.
 fn extend(image: &str, from: &str, lines: &str) {
-    let file = folder(image).join("Dockerfile");
+    let folder = folder(image);
+    let file = folder.0.join("Dockerfile");
     fs::write(&file, format!("FROM {from}\n{lines}\n")).unwrap();
     docker(
         &["build", "-q", "-t", image, "-"],
@@ -59,12 +60,19 @@ fn extend(image: &str, from: &str, lines: &str) {
     );
 }
 
-/// An empty folder for one test in one run.
-fn folder(name: &str) -> PathBuf {
+/// An empty folder for one test in one run, deleted when the test ends.
+struct Folder(PathBuf);
+
+fn folder(name: &str) -> Folder {
     let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}-{}", process::id()));
-    let _ = fs::remove_dir_all(&folder);
-    fs::create_dir_all(&folder).unwrap();
-    folder
+    fs::create_dir(&folder).unwrap();
+    Folder(folder)
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
 }
 
 fn finding(name: &str) -> Value {
@@ -129,7 +137,8 @@ fn findings_that_are_refused() {
     let good = finding(name);
     let image = "embit-extra-space:refused";
     build(image, "embit", good["commit"].as_str().unwrap());
-    let bad = folder("bad");
+    let folder = folder("bad");
+    let bad = &folder.0;
     let path = bad.to_str().unwrap();
     let check = |json: &str, reason: &str| {
         fs::write(bad.join("finding.json"), json).unwrap();
@@ -140,6 +149,11 @@ fn findings_that_are_refused() {
     };
 
     check(&good.to_string(), "the patch isn't a file, or is empty");
+    // The form is checked before Docker starts.
+    assert_eq!(
+        answer(&["check", "no-such-image", path]),
+        "refused: the patch isn't a file, or is empty"
+    );
     fs::create_dir(bad.join("test.patch")).unwrap();
     check(&good.to_string(), "the patch isn't a file, or is empty");
     fs::remove_dir(bad.join("test.patch")).unwrap();
@@ -202,6 +216,10 @@ fn findings_that_are_refused() {
         &format!("line 1 of {file} doesn't say: \u{fffd}"),
     );
     check(
+        &good.to_string().replace(":13,", ":13.000000000000001,"),
+        "line is missing, or isn't a line number",
+    );
+    check(
         "\"no finding\"",
         "finding.json is missing, or isn't one JSON object",
     );
@@ -222,6 +240,7 @@ fn finding_from_windows() {
     json["line"] = json!(1);
     json["code"] = json!("CROSS_DLL ?= 0\r");
     let folder = folder("from-windows");
+    let folder = &folder.0;
     fs::write(folder.join("finding.json"), format!("\u{feff}{json}")).unwrap();
     let patch = format!("findings/{name}/test.patch");
     fs::copy(patch, folder.join("test.patch")).unwrap();
@@ -282,7 +301,8 @@ fn extra_comma() {
     // The fix added the check. Remove it, so the test's patch applies before and after the fix.
     extend("comma-after", "comma-fixed", "RUN rm check-es2015.js");
 
-    let work = folder("comma");
+    let folder = folder("comma");
+    let work = &folder.0;
     let show = [
         "run",
         "--rm",
