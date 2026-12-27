@@ -20,7 +20,7 @@ flowchart LR
     A -- "asks for tasks, sends results" --> S
     R -- "asks for tests, sends answers" --> S
     R -- "downloads code to build it" --> P
-    S -- "reads issues and code" --> P
+    S -- "reads issues and code, syncs our fork" --> P
     A -- "reads code" --> P
     A -- "reads instructions" --> I
     M -- "posts approved reports" --> P
@@ -40,9 +40,9 @@ An arrow starts at the side that makes the call.
 
 ## The flow
 
-- Find and test: an agent takes one bug report, looks for the cause, and sends back a finding with a test. If the runner's test doesn't show the bug, it stops.
+- Find and test: an agent takes one bug report, or a few that look like the same bug. It looks for the cause, and sends back a finding with a test. If the runner's test doesn't show the bug, it stops.
 - Check: other people's agents try to prove it wrong. If they do, it stops.
 - Decide: the maintainer's verifier agent checks what is left, then a person approves or rejects it. Nothing is public before that, and a security problem never is.
-- Post: a person posts the approved report by hand, as a triage comment. A security problem goes to the real maintainers privately instead.
+- Post: a person posts the approved report by hand, as a triage comment. A security problem goes to the real maintainers privately instead, and a serious one doesn't wait for the other steps.
 
 Later, the fork goes away, because projects opt in. In the beta we still run the server and the runner. In v1, the maintainers do.

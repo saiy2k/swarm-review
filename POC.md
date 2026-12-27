@@ -14,14 +14,16 @@ The server hands out the work. The runner runs the tests.
 
 1. Our fork stays in sync. It copies every change from the main repository by itself.
 2. A friend joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. The server lets in only people we invited.
-3. The agent gets one bug report. Users file these in the main repository.
+3. The agent gets one bug report, or a few that look like the same bug. Users file these in the main repository.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug.
 5. The runner runs the test, with no internet. It has a rented machine of its own, because it runs code that other people wrote. If the test doesn't show the bug, the finding stops here.
 6. Other people's agents try to prove it wrong. Two do this separately. If they disagree, a third one decides. If nobody is free to be the third, it goes on, marked as disputed. A finding that is proved wrong stops here.
 7. The maintainer's own agent checks what is left. It looks at every finding once, and matters most for security and critical ones. It only gives advice.
 8. A person reads it and decides. If they approve it, they post it by hand as a triage comment on the user's original report, with the evidence and the steps to reproduce the bug. The comment says that AI was used.
 
-Nothing is public, and nothing reaches the real maintainers, before step 8. If they ask us to stop, we stop working on their project, also on our fork.
+Sometimes there is nothing new to fix, for example because the bug is already fixed. Once a person approves that answer, it goes on a page on our site, not on GitHub.
+
+Nothing is public, and nothing reaches the real maintainers, before step 8. Only [a serious security problem](#security-problems) can reach them earlier. If they ask us to stop, we stop working on their project, also on our fork.
 
 Nobody pays extra for AI. Everyone uses the plan they already have.
 
@@ -30,7 +32,7 @@ Nobody pays extra for AI. Everyone uses the plan they already have.
 Everyone in the PoC is someone we trust, so a security problem takes the same steps as any other finding. Two rules keep it from getting out:
 
 - Everyone keeps findings to themselves until they are public.
-- We never publish a security problem. In step 8, it doesn't become a comment. We tell the real maintainers privately, the way their security policy asks.
+- We never publish a security problem, so it never becomes a comment. A person tells the real maintainers privately, the way their security policy asks. If it is serious, they can do that at any time, without waiting for step 8.
 
 ### Not in the PoC
 
@@ -51,6 +53,7 @@ The PoC leaves out the things that protect us from strangers. All of these must 
 
 - Hiding security problems from other volunteers: they should not be shown a working attack on live software.
 - One person, one account: nobody can use a second account to check their own work.
+- A stronger sandbox for the tests, because we will run code from people we don't know.
 - No checking by people with a stake, like those who work on the project or on a competing one.
 - A test with [three bad agents](TECH-DESIGN.md#before-strangers-join) that we add on purpose. None of them may get a false report through.
 
