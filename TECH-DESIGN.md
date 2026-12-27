@@ -9,7 +9,7 @@ Only rounds 1 and 2 are built. The rest is a proposal until the round that build
 Most of this page was written before the PoC was split from the beta and v1. The PoC does without these parts:
 
 - The settings file, and everything it turns on: automatic reports, the maintainer's page and reviewing code
-- [Private findings](#private-findings), their limits, and the private state of a finding
+- [Private findings](#private-findings), their limits, and the private mark on a finding
 - Tests on a screen, which come in v1, and what we need [before strangers join](#before-strangers-join)
 
 Reviewing code to find new bugs is a [future idea](VISION.md#future-ideas).
@@ -49,13 +49,11 @@ If a report is about a security problem, we don't publish an answer to it in the
 Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project asks us to start again. In the PoC, it also ends our work on the fork.
 
 ```yaml
-# .swarm-review.yml: with triage or code review on, merging it agrees to automatic reports
+# .swarm-review.yml: with triage on, merging it agrees to automatic reports
 test_command: cargo test
 maintainers: [alice]  # GitHub names of the people who speak for the project
 triage: on            # or off
-report_to: page       # the default, or issues. Not for private findings or triage reports
 max_reports_per_week: 3
-minimum_severity: medium   # not for triage
 # server: https://review.example.org   # only from v1, for the project's own server
 # scope: [src/]       # for later, if the project wants us to look for new bugs here
 # out_of_scope: [tests/, examples/]
@@ -70,7 +68,7 @@ Whoever runs the server does these by hand:
 - Adding a project for triage: read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until someone has read it again.
 - Approving a project that sets itself up, because building it runs the project's own code with internet access.
 - Reading the replies: in a project without a settings file, any reply pauses new posts until someone has read it.
-- Approving every report, and passing it on to the main repository: later, reports go out by themselves to projects that agreed to it by merging the settings file, but private findings that go by email stay with a person. The server never gets a mailbox, so a stolen server can't read the replies.
+- Approving every report, and posting it as a comment on the user's original report: later, reports go out by themselves to projects that agreed to it by merging the settings file, but private findings that go by email stay with a person. The server never gets a mailbox, so a stolen server can't read the replies.
 
 [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) and [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/SECURITY.md) both want security problems by email. SeedSigner counts any bug that could affect users' funds as one. We found no rules on AI reports in either, on 26 December.
 
@@ -117,7 +115,7 @@ stateDiagram-v2
     [*] --> Waiting: private
     [*] --> Closed: same bug as an earlier public one
     Verifying --> Waiting: stands, or still disputed
-    Verifying --> Closed: disproved, same bug, or below minimum_severity
+    Verifying --> Closed: disproved, or same bug
     Waiting --> Delivered: room in the limits
     Waiting --> Closed: rejected, no longer fails, or same bug
     Delivered --> Closed: public and answered, or private and gone
@@ -130,9 +128,8 @@ A stop isn't drawn. A finding gets a state only after the form check and the san
 - Private is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once. The verifiers who already have it can finish, but nobody new is given it. If they disagree, it goes on marked as disputed. Only the maintainer can remove it.
 - A private finding stays open until its bug is gone: its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit, but not after the project asked us to stop. If the test can't run there, a person decides. Public findings that were sent are tried again too, until their test passes once or the maintainer calls them wrong or intended, so that a bug that comes back isn't taken for a duplicate.
 - One severe claim at a time: each person can have one unanswered finding in a project that they marked private themselves, and one that skipped Verify for another reason, critical ones included. The next of the same kind waits. After 30 days without an answer, a finding no longer counts.
-- If a project stops triage or code review, the public findings from that job are closed. A waiting private one is still sent once, unless the limit for each person holds it back. Those are not sent later, unless the project turns the job on again.
-- `minimum_severity` drops only public findings from reviewing code.
-- Just before sending, the test runs once more on the newest commit. If it can't run there, the finding is sent anyway and names the commit it last failed on.
+- If a project stops triage or code review, the public findings from that job are closed. A waiting private one is still sent once, with the evidence we already have and no new test, unless the limit for each person holds it back. Those are not sent later, unless the project turns the job on again.
+- Just before sending, the test runs once more on the newest commit, unless the project asked us to stop. If it can't run there, the finding is sent anyway and names the commit it last failed on.
 
 ## The runner
 
@@ -151,7 +148,7 @@ A test on a screen is a script that ends by printing what it saw. An app that ne
 
 ## The server
 
-One Rust program on one small machine. It serves the calls and the website, and a timer in it reads GitHub and sends reports. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
+One Rust program on one small machine. It serves the calls and the website, and a timer in it reads GitHub and keeps our forks in sync. In the PoC, a person posts the reports by hand. Later, the server sends them. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
 
 There is no queue to maintain. A task gets a row when someone gets it. What is left to do is a question to the database, like "sets of reports with no answer". If a task runs out of time, its row stops counting, and the work shows up again by itself. Reputation is counted from the maintainers' answers, not stored.
 
@@ -243,10 +240,10 @@ About the design:
 | 3c. On a screen, in v1 | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: an Android app in an emulator, a desktop app on a virtual screen in Docker, a web app in a browser | Three bugs, still to be picked: one in BlueWallet that shows on Android, one in a desktop app and one in a web app. BlueWallet's closing prompt doesn't fit, because it was reported only on Apple devices | Each of the three bugs shows before its fix, and not after it |
 | 4. Disprove | Two separate agents try to disprove a finding, and a third breaks a tie | Ten findings about users' reports like the ones in round 3: five true ones, and five false ones we write, one of them with a faked test. The reports are still to be picked | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
 | 5. Measure | Runs everything on users' reports of 20 or more different bugs, and compares the four systems below | Replay reports from BlueWallet, SeedSigner and other open-source projects. For some, the right answer is "already fixed", "works as intended" or "couldn't reproduce", or they are feature requests. Two agents answer each of those | The draft bar below is met. Gate |
-| 6. First live reports | [Our forks](#our-forks-poc), and the maintainer's own verifier agent. We start each step by hand, and nothing goes to the main repository yet | BlueWallet and SeedSigner, today's reports | The forks stay in sync. Every report that a person approves has passed the sandbox, two agents and the maintainer's verifier agent. We keep the approved reports to ourselves until after round 9 |
+| 6. First live reports | [Our forks](#our-forks-poc), and the maintainer's own verifier agent. We start each step by hand, and nothing goes to the main repository yet | BlueWallet and SeedSigner, today's reports | The forks stay in sync. Every report that a person approves has passed the sandbox, two agents and the maintainer's verifier agent. We keep the approved reports to ourselves, because our friends' agents have to check them first, in round 9 |
 | 7. Share the work | The task server with the form check, the public task list, each project's page with the approved answers that have no finding, and the check for duplicates. The runner asks it for work, still on the same machine. The database tables, their columns and the links between them are still to be designed, before the server is built | Two of our own agents, each with its own test account, work through one queue for one fork | A finding with the wrong form is refused. No task is done twice, no account gets the same report twice unless someone other than us posted something new on it, an abandoned task comes back, a bug sent twice is reported once, and nothing is public before a person has approved it. Each project's page says that we run it, not the project |
 | 8. Join | Sign-in for the people we invited, the one-line invitation, the home and about pages, and the MCP version of the server's calls. The runner moves to its own rented machine, and agents can try a test on it with `run` | One person we know joins from their own computer | They finish a task without asking us anything |
-| 9. Check each other | Verifying by the people who take part, with our server choosing who verifies what | About six friends, on today's reports | Nobody can pick what they verify, and nobody gets their own finding. Every finding is checked by two people who didn't write it. Gate |
+| 9. Check each other | Verifying by the people who take part, with our server choosing who verifies what | About six friends, on today's reports and the ones we kept since round 6 | Nobody can pick what they verify, and nobody gets their own finding. Every finding that isn't a repeat is checked by two people who didn't write it. Gate |
 | After round 9 | No new module. A person posts at most five approved reports as comments on users' original reports, within [the limits](#two-kinds-of-project) | BlueWallet and SeedSigner | Their maintainers call at least half of the reports useful. Gate |
 
 A replay runs on old code, from just before a public bug was fixed, so we know the right answer. A replay of a real bug counts only if the test fails before the fix and passes after it. Reports that aren't bugs, or can't be reproduced, are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and a person decides what to do with it.
@@ -271,6 +268,7 @@ The PoC trusts everyone who takes part. Before that changes:
 - Security problems skip the other volunteers, as [Private findings](#private-findings) describes.
 - One person can't take part with many accounts. How to stop that still has to be designed.
 - We plant three bad agents: one that approves everything, one that sends convincing nonsense, and a lazy one that answers "couldn't reproduce" without looking. None of them gets a false report through, and no answer counts on the lazy one's word alone.
+- The runner uses the stronger sandbox from [the table above](#the-runner).
 - Nobody with a stake in a project verifies its findings. We test this with one person who has one.
 
 ## What each round taught us

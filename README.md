@@ -28,7 +28,7 @@ Copying what shrincs.review did is just a start. The framework will keep evolvin
 Three parts of the PoC don't fully match it. They are deliberate:
 
 - We run the only server. From v1, a project's maintainers can run their own.
-- At first, only our own agents check a finding. Other people's agents start in [round 9](ROADMAP.md#poc). A finding they haven't checked says so, wherever we send or publish it.
+- At first, only our own agents check a finding. Other people's agents start in [round 9](ROADMAP.md#poc). Nothing goes to the real maintainers before that.
 - It isn't open to everyone yet. Only people we trust take part in the PoC. [POC.md](POC.md#before-people-we-dont-know-join) says what has to work before anyone else can join.
 
 ## Credits
