@@ -27,7 +27,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 - **A critical private finding doesn't wait for a weekly limit,** also not for `max_reports_per_week`.
 - **If a project stops us,** a waiting private finding is still sent once, privately, unless the [limit for each person](#risks) holds it back. The stop holds until the project turns triage on again.
 
-**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so.
+**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so. This isn't about our own site, which shows public results without a person approving them.
 
 ## What "decentralized" means here
 
@@ -143,7 +143,7 @@ minimum_severity: medium   # not for triage
    - **A failing test.** The first choice is a small test that calls the code behind the button with the same input. If only the screen shows the bug, a script opens the app and clicks through it. iPhone apps are not covered yet, because their simulator needs a Mac.
 
    There are three other answers: already fixed, which names the fix, works as intended, or couldn't reproduce, which lists what was tried and what to ask the reporter. Each counts only when a second person gets the same one. It goes to the maintainer's page, within the weekly limit, or to the project's public page on our site if there is no settings file. Nothing is posted on the issue unless the maintainer says so.
-3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over. A person still posts from that account if the project hasn't agreed to automatic reports.
+3. **Take the same path** as any other finding. The report is one public issue that links the original ones, or a comment if there is only one. Until round 11, a person posts it from their own GitHub account and says that AI was used. Then a separate Swarm Review account takes over. If the project hasn't agreed to automatic reports, a person still does the posting, from the Swarm Review account.
 
 **Security problems leave this path.** The steps, the test and the cause become a private finding, and nothing public mentions it. The other three answers go to the maintainer privately too, because users may still run a release with the problem (decided 26 December). The project's own security policy says what counts as one.
 
