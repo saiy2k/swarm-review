@@ -88,7 +88,8 @@ pub fn reproduce(
         return Ok(answer);
     };
 
-    let patches = [&patch[..], b"\n", &fs::read(fix)?].concat();
+    // The fix comes first, or it could change the same line in a test that sits in the same file.
+    let patches = [&fs::read(fix)?[..], b"\n", &patch].concat();
     let (code, output) = run(image, memory, patches, script, command)?;
     println!("\nWith the fix:");
     io::stdout().write_all(&output)?;

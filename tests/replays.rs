@@ -342,13 +342,29 @@ fn fixes() {
     );
     write("fix.patch", "");
     assert_eq!(reproduce(), "refused: the patch isn't a file, or is empty");
-    // Without a line break between them, Git takes these two patches for one.
-    let lines = good.split_once('\n').unwrap().1;
-    write("fix.patch", lines);
-    let test = read("test.patch") + "\\ No newline at end of file";
-    write("test.patch", &test);
-    assert_eq!(reproduce(), "fails as claimed, and passes with the fix");
+
+    // The test has the same line as the code, and would pass if the fix changed it there.
+    let inline = "inline-test";
+    extend(
+        inline,
+        image,
+        r#"RUN printf "def add(x):\n    # 1\n    # 2\n    # 3\n    n = 1\n\n    return x + 2 * n\n" > add.py"#,
+    );
+    write(
+        "test.patch",
+        "--- a/add.py\n+++ b/add.py\n@@ -1,3 +1,8 @@\n+def test_add():\n+    n = 1\n+\n+    assert add(n) == 4\n+\n def add(x):\n     # 1\n     # 2\n",
+    );
+    write(
+        "fix.patch",
+        "--- a/add.py\n+++ b/add.py\n@@ -5,2 +5,2 @@\n-    n = 1\n+    n = 2\n \n",
+    );
+    let command = "pytest -q --no-cov add.py";
+    assert_eq!(
+        answer(&["reproduce", inline, &patch, command, "assert 3 == 4", &fix]),
+        "fails as claimed, but doesn't pass with the fix"
+    );
     write("test.patch", &read("test.patch"));
+    write("fix.patch", &good);
 
     // The tests use a copy of src that isn't in the project's repository.
     extend(
