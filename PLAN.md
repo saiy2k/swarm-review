@@ -27,7 +27,7 @@ A user's report is just another input to Find. After that, both jobs take the sa
 - **A critical private finding doesn't wait for a weekly limit,** also not for `max_reports_per_week`.
 - **If a project stops us,** a waiting private finding is still sent once, privately, unless the [limit for each person](#risks) holds it back. The stop holds until the project turns triage on again.
 
-**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so. This isn't about our own site, which shows public results without a person approving them.
+**Decided 27 December: a person sends everything that goes to a project that hasn't agreed to automatic reports,** also after round 11 starts them. A project agrees by merging a settings file with triage or code review on, and the setup page says so. The agreement ends when the file is deleted or turns both off. The rule isn't about our own site, which shows public results without a person approving them.
 
 ## What "decentralized" means here
 
@@ -99,7 +99,7 @@ Triage of public issues needs no setup. To get the code reviewed too:
 
 1. Choose a repository on our setup page.
 2. The page opens GitHub with a settings file already filled in, and shows a badge for the README.
-3. Merging the file turns code reviews on, agrees to automatic reports, and puts the project's consent on record. Deleting it turns them off.
+3. Merging the file turns code reviews on, agrees to automatic reports, and puts the project's consent on record. Deleting it turns code reviews and automatic reports off.
 
 **Decided 26 December: a person approves each new project before its first build,** because building it runs the project's own code with internet access.
 
@@ -233,7 +233,7 @@ Build the task server, the public pages, sign-in, the join line, the sandbox and
 
 ### Stage 3: the one click
 
-Build the one-click setup, the maintainer's page, reporting through GitHub issues and the self-host option. Three projects that agreed to automatic reports, and one that didn't.
+Build the one-click setup, the maintainer's page, reporting through GitHub issues and the self-host option. Three projects that agreed to automatic reports, and for triage also one that didn't.
 
 **Bar:** a maintainer finishes the setup in under 10 minutes without our help.
 
