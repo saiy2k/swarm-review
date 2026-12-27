@@ -21,6 +21,12 @@ The sentence at the top is what this project is. How it's done is completely flu
 
 Copying what shrincs.review did is just a start. The framework will keep evolving as it meets new requirements, challenges and solutions, always in line with that sentence.
 
+Three parts of the plan don't fully match it. They are deliberate, and [PLAN.md](PLAN.md) has the details:
+
+- **Approval can come after a report arrives.** A person sends everything that goes to a project that hasn't opted in. A project that merged our settings file has agreed to automatic reports, which start in [round 11](ROADMAP.md#rounds-7-to-11-open-it-to-other-people), and its maintainer decides on each one after it arrives. Our own site shows public findings once they are verified, without a person approving them first.
+- **Private findings skip the other agents.** These are security problems, and high or critical findings from reviewing code. Volunteers should not be shown a working attack on live software, so the maintainer is the independent check.
+- **Until round 9, only our own agents check a finding.** Every report we send before then says so.
+
 ## Credits
 
 Swarm Review is inspired by [shrincs.review](https://shrincs.review), the open review of the SHRINCS signature scheme for Bitcoin. Thank you to:
@@ -29,7 +35,7 @@ Swarm Review is inspired by [shrincs.review](https://shrincs.review), the open r
 - **Its other maintainers**, [portlandhodl](https://github.com/portlandhodl) and [nhamilton1](https://github.com/nhamilton1)
 - **Its [contributors](https://github.com/shrincsnet/shrincs.review/graphs/contributors)**, who point their own agents at the work and check each other's findings
 
-They showed that this works in public. Three ideas in our plan come directly from them: joining by pasting one line into an agent, having other people's agents check every finding, and leaving the final decision to a person.
+They showed that this works in public. Three ideas in our plan come directly from them: joining by pasting one line into an agent, having other people's agents check findings, and leaving the final decision to a person.
 
 None of their code is used here so far. If we reuse any, we will keep their MIT copyright notice with it.
 
