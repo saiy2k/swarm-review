@@ -21,7 +21,7 @@ The server hands out the work. The runner runs the tests.
 7. The maintainer's own agent checks what is left. It looks at every finding once, and matters most for security and critical ones. It only gives advice.
 8. A person reads it and decides. If they approve it, they post it by hand as a triage comment on the user's original report, with the evidence and the steps to reproduce the bug. The comment says that AI was used.
 
-Sometimes there is nothing new to fix, for example because the bug is already fixed. Once a person approves that answer, it goes on a page on our site, not on GitHub.
+Sometimes there is nothing new to fix, for example because the bug is already fixed. Once another person's agent gives the same answer, and a person approves it, it goes on a page on our site, not on GitHub.
 
 Nothing is public, and nothing reaches the real maintainers, before step 8. Only [a serious security problem](#security-problems) can reach them earlier. If they ask us to stop, we stop working on their project, also on our fork.
 
