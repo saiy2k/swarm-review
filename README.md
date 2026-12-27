@@ -1,16 +1,20 @@
 # Swarm Review
 
-**A decentralized multi-agent system with independent verification and human-in-the-loop approval.**
+A decentralized software factory for open source projects.
 
-Many agents check. You decide. One-click agent review for Bitcoin projects.
+Many agents check. You decide.
 
-Decentralized means that anyone can join with their own agent, and nobody checks their own work. Each project still has one server that hands out its tasks, so this is not a peer-to-peer network.
+Volunteers point their own AI agents at a project. Other people's agents check the results, and a person has the final say. The first job is to turn the bug reports that users have already filed into one clear report, with the cause and a test that shows the bug.
 
-Swarm Review's main job is triage: turning the bug reports users have already filed into one clear report, with the cause and a failing test. Its second job is finding new bugs. Neither works from start to end yet.
+This project is at an early stage, and doesn't work from start to end yet. Read:
 
-This project is at an early stage. Read the [project plan](PLAN.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md).
+- [VISION.md](VISION.md): where this is going
+- [POC.md](POC.md): what we build first, and the steps to v1
+- [ROADMAP.md](ROADMAP.md): the order we build it in
+- [ARCHITECTURE.md](ARCHITECTURE.md): the whole system on one page
+- [TECH-DESIGN.md](TECH-DESIGN.md): the details
 
-So far two pieces work, and both jobs need them. They are one Rust program that uses Docker, and `cargo test` tries them on real bugs that are already fixed.
+So far two pieces work. They are one Rust program that uses Docker, and `cargo test` tries them on real bugs that are already fixed.
 
 - `cargo run check IMAGE FINDING` checks that a finding has the right form: a real file and line, what goes wrong, a test, and what its failure looks like. Then it reproduces it. [findings/](findings) has five examples.
 - `cargo run reproduce IMAGE PATCH COMMAND FAILURE` runs a finding's test in a container with no internet, and says whether it fails as claimed. If the project has its own tests, they must pass first.
@@ -21,19 +25,19 @@ The sentence at the top is what this project is. How it's done is completely flu
 
 Copying what shrincs.review did is just a start. The framework will keep evolving as it meets new requirements, challenges and solutions, always in line with that sentence.
 
-Three parts of the plan don't fully match it. They are deliberate, and [PLAN.md](PLAN.md) has the details:
+Three parts of the PoC don't fully match it. They are deliberate:
 
-- **Approval can come after a report arrives.** From [round 11](ROADMAP.md#rounds-7-to-11-open-it-to-other-people), reports go out by themselves to projects that agreed to it by merging a settings file with triage or code review on, and the maintainer decides on each one after it arrives. A person sends everything that goes to any other project, and every private report that goes by email. Our own site shows public results without a person approving them first.
-- **Findings that are private from the start skip the other agents.** These are mostly security problems, and high or critical findings from reviewing code. Volunteers should not be shown a working attack on live software, so the maintainer is the independent check.
-- **At first, only our own agents check a finding.** Volunteers' agents start in round 9. A finding they haven't checked says so, wherever we send or publish it.
+- We run the only server. From v1, a project's maintainers can run their own.
+- At first, only our own agents check a finding. Other people's agents start in [round 9](ROADMAP.md#poc). Before that, we publish no results and send nothing to the real maintainers, except a serious security problem, which we report privately.
+- It isn't open to everyone yet. Only people we trust take part in the PoC. [POC.md](POC.md#before-people-we-dont-know-join) says what has to work before anyone else can join.
 
 ## Credits
 
 Swarm Review is inspired by [shrincs.review](https://shrincs.review), the open review of the SHRINCS signature scheme for Bitcoin. Thank you to:
 
-- **Rob Hamilton** ([Rob1Ham](https://github.com/Rob1Ham)), who owns the project
-- **Its other maintainers**, [portlandhodl](https://github.com/portlandhodl) and [nhamilton1](https://github.com/nhamilton1)
-- **Its [contributors](https://github.com/shrincsnet/shrincs.review/graphs/contributors)**, who point their own agents at the work and check each other's findings
+- Rob Hamilton ([Rob1Ham](https://github.com/Rob1Ham)), who owns the project
+- Its other maintainers, [portlandhodl](https://github.com/portlandhodl) and [nhamilton1](https://github.com/nhamilton1)
+- Its [contributors](https://github.com/shrincsnet/shrincs.review/graphs/contributors), who point their own agents at the work and check each other's findings
 
 They showed that this works in public. Three ideas in our plan come directly from them: joining by pasting one line into an agent, having other people's agents check findings, and leaving the final decision to a person.
 
