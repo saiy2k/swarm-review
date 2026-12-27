@@ -50,10 +50,10 @@ Most projects will never have heard of us, so that is the normal case. A merged 
 | Jobs | Triage | Triage, and review of the code named under `scope` |
 | Who adds it | We do | The maintainer, through the setup link. A person approves it before the first build |
 | Which server | Only ours | The one the file names, or ours |
-| Limit on what we send | Three a week, and no new public report while three have no reply | `max_reports_per_week` |
+| Limit on what we send | Three a week, and no new public report while three have no reply | `max_reports_per_week`. Each comment on a report that couldn't be reproduced counts as one |
 | Who speaks for it | People GitHub marks as owner, member or collaborator, and others we recognise when we read the replies | The names under `maintainers` |
 | `already fixed`, `works as intended` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page. Until round 11 builds it, a person passes them on |
-| `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page, and at most one comment on each user's report, which says what was tried for that report and asks for any missing information. If anyone says that the set is about a security problem, there is no comment. We never close the issue. Until round 11, a person passes the answer on and posts the comment |
+| `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page, and at most one comment on each user's report, which says what was tried for that report and asks for any missing information. There is no comment if anyone says that the set is about a security problem, or if we couldn't try the report only because we lack the device. We never close the issue. Until round 11, a person passes the answer on and posts the comment. After that, a comment is posted only if the second person also approves its text |
 | How to stop us | Say so in any reply | The same, or `triage: off`. Deleting the file stops code review |
 
 Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project turns triage on again, also if it deletes its settings file later.
@@ -193,7 +193,7 @@ The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository 
 
 **Instructions come from GitHub, and the server sends only data.** Each kind of task has one page in the same release: `group.md`, `triage.md`, `verify.md` and `find.md`. A hacked server can send a bad task, but it can't rewrite what agents are told to do.
 
-Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. There is one exception: with the volunteer's explicit permission, the agent's own test may run, in a container with no internet and no root access. Someone else's test runs only on our runner, and is off by default on a volunteer's computer. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. There is one exception: with the volunteer's explicit permission, the agent's own test may run, in a container with no internet and no root access. Someone else's test runs only on our runner, never on a volunteer's computer. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## Private findings
 
