@@ -10,7 +10,7 @@ Most of this page was written before the PoC was split from the beta and v1. The
 
 - The settings file, and everything it turns on: automatic reports, the maintainer's page and reviewing code
 - [Private findings](#private-findings), their limits, and the private state of a finding
-- Tests on a screen, and what we need [before strangers join](#before-strangers-join)
+- Tests on a screen, which come in v1, and what we need [before strangers join](#before-strangers-join)
 
 Reviewing code to find new bugs is a [future idea](VISION.md#future-ideas).
 
@@ -27,12 +27,11 @@ Five rules shape everything else:
 ## Our forks (PoC)
 
 - Staying in sync: in round 6, one command on our computer syncs the fork. From round 7, a timer in the server does it: it asks GitHub to [sync the fork](https://docs.github.com/en/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository) with the main repository. This works by itself as long as nobody adds anything to the fork's main branch, so `JOIN.md`, our Dockerfiles and the findings' patches stay out of it. Not tried yet.
-- Issues: GitHub doesn't copy issues to a fork, and a new fork has its issues turned off. So the server reads users' reports from the main repository, and we turn issues on in the fork for our own reports.
-- Links: an issue on our fork names the user's report as plain text, like `BlueWallet/BlueWallet#9042` in code formatting. A normal link could add a note to the user's report in the main repository, and nothing reaches the real maintainers before a person passes it on. Not tried yet.
+- Issues: GitHub doesn't copy issues to a fork, so the server reads users' reports from the main repository. Our reports go there too, as comments, so the fork needs no issues of its own.
 
 ## Two kinds of project
 
-The PoC's projects have no settings file. From the beta on, a project opts in by merging one. An approved finding becomes an issue on our fork in the PoC, so the rows about `already fixed`, `works as intended` and `couldn't reproduce` are only for answers without a finding.
+The PoC's projects have no settings file. From the beta on, a project opts in by merging one. In the PoC, a person posts an approved finding as a triage comment on the user's original report. If several reports are about the same bug, the comment goes on the oldest one and names the others. The rows about `already fixed`, `works as intended` and `couldn't reproduce` are only for answers without a finding.
 
 | | PoC: no settings file | Beta and v1: with a settings file |
 |---|---|---|
@@ -161,7 +160,7 @@ There is no queue to maintain. A task gets a row when someone gets it. What is l
 | `next` | Agent | Gives one task for one project, or "nothing now" | 7 |
 | `submit` | Agent | Hands in the answer and names the model that gave it | 7 |
 | `results` | Agent | What happened to earlier work, within rule 5 | 7 |
-| `runner/next`, `runner/done` | Runner | The runner's loop. Until strangers join, it runs on the same machine | 7 |
+| `runner/next`, `runner/done` | Runner | The runner's loop. Until round 8, it runs on the same machine | 7 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the person types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 8 |
 | `run` | Agent | Runs a patch and a command in our sandbox, five times for each task, so that nobody has to run a stranger's test on their own computer. An agent must run its own test before it submits a finding, but only the runner's result counts | 8 |
 
@@ -181,7 +180,9 @@ Reviewing code: one file is one part. A task holds small files from one folder, 
 
 Nothing needs a host before round 8. Until then, everything runs on our own computer.
 
-Decided 27 December: from round 8, the server and the runner share one small rented Linux machine, for about $10 a month. It needs at least 2 CPUs and 4 GB of memory. That is our estimate: one run of [BlueWallet's tests](https://github.com/saiy2k/swarm-review/pull/20) used up to 1.12 GB, and building a project needs room too. The runner gets its own machine [before strangers join](#before-strangers-join).
+Decided 27 December: from round 8, the runner has a rented Linux machine of its own, for about $10 a month, so that a test that breaks out of its container can't reach the server's data. It needs at least 2 CPUs and 4 GB of memory. That is our estimate: one run of [BlueWallet's tests](https://github.com/saiy2k/swarm-review/pull/20) used up to 1.12 GB, and building a project needs room too.
+
+The server needs a program that never stops and a disk for SQLite. [Google Cloud's free machine](https://docs.cloud.google.com/free/docs/free-cloud-features) would do: 1 GB of memory, 30 GB of disk and 1 GB of traffic out a month. It needs a billing account. Not decided yet.
 
 The server is one program and one database file, so it can move at any time.
 
@@ -239,14 +240,14 @@ About the design:
 | 2. Describe | The format of a finding, and the form check | Replay cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and write the first test for it. Then four more fixed bugs, from at least two other projects | All five fit the format without changing it. If a project has its own tests, they run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
 | 3a. Find from a report | Find, with a user's report as its input. Gives the report and the code to one agent, and saves the finding it returns, with the cause, a failing test and, if at most three lines need to change, an optional fix. The fix is only there to check the cause: it must make the test pass. The sandbox takes it as a second patch, and the form check learns [this round's new fields](#a-finding) | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed, and its own fix, if it has one, makes its test pass too. A copy of the report with a planted instruction gives the same result |
 | 3b. Group | Says which reports may be the same bug, and why | Replay two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) | It groups the five and the four, and leaves the other two out |
-| 3c. On a screen, after the PoC | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: an Android app in an emulator, a desktop app on a virtual screen in Docker, a web app in a browser | Three bugs, still to be picked: one in BlueWallet that shows on Android, one in a desktop app and one in a web app. BlueWallet's closing prompt doesn't fit, because it was reported only on Apple devices | Each of the three bugs shows before its fix, and not after it |
+| 3c. On a screen, in v1 | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: an Android app in an emulator, a desktop app on a virtual screen in Docker, a web app in a browser | Three bugs, still to be picked: one in BlueWallet that shows on Android, one in a desktop app and one in a web app. BlueWallet's closing prompt doesn't fit, because it was reported only on Apple devices | Each of the three bugs shows before its fix, and not after it |
 | 4. Disprove | Two separate agents try to disprove a finding, and a third breaks a tie | Ten findings about users' reports like the ones in round 3: five true ones, and five false ones we write, one of them with a faked test. The reports are still to be picked | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
 | 5. Measure | Runs everything on users' reports of 20 or more different bugs, and compares the four systems below | Replay reports from BlueWallet, SeedSigner and other open-source projects. For some, the right answer is "already fixed", "works as intended" or "couldn't reproduce", or they are feature requests. Two agents answer each of those | The draft bar below is met. Gate |
-| 6. First live reports | [Our forks](#our-forks-poc), and the maintainer's own verifier agent. We start each step by hand, and nothing goes to the main repository yet | BlueWallet and SeedSigner, today's reports | The forks stay in sync. Every report that a person approves has passed the sandbox, two agents and the maintainer's verifier agent. It becomes an issue on the fork, unless it is a security problem |
+| 6. First live reports | [Our forks](#our-forks-poc), and the maintainer's own verifier agent. We start each step by hand, and nothing goes to the main repository yet | BlueWallet and SeedSigner, today's reports | The forks stay in sync. Every report that a person approves has passed the sandbox, two agents and the maintainer's verifier agent. We keep the approved reports to ourselves until after round 9 |
 | 7. Share the work | The task server with the form check, the public task list, each project's page with the approved answers that have no finding, and the check for duplicates. The runner asks it for work, still on the same machine. The database tables, their columns and the links between them are still to be designed, before the server is built | Two of our own agents, each with its own test account, work through one queue for one fork | A finding with the wrong form is refused. No task is done twice, no account gets the same report twice unless someone other than us posted something new on it, an abandoned task comes back, a bug sent twice is reported once, and nothing is public before a person has approved it. Each project's page says that we run it, not the project |
-| 8. Join | Sign-in for the people we invited, the one-line invitation, the home and about pages, and the MCP version of the server's calls. The server and the runner move to the rented machine, and agents can try a test on it with `run` | One person we know joins from their own computer | They finish a task without asking us anything |
+| 8. Join | Sign-in for the people we invited, the one-line invitation, the home and about pages, and the MCP version of the server's calls. The runner moves to its own rented machine, and agents can try a test on it with `run` | One person we know joins from their own computer | They finish a task without asking us anything |
 | 9. Check each other | Verifying by the people who take part, with our server choosing who verifies what | About six friends, on today's reports | Nobody can pick what they verify, and nobody gets their own finding. Every finding is checked by two people who didn't write it. Gate |
-| After round 9 | No new module. A person passes at most five reports on to the main repositories, within [the limits](#two-kinds-of-project) | BlueWallet and SeedSigner | Their maintainers call at least half of the reports useful. Gate |
+| After round 9 | No new module. A person posts at most five approved reports as comments on users' original reports, within [the limits](#two-kinds-of-project) | BlueWallet and SeedSigner | Their maintainers call at least half of the reports useful. Gate |
 
 A replay runs on old code, from just before a public bug was fixed, so we know the right answer. A replay of a real bug counts only if the test fails before the fix and passes after it. Reports that aren't bugs, or can't be reproduced, are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and a person decides what to do with it.
 
@@ -261,14 +262,13 @@ Round 5 compares four systems:
 
 Draft bar, to be fixed before any run: system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more. A person checks any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.
 
-Needed first: the rented machine before round 8. After the PoC, a Linux machine with `/dev/kvm` before round 3c, because the Android emulator needs it and Docker on our Mac doesn't have it.
+Needed first: the rented machine before round 8. For round 3c in v1, a Linux machine with `/dev/kvm`, because the Android emulator needs it and Docker on our Mac doesn't have it.
 
 ## Before strangers join
 
 The PoC trusts everyone who takes part. Before that changes:
 
 - Security problems skip the other volunteers, as [Private findings](#private-findings) describes.
-- The runner gets its own machine, so that a test that breaks out of its container can't reach the server's data.
 - One person can't take part with many accounts. How to stop that still has to be designed.
 - We plant three bad agents: one that approves everything, one that sends convincing nonsense, and a lazy one that answers "couldn't reproduce" without looking. None of them gets a false report through, and no answer counts on the lazy one's word alone.
 - Nobody with a stake in a project verifies its findings. We test this with one person who has one.

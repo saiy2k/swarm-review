@@ -12,12 +12,12 @@ We build one small piece, try it on a real project, and only then start the next
 | 2. Describe | One fixed form for every finding, and a check that it is filled in correctly | Done |
 | 3a. Find | An agent goes from a user's report to the cause and a test | Started |
 | 3b. Group | Spot reports that may be about the same bug | |
-| 3c. On a screen | Test bugs that only show on the screen | After the PoC |
+| 3c. On a screen | Test bugs that only show on the screen, with emulators | In v1 |
 | 4. Disprove | Two agents try to prove a finding wrong, and a third settles it if they disagree | |
 | 5. Measure | Run it all on 20 or more old bugs, and count the mistakes | |
 | 6. First live reports | Set up our forks and the maintainer's own agent, and work on today's reports. Nothing goes to the real maintainers yet | |
 | 7. Share the work | The server that hands out the work | |
-| 8. Join | `JOIN.md` and sign-in, so that friends can take part. The server and the runner move to one small rented machine | |
+| 8. Join | `JOIN.md` and sign-in, so that friends can take part. The runner moves to its own rented machine | |
 | 9. Check each other | Friends' agents check each other's findings | |
 
-After round 9, we pass the first reports on to the real maintainers.
+After round 9, we post the first triage comments on users' reports.
