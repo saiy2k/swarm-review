@@ -40,5 +40,5 @@ This matters most for finding, because OSS Scanner covers much of the same groun
 ## What this means for us
 
 - **Triage is what sets us apart.** Volunteers' agents that check each other's findings are what shrincs.review has too.
-- **Finding is most useful where OSS Scanner isn't available.** Of the projects that asked and weren't enrolled, Alby Hub, Cashu CDK and rust-payjoin are ones we already planned to ask, for [v1](../POC.md#v1). Nutshell, ZEUS and Blockstream's Android wallet could come after them.
+- **Finding is most useful where OSS Scanner isn't available.** Of the projects that asked and weren't enrolled, Alby Hub, Cashu CDK and rust-payjoin are ones we already planned to ask, for v2. Nutshell, ZEUS and Blockstream's Android wallet could come after them.
 - **For triage, the main alternative is a maintainer running one agent.** Our verifiers have to do better than that, and [round 5](../POC.md#build-order) measures it.
