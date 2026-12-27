@@ -10,8 +10,10 @@
 
 ## Future ideas
 
-1. **Rewards for volunteers.** Volunteers whose agents do useful work get paid in Bitcoin or stablecoins.
-2. **Reputation.** A way to filter volunteers, for example by the age of their GitHub account and their past contributions.
-3. **Beyond GitHub.** Expand to the decentralized web through [Nostr](https://nostr.com).
-4. **Checking pull requests.** Agents test each one before a maintainer spends time on it.
-5. **Checking releases.** Many volunteers build a release from its source code, and compare it with the published download.
+In the order we would likely build them:
+
+1. **Checking pull requests.** Agents test each one before a maintainer spends time on it.
+2. **Checking releases.** Many volunteers build a release from its source code, and compare it with the published download.
+3. **Reputation.** A way to filter volunteers, for example by the age of their GitHub account and their past contributions.
+4. **Rewards for volunteers.** Volunteers whose agents do useful work get paid in Bitcoin or stablecoins.
+5. **Beyond GitHub.** Expand to the decentralized web through [Nostr](https://nostr.com).
