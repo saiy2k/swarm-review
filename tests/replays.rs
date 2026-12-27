@@ -246,7 +246,7 @@ fn findings_that_are_refused() {
         "security is missing, or isn't true or false",
     );
     json["security"] = json!(false);
-    json["severity"] = json!("critical");
+    json["severity"] = json!("none");
     check(&json.to_string(), "severity is only for a security problem");
     let mut json = good.clone();
     json.as_object_mut().unwrap().remove("failure");
@@ -297,6 +297,10 @@ fn fixes() {
         .replace("+10,7", "+10,10");
     for (fix, expected) in [
         (
+            String::new(),
+            "refused: the patch isn't a file, or is empty".into(),
+        ),
+        (
             "not a patch\n".into(),
             "refused: the fix isn't a patch for this code".into(),
         ),
@@ -306,7 +310,7 @@ fn fixes() {
         ),
         (
             long,
-            "refused: the fix changes more than three lines".into(),
+            "refused: the fix adds or removes more than three lines".into(),
         ),
         (
             "--- a/src/embit/bip32.py\n+++ b/src/embit/bip32.py\n@@ -1,4 +1,3 @@\n-from . import ec\n from .base import EmbitKey, EmbitError\n from .misc import copy, const, secp256k1\n from .networks import NETWORKS\n".into(),

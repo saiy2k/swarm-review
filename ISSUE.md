@@ -2,8 +2,11 @@
 
 ## Review notes
 
-- **Minor:** BlueWallet's own tests failed in one of 11 runs, and passed when we ran them again. The finding then gets "couldn't run", although nothing is wrong with it.
-- **Minor:** the form check doesn't know which folder holds the other repository's copy. So with `upstream`, a fix can change another dependency instead, such as the test tool, and still make the test pass.
+- **Minor:** BlueWallet's own tests failed in one of 20 runs, and passed when we ran them again. The finding then gets "couldn't run", although nothing is wrong with it.
+- **Minor:** a fix can make the test pass without touching the cause. It can switch the test off, end it early or, with `upstream`, change another dependency, such as the test tool. The runner can't tell, so round 4's agents must read the fix too.
+- **Minor:** with `upstream`, the form check refuses a fix to a copy that the project keeps in its own repository, such as in `vendor/`. The finding is accepted without the fix.
+- **Minor:** `reproduce` says that the test doesn't pass with the fix if the fix isn't a patch at all. `check` refuses such a fix.
+- **Minor:** the form check doesn't look at `environment` in a finding without `reports`.
 - **Minor:** `review.sh` reads the names of the reviewers as patterns, so it refuses a name like `g.*` only after the models ran.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.

@@ -8,7 +8,7 @@
 //! - `command`: runs the test
 //! - `failure`: text that the test prints when it fails because of the bug
 //!
-//! It can also have fix.patch, which changes at most three lines so that the test passes, and in finding.json:
+//! It can also have fix.patch, which adds at most three lines and removes at most three so that the test passes, and in finding.json:
 //!
 //! - `upstream`: the other repository, if the cause is there. `file` and `line` then point to where the project calls it
 //! - `reports`: the numbers of the users' reports with this cause. `environment` and `security` are then needed too
@@ -50,6 +50,9 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     check_patch(&patch)?;
     let fix = finding.join("fix.patch");
     let fix = fix.exists().then_some(fix.as_path());
+    if let Some(fix) = fix {
+        check_patch(fix)?;
+    }
 
     if git(image, &["rev-parse", "HEAD"], Stdio::null())?.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
@@ -92,13 +95,13 @@ fn check_report(json: &Map<String, Value>) -> Result<()> {
         None if reports.is_none() => false,
         _ => return Err(refused("security is missing, or isn't true or false")),
     };
+    if reports.is_some() && !security && json.contains_key("severity") {
+        return Err(refused("severity is only for a security problem"));
+    }
     if (security || json.contains_key("severity"))
         && !["low", "medium", "high", "critical"].contains(&text(json, "severity")?)
     {
         return Err(refused("severity isn't low, medium, high or critical"));
-    }
-    if reports.is_some() && !security && json.contains_key("severity") {
-        return Err(refused("severity is only for a security problem"));
     }
     Ok(())
 }
@@ -127,7 +130,7 @@ fn check_fix(image: &str, fix: &Path, file: &str, upstream: bool) -> Result<()> 
         added += count();
         removed += count();
         if added > 3 || removed > 3 {
-            return Err(refused("the fix changes more than three lines"));
+            return Err(refused("the fix adds or removes more than three lines"));
         }
         let path = parts.next().unwrap_or_default();
         if upstream && !git(image, &["ls-tree", "HEAD", "--", path], Stdio::null())?.is_empty() {
