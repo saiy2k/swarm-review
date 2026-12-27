@@ -4,14 +4,15 @@
 #   review.sh discuss PR              answer the open verdicts, each by the reviewer that made the finding
 #   review.sh check PR                say whether the last commit was reviewed
 set -eu
-defaults="gemini fable"
+defaults="gemini fable gpt"
 
 # One line for each reviewer, which gets $prompt and prints its answer. Its own settings must make it read-only.
+# Codex's sandbox covers only the shell, so gpt also runs without the user's own MCP servers, connected apps and web search.
 ask() {
 	case "$1" in
 	gemini) agy --model gemini-4-neon-high --settings '{"permissions":{"deny":["write_file(*)","command(*)"]}}' -p "$prompt" </dev/null ;;
 	fable) from_claude fable-reviewer ;;
-	gpt) printf '%s\n' "$prompt" | codex exec --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --sandbox read-only --ephemeral - ;;
+	gpt) printf '%s\n' "$prompt" | codex exec --model gpt-6.3-astra --effort high --sandbox read-only --ignore-user-config --disable apps --web-search disabled --ephemeral - ;;
 	esac
 }
 

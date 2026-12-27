@@ -1,11 +1,11 @@
 ---
 name: second-opinion
-description: Have Gemini 4 Neon and Fable, or the models the user names, review an open pull request. Claude settles each finding with the model that found it, fixes the major ones, notes the minor ones in ISSUE.md, and leaves the critical ones, and any they can't agree on, to the user. Use right after opening a pull request, without being asked, and for "/second-opinion 15", "/second-opinion 15 gemini fable gpt", "/second-opinion 15 with 3 models", or "get a second opinion on this pull request".
+description: Have Gemini 4 Neon, Fable and GPT-6.3 Astra, or the models the user names, review an open pull request. Claude settles each finding with the model that found it, fixes the major ones, notes the minor ones in ISSUE.md, and leaves the critical ones, and any they can't agree on, to the user. Use right after opening a pull request, without being asked, and for "/second-opinion 15", "/second-opinion 15 gemini gpt", "/second-opinion 15 with 2 models", or "get a second opinion on this pull request".
 ---
 
 # Second opinion
 
-Work in a clean checkout of the pull request's branch. Only review a branch of this repository whose author the user trusts, because the reviewers load the settings they find there. It needs `gh` and `agy`, and `codex` for `gpt`, signed in.
+Work in a clean checkout of the pull request's branch. Only review a branch of this repository whose author the user trusts, because the reviewers load the settings they find there. It needs `gh`, `agy` and `codex`, signed in.
 
 ```sh
 .agents/skills/second-opinion/review.sh find <PR> [reviewer...]
@@ -13,7 +13,7 @@ Work in a clean checkout of the pull request's branch. Only review a branch of t
 .agents/skills/second-opinion/review.sh check <PR>
 ```
 
-[`review.sh`](review.sh) lists the reviewers. Name them only if the user asks for other ones than the default. If they ask for 3 models, name the first three in the list. It saves the answers in `var/second-opinion/<PR>/answers`.
+[`review.sh`](review.sh) lists the reviewers. Name them only if the user asks for other ones than the default. If they ask for 2 models, name the first two in the list. It saves the answers in `var/second-opinion/<PR>/answers`.
 
 Start each command in the background, and change nothing until it ends. When it says to start `fable-reviewer`, do so in the background, give it the rows it prints and nothing about the other reviewers, and send its whole answer, unchanged, with the command it prints, never from a file, because the others could read one. Then check whether it asks once more, which means that it refused the answer. If Fable gives no answer, or this session has no `fable-reviewer`, send an empty one each time, and don't use another subagent. If the pull request changed during the run, pull and run it again. If a reviewer failed twice, tell the user, and never switch to another model yourself.
 
