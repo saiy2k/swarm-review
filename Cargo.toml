@@ -1,0 +1,7 @@
+[package]
+name = "swarm-review"
+edition = "2024"
+
+[dependencies]
+# Without float_roundtrip, 13.000000000000001 is read as 13.
+serde_json = { version = "1", features = ["float_roundtrip"] }

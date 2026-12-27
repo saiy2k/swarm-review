@@ -49,7 +49,7 @@ This is [stage 1](PLAN.md#stage-1-prove-the-findings-are-good) for triage. Round
 
 **The agents can't look up the answer.** In rounds 3 to 5 they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also have been fixed after the model's training cutoff, so some of these replays may need an older model.
 
-**Needed first:** Docker before round 1, and `jq` before round 2. A Linux machine with `/dev/kvm` before round 3c, because the Android emulator needs it and Docker on our Mac doesn't have it. A spending cap for AI use before each of rounds 3a to 6 and F1 to F3.
+**Needed first:** Docker and Rust before round 1. A Linux machine with `/dev/kvm` before round 3c, because the Android emulator needs it and Docker on our Mac doesn't have it. A spending cap for AI use before each of rounds 3a to 6 and F1 to F3.
 
 ### Rounds F1 to F3: finding new bugs
 

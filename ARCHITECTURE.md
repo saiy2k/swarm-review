@@ -74,7 +74,7 @@ A folder with these files:
 
 | In the folder | What it says | From |
 |---|---|---|
-| `finding.json`: `commit`, `file`, `line`, `code`, `problem`, `command`, `failure` | What [check.sh](check.sh) describes | Round 2, built |
+| `finding.json`: `commit`, `file`, `line`, `code`, `problem`, `command`, `failure` | What [check.rs](src/check.rs) describes | Round 2, built |
 | `test.patch` | Adds the failing test | Round 2, built |
 | `fix.patch` | Changes the code at fault. Optional, and allowed only if it changes at most three lines | Round 3a |
 | `finding.json`: `upstream` | The other repository, if the cause is there. `file` and `line` then point to where the project calls it. We send nothing to that repository | Round 3a |
