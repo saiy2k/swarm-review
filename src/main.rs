@@ -9,11 +9,12 @@ swarm-review check IMAGE FINDING
 swarm-review reproduce IMAGE PATCH COMMAND FAILURE
     Run one finding's test in a container with no internet, and say whether it fails as claimed.
 
-The last line is the answer: \"fails as claimed\", \"doesn't fail\", \"couldn't run\", or \"refused: \" and the reason.
+The arguments must be UTF-8. The last line is the answer: \"fails as claimed\", \"doesn't fail\", \"couldn't run\", or \"refused: \" and the reason.
 TIMEOUT is the limit in seconds, 300 unless set. 0 means no limit.";
 
 fn main() -> ExitCode {
-    let args: Vec<String> = env::args().skip(1).collect();
+    let args = env::args_os().skip(1).map(|arg| arg.into_string().ok());
+    let args: Vec<String> = args.collect::<Option<_>>().unwrap_or_default();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let answer = match args[..] {
         ["check", image, finding] => check::check(image, Path::new(finding)),

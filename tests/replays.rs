@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::{
     fs::{self, File},
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::{self, Command, Stdio},
 };
 
 /// Run the program and return the last line it prints.
@@ -59,9 +59,9 @@ fn extend(image: &str, from: &str, lines: &str) {
     );
 }
 
-/// An empty folder for one test.
+/// An empty folder for one test in one run.
 fn folder(name: &str) -> PathBuf {
-    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&folder);
     fs::create_dir_all(&folder).unwrap();
     folder
@@ -139,9 +139,9 @@ fn findings_that_are_refused() {
         );
     };
 
-    check(&good.to_string(), "test.patch isn't a file, or is empty");
+    check(&good.to_string(), "the patch isn't a file, or is empty");
     fs::create_dir(bad.join("test.patch")).unwrap();
-    check(&good.to_string(), "test.patch isn't a file, or is empty");
+    check(&good.to_string(), "the patch isn't a file, or is empty");
     fs::remove_dir(bad.join("test.patch")).unwrap();
     fs::copy(
         format!("findings/{name}/test.patch"),
@@ -177,7 +177,6 @@ fn findings_that_are_refused() {
             json!("x\nfails as claimed"),
             "line 13 of src/embit/bip39.py doesn't say: x fails as claimed",
         ),
-        ("failure", Value::Null, "failure is missing, or isn't text"),
         ("failure", json!("\0 "), "failure is missing, or isn't text"),
         (
             "commit",
@@ -189,6 +188,19 @@ fn findings_that_are_refused() {
         json[field] = value;
         check(&json.to_string(), reason);
     }
+    let mut json = good.clone();
+    json.as_object_mut().unwrap().remove("failure");
+    check(&json.to_string(), "failure is missing, or isn't text");
+    // The file isn't text, and U+FFFD often stands in for bytes that can't be shown.
+    let file = "src/embit/util/prebuilt/libsecp256k1_darwin_arm64.dylib";
+    let mut json = good.clone();
+    json["file"] = json!(file);
+    json["line"] = json!(1);
+    json["code"] = json!("\u{fffd}");
+    check(
+        &json.to_string(),
+        &format!("line 1 of {file} doesn't say: \u{fffd}"),
+    );
     check(
         "\"no finding\"",
         "finding.json is missing, or isn't one JSON object",
@@ -199,17 +211,18 @@ fn findings_that_are_refused() {
     );
 }
 
+/// The code ends in a Windows line break, and finding.json starts with a byte order mark.
 #[test]
-fn code_that_ends_in_a_windows_line_break() {
+fn finding_from_windows() {
     let name = "embit-extra-space";
     let mut json = finding(name);
-    let image = "windows-line-break:before";
+    let image = "from-windows:before";
     build(image, "embit", json["commit"].as_str().unwrap());
     json["file"] = json!("secp256k1/Makefile");
     json["line"] = json!(1);
     json["code"] = json!("CROSS_DLL ?= 0\r");
-    let folder = folder("windows-line-break");
-    fs::write(folder.join("finding.json"), json.to_string()).unwrap();
+    let folder = folder("from-windows");
+    fs::write(folder.join("finding.json"), format!("\u{feff}{json}")).unwrap();
     let patch = format!("findings/{name}/test.patch");
     fs::copy(patch, folder.join("test.patch")).unwrap();
     assert_eq!(

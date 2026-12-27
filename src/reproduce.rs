@@ -28,6 +28,9 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
     if command.is_empty() || failure.is_empty() {
         return Err(refused("the command or the failure text is empty"));
     }
+    if !fs::metadata(patch).is_ok_and(|patch| patch.is_file() && patch.len() > 0) {
+        return Err(refused("the patch isn't a file, or is empty"));
+    }
     // A test that crashes often prints its own source, so text from the patch would match without the test running.
     if contains(&fs::read(patch)?, failure) {
         return Err(refused("the patch contains the failure text"));
@@ -68,7 +71,7 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
     })
 }
 
-fn contains(text: &[u8], part: &[u8]) -> bool {
+pub fn contains(text: &[u8], part: &[u8]) -> bool {
     text.windows(part.len()).any(|window| window == part)
 }
 
@@ -81,7 +84,8 @@ fn labels(image: &str) -> Result<Value> {
             "{{json .Config.Labels}}",
             image,
         ])
-        .output()?;
+        .output()
+        .map_err(|error| format!("docker: {error}"))?;
     if !output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).into());
     }
