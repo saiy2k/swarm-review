@@ -1,0 +1,12 @@
+diff --git a/src/embit/bip39.py b/src/embit/bip39.py
+--- a/src/embit/bip39.py
++++ b/src/embit/bip39.py
+@@ -10,7 +10,7 @@
+ def mnemonic_to_bytes(mnemonic: str, ignore_checksum: bool = False, wordlist=WORDLIST):
+     # this function is copied from Jimmy Song's HDPrivateKey.from_mnemonic() method
+ 
+-    words = mnemonic.strip().split()
++    words = mnemonic.split(" ")
+     if len(words) % 3 != 0 or not 12 <= len(words) <= 24:
+         raise ValueError("Invalid recovery phrase")
+ 

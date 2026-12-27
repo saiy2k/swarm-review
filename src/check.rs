@@ -7,10 +7,22 @@
 //! - `problem`: what goes wrong, for a person to read
 //! - `command`: runs the test
 //! - `failure`: text that the test prints when it fails because of the bug
+//!
+//! It can also have fix.patch, which changes at most three lines so that the test passes, and in finding.json:
+//!
+//! - `upstream`: the other repository, if the cause is there. `file` and `line` then point to where the project calls it
+//! - `reports`: the numbers of the users' reports with this cause. `environment` and `security` are then needed too
+//! - `environment`: the device, system and version
+//! - `security`: whether it is a security problem. If it is, `severity` is needed too
+//! - `severity`: low, medium, high or critical
 
 use crate::reproduce::{Result, check_patch, contains, refused, reproduce};
 use serde_json::{Map, Value};
-use std::{fs, path::Path, process::Command};
+use std::{
+    fs::{self, File},
+    path::Path,
+    process::{Command, Stdio},
+};
 
 pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     let json = fs::read(finding.join("finding.json")).unwrap_or_default();
@@ -29,14 +41,24 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         .and_then(Value::as_f64)
         .filter(|line| *line >= 1.0 && line.fract() == 0.0 && *line < 1e9)
         .ok_or_else(|| refused("line is missing, or isn't a line number"))? as usize;
+    let upstream = json.contains_key("upstream");
+    if upstream {
+        text(&json, "upstream")?;
+    }
+    check_report(&json)?;
     let patch = finding.join("test.patch");
     check_patch(&patch)?;
+    let fix = finding.join("fix.patch");
+    let fix = fix.exists().then_some(fix.as_path());
+    if let Some(fix) = fix {
+        check_patch(fix)?;
+    }
 
-    if git(image, &["rev-parse", "HEAD"])?.trim_ascii_end() != commit.as_bytes() {
+    if git(image, &["rev-parse", "HEAD"], Stdio::null())?.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
     }
-    let source = git(image, &["cat-file", "blob", &format!("HEAD:{file}")])
-        .map_err(|_| refused(&format!("there is no file {file}")))?;
+    let source =
+        committed(image, file).map_err(|_| refused(&format!("there is no file {file}")))?;
     if !source
         .split(|byte| *byte == b'\n')
         .nth(line - 1)
@@ -47,7 +69,69 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         )));
     }
 
-    reproduce(image, &patch, command, failure)
+    if let Some(fix) = fix {
+        check_fix(image, fix, file, upstream)?;
+    }
+
+    reproduce(image, &patch, command, failure, fix)
+}
+
+/// The fields that say which reports a finding explains, and whether it must stay private.
+fn check_report(json: &Map<String, Value>) -> Result<()> {
+    let reports = json.get("reports");
+    if let Some(reports) = reports {
+        let number = |report: &Value| report.as_u64().is_some_and(|number| number > 0);
+        if !reports
+            .as_array()
+            .is_some_and(|list| !list.is_empty() && list.iter().all(number))
+        {
+            return Err(refused("reports isn't a list of issue numbers"));
+        }
+        text(json, "environment")?;
+    }
+    let security = match json.get("security") {
+        Some(Value::Bool(security)) => *security,
+        None if reports.is_none() => false,
+        _ => return Err(refused("security is missing, or isn't true or false")),
+    };
+    if (security || json.contains_key("severity"))
+        && !["low", "medium", "high", "critical"].contains(&text(json, "severity")?)
+    {
+        return Err(refused("severity isn't low, medium, high or critical"));
+    }
+    Ok(())
+}
+
+/// The fix may add three lines and remove three, all in the blamed file. If the cause is in another repository,
+/// it may change only files that aren't the project's own, such as the copy in node_modules.
+fn check_fix(image: &str, fix: &Path, file: &str, upstream: bool) -> Result<()> {
+    let stat = git(
+        image,
+        &["apply", "--numstat", "-z", "-"],
+        File::open(fix)?.into(),
+    )
+    .map_err(|_| refused("the fix isn't a patch"))?;
+    let (mut added, mut removed) = (0, 0);
+    for change in String::from_utf8_lossy(&stat).split_terminator('\0') {
+        let mut parts = change.splitn(3, '\t');
+        // A file that isn't text has no count.
+        let mut count = || parts.next().and_then(|n| n.parse().ok()).unwrap_or(4);
+        added += count();
+        removed += count();
+        let path = parts.next().unwrap_or_default();
+        if upstream && committed(image, path).is_ok() {
+            return Err(refused(&format!(
+                "the fix changes {path}, which isn't upstream's"
+            )));
+        }
+        if !upstream && path != file {
+            return Err(refused(&format!("the fix changes {path}, not only {file}")));
+        }
+    }
+    if added > 3 || removed > 3 {
+        return Err(refused("the fix changes more than three lines"));
+    }
+    Ok(())
 }
 
 fn text<'a>(json: &'a Map<String, Value>, field: &str) -> Result<&'a str> {
@@ -58,11 +142,17 @@ fn text<'a>(json: &'a Map<String, Value>, field: &str) -> Result<&'a str> {
         .ok_or_else(|| refused(&format!("{field} is missing, or isn't text")))
 }
 
-fn git(image: &str, args: &[&str]) -> Result<Vec<u8>> {
+fn committed(image: &str, file: &str) -> Result<Vec<u8>> {
+    let blob = format!("HEAD:{file}");
+    git(image, &["cat-file", "blob", &blob], Stdio::null())
+}
+
+fn git(image: &str, args: &[&str], input: Stdio) -> Result<Vec<u8>> {
     let output = Command::new("docker")
         .args([
             "run",
             "--rm",
+            "-i",
             "--pull",
             "never",
             "--network",
@@ -72,6 +162,7 @@ fn git(image: &str, args: &[&str]) -> Result<Vec<u8>> {
             image,
         ])
         .args(args)
+        .stdin(input)
         .output()
         .map_err(|error| format!("docker: {error}"))?;
     if !output.status.success() {

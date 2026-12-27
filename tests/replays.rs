@@ -113,9 +113,14 @@ fn findings_before_and_after_their_fix() {
         let (before, after) = (format!("{name}:before"), format!("{name}:after"));
         build(&before, project, text("commit"));
         build(&after, project, fix);
+        let expected = if name == "embit-extra-space" {
+            "fails as claimed, and passes with the fix"
+        } else {
+            "fails as claimed"
+        };
         assert_eq!(
             answer(&["check", &before, &format!("findings/{name}")]),
-            "fails as claimed"
+            expected
         );
         let patch = format!("findings/{name}/test.patch");
         assert_eq!(
@@ -197,11 +202,49 @@ fn findings_that_are_refused() {
             json!("9c305f1bb77491bd91f66f89cabe64f720b7ef45"),
             "commit isn't the one in the image",
         ),
+        (
+            "reports",
+            json!([]),
+            "reports isn't a list of issue numbers",
+        ),
+        (
+            "reports",
+            json!(["9042"]),
+            "reports isn't a list of issue numbers",
+        ),
+        (
+            "reports",
+            json!([9042]),
+            "environment is missing, or isn't text",
+        ),
+        (
+            "security",
+            json!("yes"),
+            "security is missing, or isn't true or false",
+        ),
+        (
+            "security",
+            json!(true),
+            "severity is missing, or isn't text",
+        ),
+        (
+            "severity",
+            json!("urgent"),
+            "severity isn't low, medium, high or critical",
+        ),
+        ("upstream", json!(""), "upstream is missing, or isn't text"),
     ] {
         let mut json = good.clone();
         json[field] = value;
         check(&json.to_string(), reason);
     }
+    let mut json = good.clone();
+    json["reports"] = json!([9042]);
+    json["environment"] = json!("iPhone 15, iOS 26.6.1");
+    check(
+        &json.to_string(),
+        "security is missing, or isn't true or false",
+    );
     let mut json = good.clone();
     json.as_object_mut().unwrap().remove("failure");
     check(&json.to_string(), "failure is missing, or isn't text");
@@ -226,6 +269,71 @@ fn findings_that_are_refused() {
     check(
         &format!("{{}} {good}"),
         "finding.json is missing, or isn't one JSON object",
+    );
+}
+
+/// A fix can be refused, or not work. With `upstream`, it changes the project's copy of the other repository.
+#[test]
+fn fixes() {
+    let name = "embit-extra-space";
+    let mut json = finding(name);
+    let image = "embit-extra-space:fixes";
+    build(image, "embit", json["commit"].as_str().unwrap());
+    let folder = folder("fixes");
+    let path = folder.0.to_str().unwrap();
+    let read = |file: &str| fs::read_to_string(format!("findings/{name}/{file}")).unwrap();
+    let write = |file: &str, text: &str| fs::write(folder.0.join(file), text).unwrap();
+    write("test.patch", &read("test.patch"));
+    write("finding.json", &json.to_string());
+
+    let good = read("fix.patch");
+    let file = "src/embit/bip39.py";
+    let four = "+    pass\n".repeat(3) + "+    words = mnemonic.split(\" \")";
+    let long = good
+        .replace("+    words = mnemonic.split(\" \")", &four)
+        .replace("+10,7", "+10,10");
+    for (fix, expected) in [
+        (
+            "not a patch\n".into(),
+            "refused: the fix isn't a patch".into(),
+        ),
+        (
+            long,
+            "refused: the fix changes more than three lines".into(),
+        ),
+        (
+            good.replace("bip39", "bip32"),
+            format!("refused: the fix changes src/embit/bip32.py, not only {file}"),
+        ),
+        (
+            good.replace("split(\" \")", "split( )"),
+            "fails as claimed, but doesn't pass with the fix".into(),
+        ),
+        (
+            good.clone(),
+            "fails as claimed, and passes with the fix".into(),
+        ),
+    ] {
+        write("fix.patch", &fix);
+        assert_eq!(answer(&["check", image, path]), expected);
+    }
+
+    // The tests use a copy of src that isn't in the project's repository.
+    extend(
+        "upstream-copy",
+        image,
+        "RUN cp -r src copy\nENV PYTHONPATH=copy",
+    );
+    json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
+    write("finding.json", &json.to_string());
+    assert_eq!(
+        answer(&["check", "upstream-copy", path]),
+        format!("refused: the fix changes {file}, which isn't upstream's")
+    );
+    write("fix.patch", &good.replace("src/", "copy/"));
+    assert_eq!(
+        answer(&["check", "upstream-copy", path]),
+        "fails as claimed, and passes with the fix"
     );
 }
 
@@ -282,7 +390,11 @@ fn empty_settings_count_as_not_set() {
         .args(["check", "empty-labels", "findings/embit-extra-space"])
         .output()
         .unwrap();
-    assert!(output.stdout.ends_with(b"fails as claimed\n"));
+    assert!(
+        output
+            .stdout
+            .ends_with(b"fails as claimed, and passes with the fix\n")
+    );
 }
 
 /// cryobrick's extra comma, before and after the fix, and tests that can't give an answer.

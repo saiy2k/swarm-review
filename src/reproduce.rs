@@ -6,10 +6,11 @@ use serde_json::Value;
 use std::{
     env,
     error::Error,
-    fs::{self, File},
+    fs,
     io::{self, Read, Write},
     path::Path,
-    process::Command,
+    process::{Command, Stdio},
+    thread,
 };
 
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -30,14 +31,22 @@ pub fn check_patch(patch: &Path) -> Result<()> {
 }
 
 /// The patch adds the test, `command` runs it, and `failure` is text its output must show, but the patch must not.
-pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Result<&'static str> {
+/// If the test fails as claimed, it runs once more with the fix, if there is one, and must then pass.
+pub fn reproduce(
+    image: &str,
+    patch: &Path,
+    command: &str,
+    failure: &str,
+    fix: Option<&Path>,
+) -> Result<&'static str> {
     let failure = failure.trim_end_matches('\n').as_bytes();
     if command.is_empty() || failure.is_empty() {
         return Err(refused("the command or the failure text is empty"));
     }
     check_patch(patch)?;
     // A test that crashes often prints its own source, so text from the patch would match without the test running.
-    if contains(&fs::read(patch)?, failure) {
+    let patch = fs::read(patch)?;
+    if contains(&patch, failure) {
         return Err(refused("the patch contains the failure text"));
     }
 
@@ -49,7 +58,7 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
         let (code, output) = run(
             image,
             memory,
-            patch,
+            Vec::new(),
             r#"exec sh -c "$1" </dev/null 2>&1"#,
             own,
         )?;
@@ -63,16 +72,30 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
     // Git's warnings are left out.
     let script =
         r#"log=$(git apply - 2>&1) || { echo "$log"; exit 125; }; exec sh -c "$1" </dev/null 2>&1"#;
-    let (code, output) = run(image, memory, patch, script, command)?;
+    let (code, output) = run(image, memory, patch.clone(), script, command)?;
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
-    Ok(match code {
+    let answer = match code {
         0 => "doesn't fail",
         // 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.
         // 137: killed, by the time limit or for memory. 143: stopped from outside.
         125 | 126 | 127 | 137 | 143 => "couldn't run",
         _ if contains(&output, failure) => "fails as claimed",
         _ => "couldn't run",
+    };
+    let Some(fix) = fix.filter(|_| answer == "fails as claimed") else {
+        return Ok(answer);
+    };
+
+    let patches = [patch, fs::read(fix)?].concat();
+    let (code, output) = run(image, memory, patches, script, command)?;
+    println!("\nWith the fix:");
+    io::stdout().write_all(&output)?;
+    println!("\nExit code: {code}");
+    Ok(if code == 0 {
+        "fails as claimed, and passes with the fix"
+    } else {
+        "fails as claimed, but doesn't pass with the fix"
     })
 }
 
@@ -97,13 +120,13 @@ fn labels(image: &str) -> Result<Value> {
     Ok(serde_json::from_slice(&output.stdout)?)
 }
 
-/// Run a shell script in a new container, with the patch as its input and `command` as `$1`.
+/// Run a shell script in a new container, with the patches as its input and `command` as `$1`.
 /// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
 /// That is why there is no --init.
 fn run(
     image: &str,
     memory: &str,
-    patch: &Path,
+    patches: Vec<u8>,
     script: &str,
     command: &str,
 ) -> Result<(i32, Vec<u8>)> {
@@ -133,10 +156,13 @@ fn run(
         ])
         .args(["--memory", memory, "--entrypoint", "timeout", image])
         .args(["-s", "KILL", limit, "sh", "-c", script, "sh", command])
-        .stdin(File::open(patch)?)
+        .stdin(Stdio::piped())
         .stdout(writer.try_clone()?)
         .stderr(writer)
         .spawn()?;
+    // On its own thread, because a long patch fills the pipe. It fails if the container ends early, which is fine.
+    let mut input = docker.stdin.take().unwrap();
+    thread::spawn(move || input.write_all(&patches));
 
     let mut output = Vec::new();
     let mut chunk = [0; 65536];
