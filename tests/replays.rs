@@ -309,7 +309,7 @@ fn fixes() {
             "refused: the fix changes more than three lines".into(),
         ),
         (
-            good.replace("bip39", "bip32"),
+            "--- a/src/embit/bip32.py\n+++ b/src/embit/bip32.py\n@@ -1,4 +1,3 @@\n-from . import ec\n from .base import EmbitKey, EmbitError\n from .misc import copy, const, secp256k1\n from .networks import NETWORKS\n".into(),
             format!("refused: the fix changes src/embit/bip32.py, not only {file}"),
         ),
         (

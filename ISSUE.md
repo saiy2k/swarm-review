@@ -3,6 +3,7 @@
 ## Review notes
 
 - **Minor:** BlueWallet's own tests failed in one of 11 runs, and passed when we ran them again. The finding then gets "couldn't run", although nothing is wrong with it.
+- **Minor:** the form check doesn't know which folder holds the other repository's copy. So with `upstream`, a fix can change another dependency instead, such as the test tool, and still make the test pass.
 - **Minor:** `review.sh` reads the names of the reviewers as patterns, so it refuses a name like `g.*` only after the models ran.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.
