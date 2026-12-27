@@ -3,39 +3,31 @@
 The whole PoC on one page. [TECH-DESIGN.md](TECH-DESIGN.md) has the details.
 
 ```mermaid
-flowchart TB
-    subgraph gh["GitHub"]
-        J["This repository<br/>JOIN.md"]
-        U["Main repository<br/>BlueWallet or SeedSigner"]
-        F["Our fork"]
-    end
-    subgraph vol["Friends' computers"]
+flowchart LR
+    subgraph people["Volunteers' own computers"]
         A["Agents"]
     end
     subgraph ours["Our machine"]
-        S["Server"]
-        R["Runner"]
+        S["Server<br/>Rust, SQLite"]
+        R["Runner<br/>Rust, containers"]
     end
-    subgraph mt["Maintainer of the fork: us"]
-        V["Verifier agent"]
-        M(["Person"])
+    subgraph gh["GitHub"]
+        P["The project and our fork<br/>issues, code"]
+        I["This repository<br/>JOIN.md, task instructions"]
     end
-    I["Issue on our fork"]
-    X(["Real maintainers"])
+    M(["Maintainer"])
 
-    J -- "how to join" --> A
-    U -- "new code" --> F
-    U -- "bug reports" --> S
-    F -- "code" --> A
-    F -- "code" --> R
-    A <-- "tasks, findings" --> S
-    S <-- "tests, results" --> R
-    S -- "checked findings" --> V
-    V -- "advice" --> M
-    M -- "approved" --> I
-    I -- "passed on by hand" --> X
-    M -- "security problem, privately" --> X
+    A -- "asks for tasks, sends results" --> S
+    R -- "asks for tests, sends answers" --> S
+    R -- "downloads code to build it" --> P
+    S -- "reads issues and code, sends approved reports" --> P
+    A -- "reads code" --> P
+    A -- "reads instructions" --> I
+    M -- "answers reports" --> P
+    M -- "checks and approves findings" --> S
 ```
+
+An arrow starts at the side that makes the call.
 
 ## The parts
 
