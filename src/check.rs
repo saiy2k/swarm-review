@@ -50,15 +50,13 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     check_patch(&patch)?;
     let fix = finding.join("fix.patch");
     let fix = fix.exists().then_some(fix.as_path());
-    if let Some(fix) = fix {
-        check_patch(fix)?;
-    }
 
     if git(image, &["rev-parse", "HEAD"], Stdio::null())?.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
     }
-    let source =
-        committed(image, file).map_err(|_| refused(&format!("there is no file {file}")))?;
+    let blob = format!("HEAD:{file}");
+    let source = git(image, &["cat-file", "blob", &blob], Stdio::null())
+        .map_err(|_| refused(&format!("there is no file {file}")))?;
     if !source
         .split(|byte| *byte == b'\n')
         .nth(line - 1)
@@ -99,27 +97,40 @@ fn check_report(json: &Map<String, Value>) -> Result<()> {
     {
         return Err(refused("severity isn't low, medium, high or critical"));
     }
+    if reports.is_some() && !security && json.contains_key("severity") {
+        return Err(refused("severity is only for a security problem"));
+    }
     Ok(())
 }
 
 /// The fix may add three lines and remove three, all in the blamed file. If the cause is in another repository,
 /// it may change only files that aren't the project's own, such as the copy in node_modules.
+/// It must fit the code without the finding's test, so it can't change that test.
 fn check_fix(image: &str, fix: &Path, file: &str, upstream: bool) -> Result<()> {
     let stat = git(
         image,
-        &["apply", "--numstat", "-z", "-"],
+        &["apply", "--check", "--numstat", "--summary", "-z", "-"],
         File::open(fix)?.into(),
     )
-    .map_err(|_| refused("the fix isn't a patch"))?;
+    .map_err(|_| refused("the fix isn't a patch for this code"))?;
+    let stat = String::from_utf8_lossy(&stat);
+    // Git names new, deleted and renamed files after the last count.
+    let (changes, summary) = stat.rsplit_once('\0').unwrap_or_default();
+    if !summary.is_empty() {
+        return Err(refused("the fix does more than change lines"));
+    }
     let (mut added, mut removed) = (0, 0);
-    for change in String::from_utf8_lossy(&stat).split_terminator('\0') {
+    for change in changes.split('\0') {
         let mut parts = change.splitn(3, '\t');
         // A file that isn't text has no count.
         let mut count = || parts.next().and_then(|n| n.parse().ok()).unwrap_or(4);
         added += count();
         removed += count();
+        if added > 3 || removed > 3 {
+            return Err(refused("the fix changes more than three lines"));
+        }
         let path = parts.next().unwrap_or_default();
-        if upstream && committed(image, path).is_ok() {
+        if upstream && !git(image, &["ls-tree", "HEAD", "--", path], Stdio::null())?.is_empty() {
             return Err(refused(&format!(
                 "the fix changes {path}, which isn't upstream's"
             )));
@@ -127,9 +138,6 @@ fn check_fix(image: &str, fix: &Path, file: &str, upstream: bool) -> Result<()> 
         if !upstream && path != file {
             return Err(refused(&format!("the fix changes {path}, not only {file}")));
         }
-    }
-    if added > 3 || removed > 3 {
-        return Err(refused("the fix changes more than three lines"));
     }
     Ok(())
 }
@@ -140,11 +148,6 @@ fn text<'a>(json: &'a Map<String, Value>, field: &str) -> Result<&'a str> {
         .filter(|text| !text.trim().is_empty() && !text.contains('\0'))
         .map(|text| text.trim_end_matches('\n'))
         .ok_or_else(|| refused(&format!("{field} is missing, or isn't text")))
-}
-
-fn committed(image: &str, file: &str) -> Result<Vec<u8>> {
-    let blob = format!("HEAD:{file}");
-    git(image, &["cat-file", "blob", &blob], Stdio::null())
 }
 
 fn git(image: &str, args: &[&str], input: Stdio) -> Result<Vec<u8>> {

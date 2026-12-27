@@ -245,6 +245,9 @@ fn findings_that_are_refused() {
         &json.to_string(),
         "security is missing, or isn't true or false",
     );
+    json["security"] = json!(false);
+    json["severity"] = json!("critical");
+    check(&json.to_string(), "severity is only for a security problem");
     let mut json = good.clone();
     json.as_object_mut().unwrap().remove("failure");
     check(&json.to_string(), "failure is missing, or isn't text");
@@ -295,7 +298,11 @@ fn fixes() {
     for (fix, expected) in [
         (
             "not a patch\n".into(),
-            "refused: the fix isn't a patch".into(),
+            "refused: the fix isn't a patch for this code".into(),
+        ),
+        (
+            good.replace("Jimmy", "Another"),
+            "refused: the fix isn't a patch for this code".into(),
         ),
         (
             long,
@@ -318,6 +325,27 @@ fn fixes() {
         assert_eq!(answer(&["check", image, path]), expected);
     }
 
+    // The form check refuses this fix, but `reproduce` can still get one that it can't apply.
+    let patch = format!("{path}/test.patch");
+    let fix = format!("{path}/fix.patch");
+    let text = |field: &str| json[field].as_str().unwrap();
+    let (command, failure) = (text("command"), text("failure"));
+    let reproduce = || answer(&["reproduce", image, &patch, command, failure, &fix]);
+    write("fix.patch", &good.replace("Jimmy", "Another"));
+    assert_eq!(
+        reproduce(),
+        "fails as claimed, but couldn't run with the fix"
+    );
+    write("fix.patch", "");
+    assert_eq!(reproduce(), "refused: the patch isn't a file, or is empty");
+    // Without a line break between them, Git takes these two patches for one.
+    let lines = good.split_once('\n').unwrap().1;
+    write("fix.patch", lines);
+    let test = read("test.patch") + "\\ No newline at end of file";
+    write("test.patch", &test);
+    assert_eq!(reproduce(), "fails as claimed, and passes with the fix");
+    write("test.patch", &read("test.patch"));
+
     // The tests use a copy of src that isn't in the project's repository.
     extend(
         "upstream-copy",
@@ -329,6 +357,23 @@ fn fixes() {
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
         format!("refused: the fix changes {file}, which isn't upstream's")
+    );
+    // It changes the finding's own test, which isn't in the project's repository either.
+    write(
+        "fix.patch",
+        "--- a/tests/tests/test_extra_space.py\n+++ b/tests/tests/test_extra_space.py\n@@ -13 +13 @@\n-        self.assertEqual(seed[:4].hex(), mnemonic_to_seed(phrase)[:4].hex())\n+        pass\n",
+    );
+    assert_eq!(
+        answer(&["check", "upstream-copy", path]),
+        "refused: the fix isn't a patch for this code"
+    );
+    write(
+        "fix.patch",
+        "diff --git a/README.md b/copy/README.md\nsimilarity index 100%\nrename from README.md\nrename to copy/README.md\n",
+    );
+    assert_eq!(
+        answer(&["check", "upstream-copy", path]),
+        "refused: the fix does more than change lines"
     );
     write("fix.patch", &good.replace("src/", "copy/"));
     assert_eq!(

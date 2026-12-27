@@ -44,6 +44,9 @@ pub fn reproduce(
         return Err(refused("the command or the failure text is empty"));
     }
     check_patch(patch)?;
+    if let Some(fix) = fix {
+        check_patch(fix)?;
+    }
     // A test that crashes often prints its own source, so text from the patch would match without the test running.
     let patch = fs::read(patch)?;
     if contains(&patch, failure) {
@@ -77,9 +80,7 @@ pub fn reproduce(
     println!("\nExit code: {code}");
     let answer = match code {
         0 => "doesn't fail",
-        // 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.
-        // 137: killed, by the time limit or for memory. 143: stopped from outside.
-        125 | 126 | 127 | 137 | 143 => "couldn't run",
+        _ if stopped(code) => "couldn't run",
         _ if contains(&output, failure) => "fails as claimed",
         _ => "couldn't run",
     };
@@ -87,16 +88,22 @@ pub fn reproduce(
         return Ok(answer);
     };
 
-    let patches = [patch, fs::read(fix)?].concat();
+    let patches = [&patch[..], b"\n", &fs::read(fix)?].concat();
     let (code, output) = run(image, memory, patches, script, command)?;
     println!("\nWith the fix:");
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
-    Ok(if code == 0 {
-        "fails as claimed, and passes with the fix"
-    } else {
-        "fails as claimed, but doesn't pass with the fix"
+    Ok(match code {
+        0 => "fails as claimed, and passes with the fix",
+        _ if stopped(code) => "fails as claimed, but couldn't run with the fix",
+        _ => "fails as claimed, but doesn't pass with the fix",
     })
+}
+
+/// 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.
+/// 137: killed, by the time limit or for memory. 143: stopped from outside.
+fn stopped(code: i32) -> bool {
+    matches!(code, 125 | 126 | 127 | 137 | 143)
 }
 
 pub fn contains(text: &[u8], part: &[u8]) -> bool {
