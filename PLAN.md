@@ -201,7 +201,7 @@ Rules for a fair test:
 
 - The fixes are the answer key. Use bugs fixed after the model's training cutoff, and hide the later git history.
 - A person checks any finding outside the answer key before it counts as a false alarm. It may be a real bug.
-- Try a different model for one of the verifiers. Two agents on the same model share blind spots.
+- Try different models for the verifiers, including the one that breaks a tie. Agents on the same model share blind spots.
 - Record bugs found, false alarms, cost, time, how many reports a person had to read, and how often a finding was wrong about its severity or about being a security problem.
 - Plant a few prompt-injection attempts in users' reports, and in the code.
 

@@ -2,7 +2,6 @@
 
 ## Review notes
 
-- **Minor:** the stage 1 rule in PLAN.md about trying a different model still assumes two verifiers. If a third agent uses the same model as one of the first two, that model gets two of the three votes. It matters when round 4 is built.
 - **Minor:** `review.sh` reads the names of the reviewers as patterns, so it refuses a name like `g.*` only after the models ran.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.
@@ -11,5 +10,3 @@
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
 - **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
-- **Minor:** PLAN.md says that a project's page must say when the project hasn't endorsed us, but round 7 in ROADMAP.md, which builds these pages, doesn't mention or check it.
-- **Minor:** docs/ALTERNATIVES.md links to a section of PLAN.md, `what-about-contributions`, that no longer exists. The rule is now under "How it works", at "No automatic pull requests".
