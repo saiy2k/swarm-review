@@ -53,7 +53,7 @@ Most projects will never have heard of us, so that is the normal case. A merged 
 | Limit on what we send | Three a week, and no new public report while three have no reply | `max_reports_per_week` |
 | Who speaks for it | People GitHub marks as owner, member or collaborator, and others we recognise when we read the replies | The names under `maintainers` |
 | `already fixed`, `works as intended` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page. Until round 11 builds it, a person passes them on |
-| `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page, and a comment on the user's report that says what was tried and asks for the missing information. We never close the issue. Until round 11, a person does both |
+| `couldn't reproduce` | The project's page on our site. Nothing is posted on GitHub | The maintainer's page, and a comment on each user's report that says what was tried and asks for any missing information. It doesn't mention the other reports in the set. If anyone says that the set is about a security problem, there is no comment. We never close the issue. Until round 11, a person passes the answer on and posts the comment |
 | How to stop us | Say so in any reply | The same, or `triage: off`. Deleting the file stops code review |
 
 Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project turns triage on again, also if it deletes its settings file later.
@@ -96,11 +96,11 @@ Tried on 26 December with the real fixes of the five examples in [findings/](fin
 | Task | Possible answers |
 |---|---|
 | **Group** new user reports | Sets of reports that may be one bug, with a reason, and which are only questions or feature requests |
-| **Triage** one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, or `couldn't reproduce` with what was tried and what information is missing. Each says whether the report is about a security problem |
+| **Triage** one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, or `couldn't reproduce` with what was tried and any information that is missing. Each says whether the report is about a security problem |
 | **Verify** a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains. If asked, whether it is the same bug as an earlier public one |
 | **Review** some files | A finding, or `nothing found` with what was looked at |
 
-A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. So does leaving out a question or a feature request. After three people without a match, the report rests until something new is posted on it.
+A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. So does leaving out a question or a feature request. After three people without a match, the report rests until something new is posted on it. A report that couldn't be reproduced is triaged again when someone other than us posts something new on it.
 
 If anyone says that a set of reports is about a security problem, everything that comes out of it is private. An answer without a finding then goes to the maintainer the way a private finding does. Once it is sent, we delete the content and keep the row.
 
