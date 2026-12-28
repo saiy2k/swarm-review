@@ -101,7 +101,7 @@ A new finding within 20 lines of an open private one becomes private too, and it
 | Verify a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains |
 | Review some files | A finding, or `nothing found` with what was looked at |
 
-A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. For a question or a feature request, nothing is posted, and it isn't given out again. After three people without a match, the report rests until something new is posted on it. A report that couldn't be reproduced is triaged again when someone other than us posts something new on it.
+A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. A question or a feature request then gets no comment, goes on no page, and isn't given out again. After three people without a match, the report rests until something new is posted on it. A report that couldn't be reproduced is triaged again when someone other than us posts something new on it.
 
 Round 3b still has to design how a bug keeps its one answer in v1: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back.
 
