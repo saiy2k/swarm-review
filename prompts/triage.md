@@ -51,4 +51,4 @@ diff --git ...
 - `severity`: low, medium, high or critical, only if `security` is true
 - `upstream`: only if the cause is in another repository: its address. `file` and `line` are then where the project calls it
 
-If you can't find the cause, or no test in this container can show the bug, answer only `couldn't reproduce`, the cause if you know it, what you tried, what information is missing, and whether the report is about a security problem.
+If you can't find the cause, or no test in this container can show the bug, answer only `couldn't reproduce`, what you tried, what information is missing, and whether the report is about a security problem.
