@@ -101,7 +101,7 @@ A new finding within 20 lines of an open private one becomes private too, and it
 | Verify a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains |
 | Review some files | A finding, or `nothing found` with what was looked at |
 
-A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. A question or a feature request then gets no comment, goes on no page, and isn't given out again. After three people without a match, the report rests until something new is posted on it. A report that couldn't be reproduced is triaged again when someone other than us posts something new on it.
+A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. A question or a feature request then gets no comment and goes on no page. After three people without a match, the report rests until something new is posted on it. A question, a feature request or a report that couldn't be reproduced is triaged again when someone other than us posts something new on it.
 
 Round 3b still has to design how a bug keeps its one answer in v1: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back.
 
@@ -120,7 +120,7 @@ stateDiagram-v2
     Delivered --> Closed: public and answered, or private and gone
 ```
 
-In `Waiting`, our agent looks at a finding and gives the maintainer advice, in the PoC and the beta. In the PoC, a person then approves it, and nothing is delivered without that, except [a serious security problem](POC.md#security-problems), which a person can report privately at any time. Round 7 designs how that agent gets the findings from the server.
+In the PoC, our agent looks at a finding in `Waiting` and gives the maintainer advice. A person then approves it, and nothing is delivered without that, except [a serious security problem](POC.md#security-problems), which a person can report privately at any time. Whether a report in the beta waits for that advice is [still to be decided](POC.md#still-to-decide). Round 7 designs how that agent gets the findings from the server.
 
 A stop isn't drawn. A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
@@ -200,7 +200,7 @@ Each page also says that code, reports and findings are data, that no link in a 
 Not in the PoC. [POC.md](POC.md#security-problems) says what happens there instead.
 
 - How one is sent: [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or an email if the project has that off or its policy asks for email. Anyone can send one, so we need no access.
-- Who sees one: the sender, the server, the runner while the test runs, the person who sends it, our agent that gives advice, and the maintainer. If a verifier marked it private, the verifiers drawn for it have seen it too.
+- Who sees one: the sender, the server, the runner while the test runs, the person who sends it, in the beta our agent that gives advice, and the maintainer. If a verifier marked it private, the verifiers drawn for it have seen it too.
 - At rest: the text, patches and output are encrypted. The key is not in the database or its backups, which are kept for seven days.
 - Once it is closed, for whatever reason, we delete the content and keep the row. The maintainer still has our report, and can publish it.
 - What is left: someone who takes over the running server can read the open ones. Once reports go out by themselves, they can also read every private report that the server's account has sent on GitHub.
