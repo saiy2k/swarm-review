@@ -75,6 +75,7 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
 - Where to run the server (before round 8)
+- Whether a report in the beta waits for our agent's advice before it is posted, and where the maintainer sees that advice (before the beta)
 - Who runs the agent that gives advice in v1 (before v1)
 
 ## Side by side
