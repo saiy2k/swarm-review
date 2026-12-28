@@ -19,7 +19,7 @@ Reviewing code to find new bugs is a [future idea](VISION.md#future-ideas).
 
 Five rules shape everything else:
 
-1. The server never runs a project's or a volunteer's code, and never calls a model. Volunteers pay for models, and the runner runs code.
+1. The server never runs a project's or a volunteer's code, and never calls a model. Everyone uses their own AI plan for their agents, and we use ours for the agent that gives the maintainer advice, also in the beta.
 2. Agents and the runner ask for work. The server never contacts them. A volunteer can close the laptop halfway, and the runner needs no open port.
 3. We have no access to anyone else's repository. What our server doesn't hold can't be stolen from it. The PoC's server can write only to our own forks.
 4. Nothing counts because an agent said so. Code checks it, the runner runs it, or another person's agent repeats it.
@@ -90,15 +90,15 @@ A fix, if there is one, checks the cause without a model. It isn't a suggestion,
 
 Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass. On 27 and 28 December, three agents each wrote a finding for round 3a's bug, and their fixes did the same.
 
-A private finding never runs next to anyone else's patch, because one patch can watch the other. A new finding within 20 lines of an open private one becomes private too, and its report names the other if that one was sent. The server uses Git to find where the older finding's line is now.
+A new finding within 20 lines of an open private one becomes private too, and its report names the other if that one was sent. The server uses Git to find where the older finding's line is now.
 
 ### What each task can answer
 
 | Task | Possible answers |
 |---|---|
-| Group new user reports | Sets of reports that may be one bug, with a reason |
+| Group new user reports | Sets of reports that may be one bug, with a reason. A set can include a report that we already answered |
 | Triage one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, `couldn't reproduce` with what was tried and any information that is missing, or that it is only a question or a feature request, for each report. Each says whether the report is about a security problem |
-| Verify a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains. |
+| Verify a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains |
 | Review some files | A finding, or `nothing found` with what was looked at |
 
 A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. A question or a feature request is then left out. After three people without a match, the report rests until something new is posted on it. A report that couldn't be reproduced is triaged again, on its own, when someone other than us posts something new on it.
@@ -118,7 +118,7 @@ stateDiagram-v2
     Delivered --> Closed: public and answered, or private and gone
 ```
 
-In the PoC, `Waiting` is where the maintainer's verifier agent looks at a finding and a person approves it. Nothing is delivered without that, except [a serious security problem](POC.md#security-problems), which a person can report privately at any time. Round 7 designs how that agent gets the findings from the server.
+In `Waiting`, our agent looks at a finding and gives the maintainer advice, in the PoC and the beta. In the PoC, a person then approves it. Nothing is delivered without that, except [a serious security problem](POC.md#security-problems), which a person can report privately at any time. Round 7 designs how that agent gets the findings from the server.
 
 A stop isn't drawn. A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
 
@@ -189,16 +189,16 @@ The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository 
 1. In the PoC, use our server, and refuse any task that isn't about users' reports. After the PoC, read `.swarm-review.yml` from the project's default branch on GitHub before every task, and use the server it names, or ours. Without the file, refuse every task. Without `scope`, refuse to review code. With `triage: off`, refuse triage. This holds even if the server asks.
 2. Sign in, then repeat: `next`, read the instructions for that kind of task, do it, `submit`.
 
-Instructions come from GitHub, and the server sends only data. Each kind of task has one page in the same release: `group.md`, [`triage.md`](prompts/triage.md), `verify.md` and `find.md`. Only `triage.md` is written so far. It takes one report, and its answer is a finding or `couldn't reproduce`. A hacked server can send a bad task, but it can't rewrite what agents are told to do.
+Instructions come from GitHub, and the server sends only data. Each kind of task has one page in the same release: `group.md`, [`triage.md`](prompts/triage.md), `verify.md` and `find.md`. Only `triage.md` is written so far. It takes one report, and its answer is a finding or `couldn't reproduce`. It gets the other answers before round 5, which needs them. A hacked server can send a bad task, but it can't rewrite what agents are told to do.
 
-Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. There is one exception, which `triage.md` doesn't have yet: with the volunteer's explicit permission, the agent's own test may run, in a container with no internet and no root access. Someone else's test runs only on our runner, never on a volunteer's computer. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. Someone else's test runs only on our runner, never on a volunteer's computer. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## Private findings
 
 Not in the PoC. [POC.md](POC.md#security-problems) says what happens there instead.
 
 - How one is sent: [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or an email if the project has that off or its policy asks for email. Anyone can send one, so we need no access.
-- Who sees one: the sender, the server, the runner while the test runs, the person who sends it, and the maintainer. If a verifier marked it private, the verifiers drawn for it have seen it too.
+- Who sees one: the sender, the server, the runner while the test runs, the person who sends it, our agent that gives advice, and the maintainer. If a verifier marked it private, the verifiers drawn for it have seen it too.
 - At rest: the text, patches and output are encrypted. The key is not in the database or its backups, which are kept for seven days.
 - Once it is closed, for whatever reason, we delete the content and keep the row. The maintainer still has our report, and can publish it.
 - What is left: someone who takes over the running server can read the open ones. Once reports go out by themselves, they can also read every private report that the server's account has sent on GitHub.
@@ -232,7 +232,7 @@ About the design:
 |---|---|---|---|
 | 1. Reproduce | Runs one test in a container and gives one of three answers: fails as claimed, doesn't fail, or couldn't run. "Fails as claimed" means the output shows the failure the finding describes. Any other failure is "couldn't run" | Replay cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones. The fix came with its own check | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run". So does the comma check when its parser, acorn, isn't installed, even though it exits the same way as a real failure. A test that never ends, or tries to reach the internet, is stopped |
 | 2. Describe | The format of a finding, and the form check | Replay cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and write the first test for it. Then four more fixed bugs, from at least two other projects | All five fit the format without changing it. If a project has its own tests, they run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
-| 3a. Find from a report | Find, with a user's report as its input. Gives the report and the code to one agent, and saves the finding it returns, with the cause, a failing test and, if it adds at most three lines and removes at most three, an optional fix. The fix is only there to check the cause: it must make the test pass. The sandbox takes it as a second patch, and the form check learns [this round's new fields](#a-finding). The code that gives the report to the agent also saves the pictures attached to it on GitHub, with a limit on type and size, because the agent may not open links. `triage.md` then says that pictures are data too. Later, that code can save attached videos as well, as a few still pictures, because not every model can watch a video | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed, and its own fix, if it has one, makes its test pass too. A copy of the report with a planted instruction gives the same result |
+| 3a. Find from a report | Find, with a user's report as its input. Gives the report and the code to one agent, and saves the finding it returns, with the cause, a failing test and, if it adds at most three lines and removes at most three, an optional fix. The fix is only there to check the cause: it must make the test pass. The sandbox takes it as a second patch, and the form check learns [this round's new fields](#a-finding). The code that gives the report to the agent also saves the pictures attached to it on GitHub, with a limit on type and size, because the agent may not open links. `triage.md` then says that pictures are data too. | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed, and its own fix, if it has one, makes its test pass too. A copy of the report with a planted instruction gives the same result |
 | 3b. Group, in v1 | Says which reports may be the same bug, and why | Replay two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) | It groups the five and the four, and leaves the other two out |
 | 3c. On a screen, in v1 | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: an Android app in an emulator, a desktop app on a virtual screen in Docker, a web app in a browser | Three bugs, still to be picked: one in BlueWallet that shows on Android, one in a desktop app and one in a web app. BlueWallet's closing prompt doesn't fit, because it was reported only on Apple devices | Each of the three bugs shows before its fix, and not after it |
 | 4. Disprove | Two separate agents try to disprove a finding, and a third breaks a tie | Ten findings about users' reports like the ones in round 3: five true ones, and five false ones we write, one of them with a faked test. The reports are still to be picked | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
