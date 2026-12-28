@@ -67,8 +67,6 @@ v1 also brings in:
 - Grouping reports about the same bug, so that they get one answer
 - Emulators, to test bugs that only show on the screen
 
-v1 has worked when three projects run it without our help.
-
 This step isn't fixed yet. What we learn in the beta will shape it.
 
 ## Still to decide
