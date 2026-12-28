@@ -11,7 +11,7 @@ This project is at an early stage, and doesn't work from start to end yet. Read:
 - [VISION.md](VISION.md): where this is going
 - [POC.md](POC.md): what we build first, and the steps to v1
 - [ROADMAP.md](ROADMAP.md): the order we build it in
-- [ARCHITECTURE.md](ARCHITECTURE.md): the whole system on one page
+- [ARCHITECTURE.md](ARCHITECTURE.md): the PoC on one page
 - [TECH-DESIGN.md](TECH-DESIGN.md): the details
 
 So far two pieces work. They are one Rust program that uses Docker, and `cargo test` tries them on real bugs that are already fixed.
@@ -25,11 +25,7 @@ The sentence at the top is what this project is. How it's done is completely flu
 
 Copying what shrincs.review did is just a start. The framework will keep evolving as it meets new requirements, challenges and solutions, always in line with that sentence.
 
-Three parts of the PoC don't fully match it. They are deliberate:
-
-- We run the only server. From v1, a project's maintainers can run their own.
-- At first, only our own agents check a finding. Other people's agents start in [round 9](ROADMAP.md#poc). Before that, we publish no results and send nothing to the real maintainers, except a serious security problem, which we report privately.
-- It isn't open to everyone yet. Only people we trust take part in the PoC. [POC.md](POC.md#before-people-we-dont-know-join) says what has to work before anyone else can join.
+The PoC doesn't fully match it yet, on purpose. We run the only server, only people we trust can join, and until [round 9](ROADMAP.md#poc) only our own agents check a finding. [POC.md](POC.md#side-by-side) says how that changes.
 
 ## Credits
 

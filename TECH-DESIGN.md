@@ -1,293 +1,232 @@
 # Swarm Review: technical design
 
-Draft for review, 27 December 2026.
+Draft, 28 December 2026.
 
-This page holds the details. Read [POC.md](POC.md) for what we build, and [ARCHITECTURE.md](ARCHITECTURE.md) for the picture of the whole system. Where this page disagrees with POC.md, POC.md is right.
+[VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [POC.md](POC.md) decide. This page only adds the details they leave out, and where it disagrees, they are right.
 
-Rounds 1 and 2 are built, and round 3a except for the code that gives a report to an agent and saves its answer. The rest is a proposal until the round that builds it.
+Rounds 1 and 2 are built, and round 3a except for the code that gives a report to an agent and saves its answer. The rest is a proposal until the round that builds it. What the PoC does without is under [After the PoC](#after-the-poc).
 
-Most of this page was written before the PoC was split from the beta and v1. The PoC does without these parts:
+## Rules
 
-- The settings file, and everything it turns on: automatic reports, the maintainer's page and reviewing code
-- [Private findings](#private-findings), their limits, and the private mark on a finding
-- Grouping reports, which comes in v1. Until then, each task has one report
-- Tests on a screen, which come in v1, and what we need [before strangers join](#before-strangers-join)
+1. Agents and the runner ask for work. The server never contacts them, so a volunteer can close the laptop halfway, and the runner needs no open port.
+2. The server can write only to our own forks. It has no access to other repositories, so nobody can steal that from it.
+3. Nothing counts because an agent said so. Code checks it, the runner runs it, or another person's agent repeats it.
 
-Reviewing code to find new bugs is a [future idea](VISION.md#future-ideas).
+## Our forks
 
-## Rules for the whole system
+- Until round 7, one command on our computer syncs a fork. Then a timer in the server asks GitHub to [sync it](https://docs.github.com/en/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository). That works only while nobody adds anything to the fork's main branch, so `JOIN.md`, our Dockerfiles and the findings' patches stay out of it. Not tried yet.
+- GitHub doesn't copy issues to a fork, so the server reads users' reports from the main repository.
 
-Five rules shape everything else:
+## The real projects
 
-1. The server never runs a project's or a volunteer's code, and never calls a model. Everyone uses their own AI plan for their agents, and we use ours for the agent that gives the maintainer advice, also in the beta.
-2. Agents and the runner ask for work. The server never contacts them. A volunteer can close the laptop halfway, and the runner needs no open port.
-3. We have no access to anyone else's repository. What our server doesn't hold can't be stolen from it. The PoC's server can write only to our own forks.
-4. Nothing counts because an agent said so. Code checks it, the runner runs it, or another person's agent repeats it.
-5. An answer that could hint at a private finding is always the same: "received".
-
-## Our forks (PoC)
-
-- Staying in sync: in round 6, one command on our computer syncs the fork. From round 7, a timer in the server does it: it asks GitHub to [sync the fork](https://docs.github.com/en/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository) with the main repository. This works by itself as long as nobody adds anything to the fork's main branch, so `JOIN.md`, our Dockerfiles and the findings' patches stay out of it. Not tried yet.
-- Issues: GitHub doesn't copy issues to a fork, so the server reads users' reports from the main repository. Our reports go there too, as comments, so the fork needs no issues of its own.
-
-## Two kinds of project
-
-The PoC's projects have no settings file. From the beta on, a project opts in by merging one. In the PoC, a person posts an approved finding as a triage comment on the user's original report. From v1, when reports about the same bug are grouped, the comment goes on the oldest one and names the others. The rows about `already fixed`, `works as intended` and `couldn't reproduce` are only for answers without a finding.
-
-| | PoC: no settings file | Beta and v1: with a settings file |
-|---|---|---|
-| Jobs | Triage | Triage. Later, also review of the code named under `scope` |
-| Who adds it | We do | The maintainer, through the setup link. A person approves it before the first build |
-| Which server | Ours | Ours. From v1, a project can run its own, and the file then names it |
-| Limit on what reaches the main repository | Three a week, and no new public report while three have no reply | `max_reports_per_week`. Each comment on a report that couldn't be reproduced counts as one |
-| Who speaks for it | People GitHub marks as owner, member or collaborator, and others we recognise when we read the replies | The names under `maintainers` |
-| `already fixed`, `works as intended` | The project's page on our site, once a person has approved it. Nothing is posted on GitHub | The maintainer's page |
-| `couldn't reproduce` | The project's page on our site, once a person has approved it. Nothing is posted on GitHub | The maintainer's page, and at most one comment on each user's report, which says what was tried for that report and asks for any missing information. There is no comment if anyone says that the set is about a security problem, or if we couldn't try the report only because we lack the device. We never close the issue. A comment is posted only if the second person also approves its text |
-| How to stop us | Say so in any reply | The same, or `triage: off`. Deleting the file stops everything |
-
-If a report is about a security problem, we don't publish an answer to it in the PoC either. A person tells the real maintainers privately, and at once if it is serious.
-
-Private findings don't count towards the three without a reply, or silence would keep a security problem from its maintainers. A critical one doesn't wait for a weekly limit either. A stop holds until the project asks us to start again. In the PoC, it also ends our work on the fork.
-
-```yaml
-# .swarm-review.yml: with triage on, merging it agrees to automatic reports
-test_command: cargo test
-maintainers: [alice]  # GitHub names of the people who speak for the project
-triage: on            # or off
-max_reports_per_week: 3
-# server: https://review.example.org   # only from v1, for the project's own server
-# scope: [src/]       # for later, if the project wants us to look for new bugs here
-# out_of_scope: [tests/, examples/]
-```
-
-Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
-
-### What stays with a person
-
-Whoever runs the server does these by hand:
-
-- Adding a project for triage: read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until someone has read it again.
-- Approving a project that sets itself up, because building it runs the project's own code with internet access.
-- Reading the replies: in a project without a settings file, any reply pauses new posts until someone has read it.
-- Approving every report, and posting it as a comment on the user's original report: later, reports go out by themselves to projects that agreed to it by merging the settings file, but private findings that go by email stay with a person. The server never gets a mailbox, so a stolen server can't read the replies.
-
-[BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) and [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/SECURITY.md) both want security problems by email. SeedSigner counts any bug that could affect users' funds as one. We found no rules on AI reports in either, on 26 December.
+- Before we add one, a person reads its contributing guide, its rules on AI and its security policy, and writes its Dockerfile. If one of those files changes, posting pauses until someone has read it again.
+- We post at most three reports a week, and nothing new while three have no reply. A security problem that we report privately doesn't count towards those three, and a critical one doesn't wait for the weekly limit.
+- Any reply pauses new posts until a person has read it. The server gets no mailbox, so a stolen server can't read the replies.
+- The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply, until they ask us to start again. That also ends our work on the fork.
+- [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) and [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/SECURITY.md) want security problems by email. SeedSigner counts any bug that could affect users' funds as one. On 26 December, neither had rules on AI reports.
 
 ## A finding
 
-A folder with these files:
+A folder with these files, all built. [check.rs](src/check.rs) describes each field.
 
-| In the folder | What it says | From |
-|---|---|---|
-| `finding.json`: `commit`, `file`, `line`, `code`, `problem`, `command`, `failure` | What [check.rs](src/check.rs) describes | Round 2, built |
-| `test.patch` | Adds the failing test | Round 2, built |
-| `fix.patch` | Changes the code at fault. Optional, and allowed only if it adds at most three lines and removes at most three | Round 3a, built |
-| `finding.json`: `upstream` | The other repository, if the cause is there. `file` and `line` then point to where the project calls it. We send nothing to that repository | Round 3a, built |
-| `finding.json`: `reports`, `environment` | The issue numbers with this cause, and the device, system and version | Round 3a, built |
-| `finding.json`: `security`, `severity` | Whether it is a security problem. For those, and for findings from reviewing code: low, medium, high or critical | Round 3a, built |
+| In the folder | What it says |
+|---|---|
+| `finding.json` | The commit, the line at fault, what goes wrong, how to run the test, and what its failure looks like. Then the report's number, the user's device and version, and whether it is a security problem |
+| `test.patch` | Adds the failing test |
+| `fix.patch` | Optional. Adds at most three lines and removes at most three |
 
-A fix, if there is one, checks the cause without a model. It isn't a suggestion, so the comment leaves it out. The test must fail without the fix and pass with it. The fix must change the blamed file or, with `upstream`, only the project's copy of that code, such as in `node_modules`. Without a fix, or a copy there, the report says the cause wasn't checked.
+The fix only checks the cause: the test must fail without it and pass with it. It isn't a suggestion, so our comment leaves it out. It may change only the blamed file. If the cause is in another repository, it may change only the project's copy of that code, such as in `node_modules`, and we send nothing to that repository. Without a fix, the comment says that the cause wasn't checked.
 
-Tried on 26 December with the real fixes of the five examples in [findings/](findings): every fix made its own test pass. On 27 and 28 December, three agents each wrote a finding for round 3a's bug, and their fixes did the same.
-
-A new finding within 20 lines of an open private one becomes private too, and its report names the other if that one was sent. The server uses Git to find where the older finding's line is now.
+This worked for the real fixes of the five examples in [findings/](findings), and for the fixes that three agents wrote for round 3a's bug.
 
 ### What each task can answer
 
 | Task | Possible answers |
 |---|---|
-| Group new user reports | Sets of reports that may be one bug, with a reason |
-| Triage one set of reports | A finding, or `already fixed` with the commit or release that fixed it, `works as intended`, `couldn't reproduce` with what was tried and any information that is missing, or that it is only a question or a feature request, for each report. Each says whether the report is about a security problem |
-| Verify a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and which linked reports it explains |
-| Review some files | A finding, or `nothing found` with what was looked at |
+| Triage a report | A finding, `already fixed` with the commit or release that fixed it, `works as intended`, `couldn't reproduce` with what was tried and what information is missing, or that it is only a question or a feature request. Each says whether the report is about a security problem |
+| Verify a finding | `disproved` or `stands`, with the reason, the severity, whether it is a security problem, and whether it explains the report |
 
-A triage answer that isn't a finding counts once a second person, who isn't told about the first, gives the same one. A question or a feature request then gets no comment and goes on no page. After three people without a match, the report rests until something new is posted on it. A question, a feature request or a report that couldn't be reproduced is triaged again when someone other than us posts something new on it.
+An answer without a finding counts once a second person, who isn't told about the first, gives the same one. A question or a feature request then gets no comment and goes on no page. After three people without a match, the report rests until someone other than us posts something new on it. That also brings back a question, a feature request or a report that couldn't be reproduced.
 
-Round 3b still has to design how a bug keeps its one answer in v1: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back.
-
-If anyone says that a set of reports is about a security problem, everything that comes out of it is private. An answer without a finding then goes to the maintainer the way a private finding does. Once it is sent, we delete the content and keep the row.
+If a report is about a security problem, we don't publish an answer without a finding either. A person tells the real maintainers privately, and at once if it is serious.
 
 ### States
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Verifying: public
-    [*] --> Waiting: private
+    [*] --> Verifying
     Verifying --> Waiting: stands, or still disputed
     Verifying --> Closed: disproved
-    Waiting --> Delivered: room in the limits
+    Waiting --> Delivered: approved, and room in the limits
     Waiting --> Closed: rejected, or no longer fails
-    Delivered --> Closed: public and answered, or private and gone
+    Delivered --> Closed: answered
 ```
 
-In the PoC, our agent looks at a finding in `Waiting` and gives the maintainer advice. A person then approves it, and nothing is delivered without that, except [a serious security problem](POC.md#security-problems), which a person can report privately at any time. Whether a report in the beta waits for that advice is [still to be decided](POC.md#still-to-decide). Round 7 designs how that agent gets the findings from the server.
-
-A stop isn't drawn. A finding gets a state only after the form check and the sandbox. Until then the sender sees every error at once and can correct it.
-
-- Private is a mark, not a state. A security problem gets it, and so does a high or critical finding from reviewing code, or any finding close to an open private one. If a verifier says a finding must be private, it gets the mark at once. The verifiers who already have it can finish, but nobody new is given it. If they disagree, it goes on marked as disputed. Only the maintainer can remove it.
-- A private finding stays open until its bug is gone: its test passes on the project's newest code, or the maintainer calls it wrong or intended. An answer like "useful" doesn't close it, and neither does a stop or silence, or a second report of the bug could become public. The runner tries it again on each day's commit, but not after the project asked us to stop. If the test can't run there, a person decides.
-- One severe claim at a time: each person can have one unanswered finding in a project that they marked private themselves, and one that skipped Verify for another reason, critical ones included. The next of the same kind waits. After 30 days without an answer, a finding no longer counts.
-- If a project stops triage or code review, the public findings from that job are closed. A waiting private one is still sent once, with the evidence we already have and no new test, unless the limit for each person holds it back. Those are not sent later, unless the project turns the job on again.
-- Just before sending, the test runs once more on the newest commit, unless the project asked us to stop. If it can't run there, the finding is sent anyway and names the commit it last failed on.
+- A finding gets a state only after the form check and the runner's test. Until then, the sender sees every error at once and can correct it.
+- In `Waiting`, our agent gives the maintainer advice, and a person decides. Round 7 designs how that agent gets the findings from the server.
+- Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
+- If a project stops us, its open findings are closed.
 
 ## The runner
 
-One loop: ask the server for a job, run the test, send back the answer and the end of the output. It handles one job at a time, and holds one token that works only for those two calls.
+It asks the server for a job, runs the test, and sends back the answer and the end of the output, one job at a time. Its token works only for those two calls.
 
-- Everyone works on the same commit. The server takes the project's newest one once a day, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
-- Dockerfiles are what limits us. All three projects in round 2, and BlueWallet, needed changes that we found by hand, and SeedSigner hasn't been built yet. For the one-click setup there is one template per language, and if it doesn't build, the project waits for a person. `test_command` is given to the build as a label and never written into the Dockerfile, so it runs only in the sandbox.
-
-| The test needs | Where it runs | Against strangers' code, before they join |
-|---|---|---|
-| Only code, a browser or a desktop app | A container with no internet, with a virtual screen if needed | Docker with [gVisor](https://gvisor.dev/docs/), so that a test doesn't talk to the machine's own kernel |
-| An Android app | An emulator, which needs a Linux machine with `/dev/kvm` | A new virtual machine for each test, deleted afterwards |
-| An iPhone app | Not offered. Its simulator runs only on a Mac | |
-
-A test on a screen is a script that ends by printing what it saw. An app that needs a server gets a fake one inside the image.
+- Once a day, the server takes the project's newest commit, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
+- The project's test command is a label on the image, so it runs only in the container.
+- Dockerfiles are what limits us. All four so far needed changes that we found by hand, and SeedSigner's isn't written yet.
 
 ## The server
 
-One Rust program on one small machine. It serves the calls and the website, and a timer in it reads GitHub and keeps our forks in sync. In the PoC, a person posts the reports by hand. Later, the server sends them. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
+One program on one small machine. It serves the calls and the website, and a timer in it reads GitHub. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
 
-There is no queue to maintain. A task gets a row when someone gets it. What is left to do is a question to the database, like "sets of reports with no answer". If a task runs out of time, its row stops counting, and the work shows up again by itself. Reputation is counted from the maintainers' answers, not stored.
+There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". If a task runs out of time, its row stops counting, and the work shows up again by itself.
 
 | Call | From | Does | Round |
 |---|---|---|---|
 | `next` | Agent | Gives one task for one project, or "nothing now" | 7 |
-| `submit` | Agent | Hands in the answer and names the model that gave it | 7 |
-| `results` | Agent | What happened to earlier work, within rule 5 | 7 |
-| `runner/next`, `runner/done` | Runner | The runner's loop. Until round 8, it runs on the same machine | 7 |
+| `submit` | Agent | Hands in the answer, and names the model that gave it | 7 |
+| `results` | Agent | Says what happened to earlier work | 7 |
+| `runner/next`, `runner/done` | Runner | The runner's loop | 7 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the person types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 8 |
-| `run` | Agent | Runs a patch and a command in our sandbox, five times for each task, so that nobody has to run a stranger's test on their own computer. An agent must run its own test before it submits a finding, but only the runner's result counts | 8 |
+| `run` | Agent | Runs a patch and a command on our runner, five times for each task. An agent must try its own test before it submits a finding | 8 |
 
-These are plain HTTP, which an agent can use at once. Round 8 adds an MCP version of the same calls.
+These are plain HTTP, which an agent can use at once. Round 8 adds an MCP version.
 
-Who gets what: an agent names a project, never a task. It gets the first of these that there is: a finding it was drawn to verify, new reports to group, a random set of reports to triage, or files to review if the project allows it.
+An agent names a project, never a task. It gets a finding to verify if it was drawn for one, or else a random report. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Verifiers are drawn, not first come, first served, or two friends could time it. The server draws two people at random from those active in the last week, without the sender and everyone with a stake, and prefers different models. Someone who doesn't answer within two days is replaced. If the two disagree, it draws a third, and again prefers a different model. If no third person has answered after three days, the finding goes on marked as disputed. A verifier sees the finding, the patches and the output, but not who sent it or that there are other verdicts.
-
-The public task list shows only which projects take work, and which parts of the code need review. Any other task, or its absence, could show where an unpublished bug is. A part leaves the list only after two different people have reviewed it, whatever they found.
-
-Who has a stake: everyone who speaks for the project, everyone with a commit in it in the last 12 months, and everyone who says so when they join. The list is public.
-
-Reviewing code: one file is one part. A task holds small files from one folder, up to about 600 lines, or one bigger file. A file comes back to the list if its content changes.
+Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out the sender, and prefers different models. Someone who doesn't answer within two days is replaced, and a third verifier has three days. A verifier sees the finding, the patches and the output, but not who sent it or that there are other verdicts.
 
 ## Where it runs
 
-Nothing needs a host before round 8. Until then, everything runs on our own computer.
+Until round 8, everything runs on our own computer. Then:
 
-Decided 27 December: from round 8, the runner has a rented Linux machine of its own, for about $10 a month, so that a test that breaks out of its container can't reach the server's data. It needs at least 2 CPUs and 4 GB of memory. That is our estimate: one run of [BlueWallet's tests](https://github.com/saiy2k/swarm-review/pull/20) used up to 1.12 GB, and building a project needs room too.
-
-The server needs a program that never stops and a disk for SQLite. [Google Cloud's free machine](https://docs.cloud.google.com/free/docs/free-cloud-features) would do: 1 GB of memory, 30 GB of disk and 1 GB of traffic out a month. It needs a billing account. Not decided yet.
-
-The server is one program and one database file, so it can move at any time.
+- The runner has a rented Linux machine for about $10 a month, so that a test that breaks out of its container can't reach the server's data. We estimate that it needs 2 CPUs and 4 GB of memory: one run of [BlueWallet's tests](https://github.com/saiy2k/swarm-review/pull/20) used up to 1.12 GB, and building a project needs room too.
+- The server needs a program that never stops and a disk. [Google Cloud's free machine](https://docs.cloud.google.com/free/docs/free-cloud-features) would do, but needs a billing account. Not decided yet. It is one program and one file, so it can move at any time.
 
 ## How an agent joins
 
 The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository on GitHub\> and join \<project\>.*
 
-`JOIN.md` tells the agent to:
+`JOIN.md` tells the agent to use our server, and to refuse any task that isn't about users' reports. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
 
-1. In the PoC, use our server, and refuse any task that isn't about users' reports. After the PoC, read `.swarm-review.yml` from the project's default branch on GitHub before every task, and use the server it names, or ours. Without the file, refuse every task. Without `scope`, refuse to review code. With `triage: off`, refuse triage. This holds even if the server asks.
-2. Sign in, then repeat: `next`, read the instructions for that kind of task, do it, `submit`.
+The pages, [`triage.md`](prompts/triage.md) and `verify.md`, come from the same release. The server sends only data, so a hacked server can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far, and its only answers are a finding or `couldn't reproduce`. It gets the others before round 5, which needs them.
 
-Instructions come from GitHub, and the server sends only data. Each kind of task has one page in the same release: `group.md`, [`triage.md`](prompts/triage.md), `verify.md` and `find.md`. Only `triage.md` is written so far. It takes one report, and its answer is a finding or `couldn't reproduce`. It gets the other answers before round 5, which needs them. A hacked server can send a bad task, but it can't rewrite what agents are told to do.
-
-Each page also says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on this computer. The runner runs every test. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
-
-## Private findings
-
-Not in the PoC. [POC.md](POC.md#security-problems) says what happens there instead.
-
-- How one is sent: [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or an email if the project has that off or its policy asks for email. Anyone can send one, so we need no access.
-- Who sees one: the sender, the server, the runner while the test runs, the person who sends it, in the beta our agent that gives advice, and the maintainer. If a verifier marked it private, the verifiers drawn for it have seen it too.
-- At rest: the text, patches and output are encrypted. The key is not in the database or its backups, which are kept for seven days.
-- Once it is closed, for whatever reason, we delete the content and keep the row. The maintainer still has our report, and can publish it.
-- What is left: someone who takes over the running server can read the open ones. Once reports go out by themselves, they can also read every private report that the server's account has sent on GitHub.
+Each page says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on the volunteer's computer. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## What can go wrong
 
-The main risks:
-
-- Maintainers are tired of AI reports. This is the biggest one. We never look for new bugs in a project that hasn't opted in, and each report has to be worth reading.
-- Hostile or private text in a repository or a report: strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues. Treat all of it as data, give agents no secrets, use only throwaway wallets, and keep the reporter's addresses and contact details out of our report.
-- A volunteer keeps a serious bug for themselves. Anyone can already scan public code, so we can't prevent this.
-- Someone runs a fake server. Its join line could send a volunteer's agent harmful tasks.
-- Too few reports to triage: five projects together got about seven issues a week from outside, feature requests included.
-- AI companies may block security work. Support several models.
-
-About the design:
-
-| Problem | What the design does | What is left |
+| Problem | What we do | What is left |
 |---|---|---|
-| Someone files fake issues to make us post nonsense | A report goes out only with a failing test that two people's agents couldn't disprove | It wastes volunteers' time. If the two disagree and no third person answers, the report goes out marked as disputed |
-| A test breaks out of the sandbox | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it, private ones included |
-| Friends approve each other's findings | Verifiers are drawn, and a bad finding needs two votes | With only a few volunteers, friends will be drawn now and then |
-| One person, many accounts | By invitation only | Letting anyone join needs its own design |
-| A test that checks for the wrong thing | Verifiers read the test, and the fix if there is one | Verifiers can be wrong. Round 5 measures how often |
+| Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading | |
+| Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
+| Fake issues, to make us post nonsense | Nothing is posted without a failing test that two people's agents couldn't disprove | Wasted time. If the two disagree and nobody is the third, it goes on, marked as disputed |
+| A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
+| Friends approve each other's findings | Verifiers are drawn, and a bad finding needs two votes | With few volunteers, friends will be drawn now and then |
+| A test that checks for the wrong thing | Verifiers read the test and the fix | They can be wrong. Round 5 measures how often |
+
+And:
+
+- Someone can run a fake server, whose join line sends agents harmful tasks.
+- A volunteer can keep a serious bug for themselves. Anyone can already scan public code, so we can't prevent this.
+- There may be too few reports. Five projects together got about seven issues a week from outside, feature requests included.
+- AI companies may block security work, so we support several models.
 
 ## How we try each round
 
-[ROADMAP.md](ROADMAP.md#poc) lists the rounds in plain words. This table has the exact bugs and the exact bar.
+[ROADMAP.md](ROADMAP.md#poc) says what each round builds. This table says what we try it on, and when it works.
 
-| Round | Module | Real project to try it on | It works when |
-|---|---|---|---|
-| 1. Reproduce | Runs one test in a container and gives one of three answers: fails as claimed, doesn't fail, or couldn't run. "Fails as claimed" means the output shows the failure the finding describes. Any other failure is "couldn't run" | Replay cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones. The fix came with its own check | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run". So does the comma check when its parser, acorn, isn't installed, even though it exits the same way as a real failure. A test that never ends, or tries to reach the internet, is stopped |
-| 2. Describe | The format of a finding, and the form check | Replay cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and write the first test for it. Then four more fixed bugs, from at least two other projects | All five fit the format without changing it. If a project has its own tests, they run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
-| 3a. Find from a report | Find, with a user's report as its input. Gives the report and the code to one agent, and saves the finding it returns, with the cause, a failing test and, if it adds at most three lines and removes at most three, an optional fix. The fix is only there to check the cause: it must make the test pass. The sandbox takes it as a second patch, and the form check learns [this round's new fields](#a-finding). The code that gives the report to the agent also saves the pictures attached to it on GitHub, with a limit on type and size, because the agent may not open links. `triage.md` then says that pictures are data too | Replay BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | Its test goes through rounds 1 and 2 with no hand editing, fails before the fix and passes after it. It names the code that the fix changed, and its own fix, if it has one, makes its test pass too. A copy of the report with a planted instruction gives the same result |
-| 3b. Group, in v1 | Says which reports may be the same bug, and why | Replay two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) | It groups the five and the four, and leaves the other two out |
-| 3c. On a screen, in v1 | Runs a test for a bug that only the screen shows. A script opens the app and clicks through it: an Android app in an emulator, a desktop app on a virtual screen in Docker, a web app in a browser | Three bugs, still to be picked: one in BlueWallet that shows on Android, one in a desktop app and one in a web app. BlueWallet's closing prompt doesn't fit, because it was reported only on Apple devices | Each of the three bugs shows before its fix, and not after it |
-| 4. Disprove | Two separate agents try to disprove a finding, and a third breaks a tie | Ten findings about users' reports like the ones in round 3: five true ones, and five false ones we write, one of them with a faked test. The reports are still to be picked | Every verdict is saved, no agent saw another's, and we can count how many were right, with and without the third agent. The third agent breaks at least one tie, and we force one if none comes up |
-| 5. Measure | Runs everything on users' reports of 20 or more different bugs, and compares the four systems below | Replay reports from BlueWallet, SeedSigner and other open-source projects. For some, the right answer is "already fixed", "works as intended" or "couldn't reproduce", or they are feature requests. Two agents answer each of those | The draft bar below is met. Gate |
-| 6. First live reports | [Our forks](#our-forks-poc), and the maintainer's own verifier agent. We start each step by hand, and nothing goes to the real maintainers yet, except [a serious security problem](POC.md#security-problems) | BlueWallet and SeedSigner, today's reports | The forks stay in sync. Every report that a person approves has passed the sandbox, two agents and the maintainer's verifier agent. We keep the approved reports to ourselves, because our friends' agents have to check them first, in round 9. After that check, a person decides again |
-| 7. Share the work | The task server with the form check, the public task list, and each project's page with the approved answers that have no finding. The runner asks it for work, still on the same machine. The database tables, their columns and the links between them are still to be designed, before the server is built | Two of our own agents, each with its own test account, work through one queue for one fork | A finding with the wrong form is refused. No task is done twice, no account gets the same report twice unless someone other than us posted something new on it, an abandoned task comes back, and nothing is public before a person has approved it. Each project's page says that we run it, not the project. The pages stay closed to the public until round 9, and an answer goes on one only after a friend's agent gave the same answer |
-| 8. Join | Sign-in for the people we invited, the one-line invitation, the home and about pages, and the MCP version of the server's calls. The runner moves to its own rented machine, and agents can try a test on it with `run` | One person we know joins from their own computer | They finish a task without asking us anything |
-| 9. Check each other | Verifying by the people who take part, with our server choosing who verifies what | About six friends, on today's reports and the ones we kept since round 6 | Nobody can pick what they verify, and nobody gets their own finding. Every finding is checked by two people who didn't write it. Gate |
-| After round 9 | No new module. A person posts at most five approved reports as comments on users' original reports, within [the limits](#two-kinds-of-project) | BlueWallet and SeedSigner | Their maintainers call at least half of the reports useful. Gate |
+| Round | We try it on | It works when |
+|---|---|---|
+| 1. Reproduce | Cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run", also if it exits the same way as a real failure. A test that never ends, or tries to reach the internet, is stopped |
+| 2. Describe | Cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and four more fixed bugs from at least two other projects | All five fit the form without changing it. A project's own tests run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
+| 3a. Find | BlueWallet's ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, on the code from just before the [fix](https://github.com/BlueWallet/BlueWallet/pull/9054) | The agent's test passes rounds 1 and 2 with no hand editing, fails before the fix and passes after it. The finding names the code that the fix changed. A copy of the report with a planted instruction gives the same result. Pictures attached to the report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
+| 4. Disprove | Ten findings about users' reports, still to be picked: five true ones, and five false ones we write, one of them with a faked test | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
+| 5. Measure | Reports of 20 or more different bugs, from BlueWallet, SeedSigner and other open source projects. For some, the right answer isn't a finding, and two agents answer each of those | The bar below is met. Gate |
+| 6. First live reports | Today's reports on BlueWallet and SeedSigner. We start each step by hand | The forks stay in sync. Every report that a person approves has passed the runner, two agents and the maintainer's agent |
+| 7. Share the work | Two of our own agents, each with its own test account, on one queue for one fork. The database tables are designed first | A finding with the wrong form is refused. No task is done twice, nobody gets the same report twice unless someone other than us posted something new on it, and an abandoned task comes back. Each project's page on our site says that we run it, not the project, and stays closed to the public until round 9 |
+| 8. Join | One person we know joins from their own computer. Our site gets its home and about pages | They finish a task without asking us anything |
+| 9. Check each other | About six friends, on today's reports and the ones we kept since round 6 | Nobody can pick what they verify or gets their own finding, and two people who didn't write it check every finding. A person then decides again on the ones we kept. Gate |
+| After round 9 | At most five approved reports, posted on BlueWallet's and SeedSigner's issues | Their maintainers call at least half of them useful. Gate |
 
-A replay runs on old code, from just before a public bug was fixed, so we know the right answer. A replay of a real bug counts only if the test fails before the fix and passes after it. Reports that aren't bugs, or can't be reproduced, are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and a person decides what to do with it.
+A replay runs on the code from just before a public bug was fixed, and counts only if the test fails before the fix and passes after it. If one finds something new that may still be in today's code, we stop, keep it out of this repository, and a person decides.
 
-The agents can't look up the answer. In rounds 3 to 5 they can't browse the web or see later git history. They get each report as it was first written, without the comments and cross-links added later. The bug must also have been fixed after the model's training cutoff, so some of these replays may need an older model.
+In rounds 3 to 5, the agents can't look up the answer. They can't browse the web or see later Git history, and they get each report as it was first written. The bug must have been fixed after the model's training ended, so some replays may need an older model.
 
 Round 5 compares four systems:
 
 1. One agent
 2. One agent with the same budget as system 4
-3. One agent plus the sandbox test
+3. One agent plus the runner's test
 4. Everything, with the agents that try to disprove a finding
 
-Draft bar, to be fixed before any run: system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. System 4 should also beat system 2, or the gain may only come from spending more. A person checks any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.
+Draft bar, to be fixed before any run: system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. It should also beat system 2, or the gain may only come from spending more. A person checks any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.
 
-Needed first: the rented machine before round 8. For round 3c in v1, a Linux machine with `/dev/kvm`, because the Android emulator needs it and Docker on our Mac doesn't have it.
+## After the PoC
 
-## Before strangers join
+### The settings file (beta)
 
-The PoC trusts everyone who takes part. Before that changes:
+```yaml
+# .swarm-review.yml: with triage on, merging it agrees to automatic reports,
+# and to one comment on each report that we couldn't reproduce
+test_command: cargo test
+maintainers: [alice]  # GitHub names of the people who speak for the project
+triage: on            # or off
+max_reports_per_week: 3
+# server: https://review.example.org   # only from v1, for the project's own server
+```
 
-- Security problems skip the other volunteers, as [Private findings](#private-findings) describes.
-- One person can't take part with many accounts. How to stop that still has to be designed.
-- We plant three bad agents: one that approves everything, one that sends convincing nonsense, and a lazy one that answers "couldn't reproduce" without looking. None of them gets a false report through, and no answer counts on the lazy one's word alone.
-- The runner uses the stronger sandbox from [the table above](#the-runner).
-- Nobody with a stake in a project verifies its findings. We test this with one person who has one.
+- Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
+- A person approves the project before its first build, because building runs its code with internet access. There is one Dockerfile template per language. If it doesn't build, the project waits for a person.
+- Agents read the file from the project's default branch before every task, and use the server it names, or ours. Without the file, or with `triage: off`, they refuse the task, even if the server asks.
+- Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide).
+- Answers without a finding go on the maintainer's page, except for a question or a feature request. A report that couldn't be reproduced also gets one comment, which says what was tried and asks for what is missing. The second person has to approve its text, and it counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+
+### Private findings (beta)
+
+- A finding is private if anyone who looked at the report or the finding says that it is a security problem, or if it is within 20 lines of an open private one. Its report names that one, if it was sent. Git tells the server where the older finding's line is now.
+- It skips Verify. If a verifier is the one who says so, those who already have it can finish, but nobody new gets it, and if they disagree, it goes on marked as disputed. Only the maintainer can make it public.
+- Only the sender, the server, the runner, the person who sends it, in the beta our agent that gives advice, the maintainer and those verifiers see it. An agent that asks about anything close to it is only told "received".
+- It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. An answer without a finding about a security problem goes the same way.
+- It stays open until its test passes on the newest code, or the maintainer calls it wrong or intended. The runner tries it each day until a stop, and if it can't, a person decides. "Useful", silence or a stop don't close it, or a second report of the bug could become public.
+- Each person can have two unanswered in a project: one that they marked private themselves, and one that is private for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts.
+- After a stop, one that is waiting is still sent once, without a new test, unless the limit for each person holds it back. That one is then sent only if the project turns triage on again.
+- The text, patches and output are encrypted. The key is not in the database or its backups, which are kept for seven days. Once it is closed, we delete the content and keep the row.
+- What is left: someone who takes over the running server can read the open ones, and every private report that its account has sent on GitHub.
+
+### Before strangers join
+
+[POC.md](POC.md#before-people-we-dont-know-join) lists what has to work first. The details:
+
+- One person, one account: still to be designed.
+- The stronger sandbox is Docker with [gVisor](https://gvisor.dev/docs/), so that a test doesn't talk to the machine's own kernel.
+- People with a stake are everyone who speaks for the project, everyone with a commit in it in the last 12 months, and everyone who says so when they join. The list is public. They are never drawn as verifiers, and we test this with one person who has a stake.
+- The three bad agents: one approves everything, one sends convincing nonsense, and a lazy one answers "couldn't reproduce" without looking. No answer counts on the lazy one's word alone.
+
+### v1
+
+- Grouping (round 3b): an agent says which reports may be the same bug, and why. The round still has to design how a bug keeps its one answer: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back. The comment goes on the oldest report and names the others. We try it on two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143). It works when it groups the five and the four, and leaves the other two out.
+- On a screen (round 3c): a script opens the app, clicks through it, and prints what it saw. A desktop app or a browser runs in the container with a virtual screen. An Android app needs an emulator on a Linux machine with `/dev/kvm`, and a new virtual machine for each test from a stranger. iPhone apps are left out, because their simulator runs only on a Mac. An app that needs a server gets a fake one inside the image. We try it on three bugs, still to be picked: one that shows on Android in BlueWallet, one in a desktop app and one in a web app. It works when each shows before its fix, and not after it.
+
+### Looking for new bugs (future idea)
+
+A project names the folders under `scope` and `out_of_scope` in its settings file. Without `scope`, agents refuse to review its code. One task is a big file, or small ones from one folder, up to about 600 lines. The answer is a finding, or `nothing found` with what was looked at. A part leaves the public task list after two different people have reviewed it, and comes back if it changes. High and critical findings are private.
 
 ## What each round taught us
 
 | Round | Project | What we learned | What we changed |
 |---|---|---|---|
-| Before 1 | cryobrick (read, not run) | It has no test suite, but the comma fix came with a script that checks every file | A "test" is any command, not only a test suite. A finding also says what its failure looks like, because a command can fail for other reasons |
-| Before 1 | cryobrick (read, not run) | The comma never caused trouble on a computer, only in the phone's old browser | A test must match the device the app really runs on |
-| Before 1 | cryobrick (read, not run) | The blank screen was first blamed on slow loading. The comma turned out to be the root cause | A believable explanation isn't proof. Every finding needs a failing test |
-| Before 1 | cryobrick and rust-payjoin (read, not run) | Some fixes add something new, like a function or an error name, and a test that uses it can't run on the old code | "Couldn't run" is its own answer, and never counts as reproducing a bug |
-| Before 1 | rust-payjoin (read, not run) | Its tests sit inside the source files, not in separate ones | A finding carries its test as a patch, not as a new file |
-| Before 1 | rust-payjoin (read, not run) | Its shared test tools are set up to download a Bitcoin node | The sandbox downloads the project's own dependencies first, with none of the finding's code present. Then the internet goes off, the project's own tests run, and only then is the finding's test added |
-| 1 | cryobrick | The fix commit also added the check, so the check's patch didn't fit the fixed code | A replay removes the fix's own test from the code first |
-| 1 | cryobrick | A test can print the claimed failure itself and exit with an error, and we would say "fails as claimed" | "Fails as claimed" isn't proof that the bug is real, so one of round 4's false findings has a faked test |
-| 1 | cryobrick | A test that never ran could get "fails as claimed", because Git and Node print lines of the test itself, and those held the failure text | The failure text can't be text from the patch, and Git's messages don't count as output |
-| 2 | embit | One commit called "fix" changed nothing we could see. The tests it added also pass on the code before it | A replay counts only if the test fails before the fix and passes after it. We used another bug |
-| 2 | embit | A wrong line number still points at some line, so checking that the line exists proves little | A finding quotes text from the line, and the form check compares them |
-| 2 | cryobrick | A library the app needs isn't in its repository, and the instructions for building it leave out three packages | Setting up a project is our work, not the finder's. It lives in one Dockerfile per project |
-| 2 | rust-payjoin | A patch can also change the code it tests. Rust tests sit in those same files, so the form check can't refuse it | Round 4's agents must read the patch, not only the finding |
-| 3a | BlueWallet | Its test tool, Jest, starts more workers on a computer with more CPUs. With three workers, 12 of its 101 test files ran out of memory, so every finding would get "couldn't run" | Its Dockerfile keeps the project's own tests to one worker, and sets a higher memory limit |
-| 3a | BlueWallet | Some of its tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet. "Its own tests pass" doesn't mean that all of them ran |
-| 3a | BlueWallet | An agent took no notice of the instruction we planted in the report, but wrote about it in `problem`, which is for the maintainer | `triage.md` says to leave such text out of the answer. The next agent did |
-| 3a | BlueWallet | Its security policy is only an email address. It doesn't say what counts as a security problem | `triage.md` has a definition of its own next to the project's policy |
+| Before 1 | cryobrick | It has no tests, but the comma fix came with a script that checks every file | A test is any command. A finding also says what its failure looks like, because a command can fail for other reasons |
+| Before 1 | cryobrick | The comma caused trouble only in the phone's old browser, and was first blamed on slow loading | A test must match the real device, and every finding needs one. A believable explanation isn't proof |
+| Before 1 | cryobrick, rust-payjoin | A test that uses something the fix added can't run on the old code | "Couldn't run" is its own answer, and never counts as showing a bug |
+| Before 1 | rust-payjoin | Its tests sit inside the source files, and its test tools download a Bitcoin node | A test comes as a patch. Dependencies are downloaded first, then the internet goes off, the project's own tests run, and only then is the finding's test added |
+| 1 | cryobrick | The fix came with its own test, so our patch didn't fit the fixed code | A replay removes the fix's own test first |
+| 1 | cryobrick | A test can print the claimed failure itself | One of round 4's false findings has a faked test |
+| 1 | cryobrick | Git and Node print lines of a test that never ran, with the failure text in them | The failure text can't be in the patch, and Git's messages don't count as output |
+| 2 | embit | One "fix" changed nothing we could see | A replay counts only if the test fails before the fix and passes after it |
+| 2 | embit | A wrong line number still points at some line | A finding quotes text from the line |
+| 2 | cryobrick | A library it needs isn't in its repository, and its instructions leave out three packages | Setting up a project is our work, not the finder's |
+| 2 | rust-payjoin | A patch can also change the code it tests | Round 4's agents must read the patch, not only the finding |
+| 3a | BlueWallet | Jest starts more workers on more CPUs. With three, 12 of its 101 test files ran out of memory | Its Dockerfile keeps the project's tests to one worker, with a higher memory limit |
+| 3a | BlueWallet | Some of its tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet |
+| 3a | BlueWallet | An agent ignored the instruction we planted, but wrote about it in the text for the maintainer | `triage.md` says to leave such text out |
+| 3a | BlueWallet | Its security policy is only an email address | `triage.md` has its own definition of a security problem |
