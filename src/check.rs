@@ -16,7 +16,7 @@
 //! - `security`: whether it is a security problem. If it is, `severity` is needed too
 //! - `severity`: low, medium, high or critical
 
-use crate::reproduce::{Result, check_patch, contains, refused, reproduce};
+use crate::reproduce::{Result, check_patch, contains, refused, reproduce, run};
 use serde_json::{Map, Value};
 use std::{
     fs::{self, File},
@@ -71,7 +71,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     }
 
     if let Some(fix) = fix {
-        check_fix(image, fix, file, upstream)?;
+        check_fix(image, fix, &patch, file, upstream)?;
     }
 
     reproduce(image, &patch, command, failure, fix)
@@ -109,7 +109,7 @@ fn check_report(json: &Map<String, Value>) -> Result<()> {
 /// The fix may add three lines and remove three, all in the blamed file. If the cause is in another repository,
 /// it may change only files that aren't the project's own, such as the copy in node_modules.
 /// It must fit the code without the finding's test, so it can't change that test.
-fn check_fix(image: &str, fix: &Path, file: &str, upstream: bool) -> Result<()> {
+fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -> Result<()> {
     let stat = git(
         image,
         &["apply", "--check", "--numstat", "--summary", "-z", "-"],
@@ -140,6 +140,17 @@ fn check_fix(image: &str, fix: &Path, file: &str, upstream: bool) -> Result<()> 
         }
         if !upstream && path != file {
             return Err(refused(&format!("the fix changes {path}, not only {file}")));
+        }
+        // Git looks for the lines around a change, so in one file the fix could move the test, or the test the fix.
+        let (fix, test) = (fs::read(fix)?, fs::read(test)?);
+        let apply = |patches: [&[u8]; 3]| {
+            let script = r#"git apply - 2>/dev/null && cksum <"$1""#;
+            run(image, "1g", patches.concat(), script, path)
+        };
+        if apply([&fix, b"\n", &test])?.1 != apply([&test, b"\n", &fix])?.1 {
+            return Err(refused(&format!(
+                "the fix and the test are too close together in {path}"
+            )));
         }
     }
     Ok(())

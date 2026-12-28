@@ -363,6 +363,12 @@ fn fixes() {
         answer(&["reproduce", inline, &patch, command, "assert 3 == 4", &fix]),
         "fails as claimed, but doesn't pass with the fix"
     );
+    json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
+    write("finding.json", &json.to_string());
+    assert_eq!(
+        answer(&["check", inline, path]),
+        "refused: the fix and the test are too close together in add.py"
+    );
     write("test.patch", &read("test.patch"));
     write("fix.patch", &good);
 
@@ -372,8 +378,6 @@ fn fixes() {
         image,
         "RUN cp -r src copy\nENV PYTHONPATH=copy",
     );
-    json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
-    write("finding.json", &json.to_string());
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
         format!("refused: the fix changes {file}, which isn't upstream's")

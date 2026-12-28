@@ -131,7 +131,7 @@ fn labels(image: &str) -> Result<Value> {
 /// Run a shell script in a new container, with the patches as its input and `command` as `$1`.
 /// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
 /// That is why there is no --init.
-fn run(
+pub fn run(
     image: &str,
     memory: &str,
     patches: Vec<u8>,
