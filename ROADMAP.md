@@ -18,7 +18,7 @@ We build one small piece, try it on a real project, and only then start the next
 | 6. First live reports | Set up our forks and the maintainer's own agent, and work on today's reports. Nothing goes to the real maintainers yet, except a serious security problem | |
 | 7. Share the work | The server that hands out the work | |
 | 8. Join | `JOIN.md` and sign-in, so that friends can take part. The runner moves to its own rented machine | |
-| 9. Check each other | Friends' agents check each other's findings, and what we kept since round 6 | |
+| 9. Check each other | Friends' agents check each other's findings, and the reports and answers we kept since round 6 | |
 
 After round 9, we post the first triage comments on users' reports.
 
