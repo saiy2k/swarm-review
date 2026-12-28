@@ -14,7 +14,7 @@ The server hands out the work. The runner runs the tests.
 
 1. Our fork stays in sync. It copies every change from the main repository by itself.
 2. A friend joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. The server lets in only people we invited.
-3. The agent gets one bug report, or a few that look like the same bug. Users file these in the main repository.
+3. The agent gets one bug report. Users file these in the main repository.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug.
 5. The runner runs the test, with no internet. It has a rented machine of its own, because it runs code that other people wrote. If the test doesn't show the bug, the finding stops here.
 6. Other people's agents try to prove it wrong. Two do this separately. If they disagree, a third one decides. If nobody is free to be the third, it goes on, marked as disputed. A finding that is proved wrong stops here.
@@ -38,14 +38,15 @@ Everyone in the PoC is someone we trust, so a security problem takes the same st
 
 - Asking projects to opt in
 - People we don't know
+- Grouping reports about the same bug. Until v1, each report is handled on its own
 - Bugs that only show on the screen
 - Looking for new bugs
 - Reports that go out without a person approving them
-- Pull requests. A report can suggest a fix, and a person can choose to use it
+- Suggesting fixes, or sending them as pull requests
 
 ## Beta
 
-A maintainer opts in by adding one small settings file to the project. Deleting the file ends it. We run the server and the runner, so there is nothing else for them to set up.
+A maintainer opts in by adding one small settings file to the project. Deleting the file ends it. We run the server, the runner and the agent that gives advice in step 7, so there is nothing else for them to set up.
 
 ### Before people we don't know join
 
@@ -59,11 +60,12 @@ The PoC leaves out the things that protect us from strangers. All of these must 
 
 ## v1
 
-The maintainers run the server and the runner themselves, on their own machines or in their cloud.
+Maintainers can run the server and the runner themselves, on their own machines or in their cloud. If they don't want to, we keep running them.
 
-v1 also brings in emulators, to test bugs that only show on the screen.
+v1 also brings in:
 
-v1 has worked when three projects run it without our help.
+- Grouping reports about the same bug, so that they get one answer
+- Emulators, to test bugs that only show on the screen
 
 This step isn't fixed yet. What we learn in the beta will shape it.
 
@@ -71,6 +73,8 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
 - Where to run the server (before round 8)
+- Whether a report in the beta waits for our agent's advice before it is posted, and where the maintainer sees that advice (before the beta)
+- Who runs the agent that gives advice in v1 (before v1)
 
 ## Side by side
 
@@ -79,6 +83,6 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 | Which projects | BlueWallet and SeedSigner | Any open source project that opts in | The same |
 | Does the project have to opt in? | No | Yes | Yes |
 | Which code the agents work on | Our own fork, always in sync with the main repository | The project's own repository | The same |
-| Who runs the server and the runner | We do | We do | The project's maintainers, on their own machines or in their cloud |
+| Who runs the server and the runner | We do | We do | We do, or the project's maintainers if they want to, on their own machines or in their cloud |
 | Who has the final say | We do, as the maintainers of our forks | The project's maintainers | The same |
 | Who takes part | Us, and about six friends we trust | People we don't know can join, [once it is safe](#before-people-we-dont-know-join) | The same |
