@@ -15,7 +15,7 @@ We build one small piece, try it on a real project, and only then start the next
 | 3c. On a screen | Test bugs that only show on the screen, with emulators | In v1 |
 | 4. Disprove | Two agents try to prove a finding wrong, and a third settles it if they disagree | |
 | 5. Measure | Run it all on 20 or more old bugs, and count the mistakes | |
-| 6. First live reports | Set up our forks and the maintainer's own agent, and work on today's reports. We keep the results to ourselves | |
+| 6. First live reports | Set up our forks and the maintainer's own agent, and work on today's reports. Nothing goes to the real maintainers yet, except a serious security problem | |
 | 7. Share the work | The server that hands out the work | |
 | 8. Join | `JOIN.md` and sign-in, so that friends can take part. The runner moves to its own rented machine | |
 | 9. Check each other | Friends' agents check each other's findings, and what we kept since round 6 | |

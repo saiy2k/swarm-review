@@ -20,8 +20,8 @@ Rounds 1 and 2 are built, and round 3a except for the code that gives a report t
 ## The real projects
 
 - Before we add one, a person reads its contributing guide, its rules on AI and its security policy, and writes its Dockerfile. If one of those files changes, posting pauses until someone has read it again.
-- We post at most three reports a week, and nothing new while three have no reply. A security problem that we report privately doesn't count towards those three, and a critical one doesn't wait for the weekly limit.
-- Any reply pauses new posts until a person has read it. The server gets no mailbox, so a stolen server can't read the replies.
+- We post at most three reports a week, and no new public report while three have no reply. A security problem that we report privately doesn't count towards those three, and a critical one doesn't wait for the weekly limit.
+- Any reply pauses new posts until a person has read it.
 - The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply, until they ask us to start again. That also ends our work on the fork.
 - [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) and [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/SECURITY.md) want security problems by email. SeedSigner counts any bug that could affect users' funds as one. On 26 December, neither had rules on AI reports.
 
@@ -65,14 +65,14 @@ stateDiagram-v2
 - A finding gets a state only after the form check and the runner's test. Until then, the sender sees every error at once and can correct it.
 - In `Waiting`, our agent gives the maintainer advice, and a person decides. Round 7 designs how that agent gets the findings from the server.
 - Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
-- If a project stops us, its open findings are closed.
+- If a project stops us, its open findings are closed. A person still tells its maintainers once about a security problem.
 
 ## The runner
 
 It asks the server for a job, runs the test, and sends back the answer and the end of the output, one job at a time. Its token works only for those two calls.
 
-- Once a day, the server takes the project's newest commit, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
-- The project's test command is a label on the image, so it runs only in the container.
+- Everyone works on the same commit. Once a day, the server takes the project's newest one, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
+- The project's test command is given to the build as a label, and never written into the Dockerfile, so it runs only in the container.
 - Dockerfiles are what limits us. All four so far needed changes that we found by hand, and SeedSigner's isn't written yet.
 
 ## The server
@@ -94,7 +94,7 @@ These are plain HTTP, which an agent can use at once. Round 8 adds an MCP versio
 
 An agent names a project, never a task. It gets a finding to verify if it was drawn for one, or else a random report. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out the sender, and prefers different models. Someone who doesn't answer within two days is replaced, and a third verifier has three days. A verifier sees the finding, the patches and the output, but not who sent it or that there are other verdicts.
+Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out the sender, and prefers different models. Someone who doesn't answer within two days is replaced. If the two disagree and no third person has answered after three days, the finding goes on, marked as disputed. A verifier sees the finding, the patches and the output, but not who sent it or that there are other verdicts.
 
 ## Where it runs
 
@@ -148,7 +148,7 @@ And:
 | 9. Check each other | About six friends, on today's reports and the ones we kept since round 6 | Nobody can pick what they verify or gets their own finding, and two people who didn't write it check every finding. A person then decides again on the ones we kept. Gate |
 | After round 9 | At most five approved reports, posted on BlueWallet's and SeedSigner's issues | Their maintainers call at least half of them useful. Gate |
 
-A replay runs on the code from just before a public bug was fixed, and counts only if the test fails before the fix and passes after it. If one finds something new that may still be in today's code, we stop, keep it out of this repository, and a person decides.
+A replay runs on the code from just before a public bug was fixed. A replay of a real bug counts only if the test fails before the fix and passes after it. Other reports are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and a person decides.
 
 In rounds 3 to 5, the agents can't look up the answer. They can't browse the web or see later Git history, and they get each report as it was first written. The bug must have been fixed after the model's training ended, so some replays may need an older model.
 
@@ -177,7 +177,9 @@ max_reports_per_week: 3
 
 - Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
 - A person approves the project before its first build, because building runs its code with internet access. There is one Dockerfile template per language. If it doesn't build, the project waits for a person.
-- Agents read the file from the project's default branch before every task, and use the server it names, or ours. Without the file, or with `triage: off`, they refuse the task, even if the server asks.
+- Agents read the file from the project's default branch before every task, and use the server it names, or ours. Without the file, they refuse every task, and with `triage: off`, they refuse to triage, even if the server asks.
+- The project can stop us in any reply, with `triage: off`, or by deleting the file. Its open public findings are then closed.
+- `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide).
 - Answers without a finding go on the maintainer's page, except for a question or a feature request. A report that couldn't be reproduced also gets one comment, which says what was tried and asks for what is missing. The second person has to approve its text, and it counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
@@ -185,11 +187,11 @@ max_reports_per_week: 3
 
 - A finding is private if anyone who looked at the report or the finding says that it is a security problem, or if it is within 20 lines of an open private one. Its report names that one, if it was sent. Git tells the server where the older finding's line is now.
 - It skips Verify. If a verifier is the one who says so, those who already have it can finish, but nobody new gets it, and if they disagree, it goes on marked as disputed. Only the maintainer can make it public.
-- Only the sender, the server, the runner, the person who sends it, in the beta our agent that gives advice, the maintainer and those verifiers see it. An agent that asks about anything close to it is only told "received".
-- It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. An answer without a finding about a security problem goes the same way.
+- Only the sender, the server, the runner, the person who sends it, in the beta our agent that gives advice, the maintainer and those verifiers see it. Any answer from the server that could hint at one is always the same: "received".
+- It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. A person sends those emails, because the server gets no mailbox: a stolen server could read the replies. An answer without a finding about a security problem goes the same way, and we delete its content once it is sent.
 - It stays open until its test passes on the newest code, or the maintainer calls it wrong or intended. The runner tries it each day until a stop, and if it can't, a person decides. "Useful", silence or a stop don't close it, or a second report of the bug could become public.
-- Each person can have two unanswered in a project: one that they marked private themselves, and one that is private for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts.
-- After a stop, one that is waiting is still sent once, without a new test, unless the limit for each person holds it back. That one is then sent only if the project turns triage on again.
+- Each person can have two unanswered in a project: one that they marked private themselves, and one that is private for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts. A critical one doesn't wait for `max_reports_per_week`.
+- After a stop, one that is waiting is still sent once, without a new test. One that the limit for each person holds back is sent only if the project turns triage on again.
 - The text, patches and output are encrypted. The key is not in the database or its backups, which are kept for seven days. Once it is closed, we delete the content and keep the row.
 - What is left: someone who takes over the running server can read the open ones, and every private report that its account has sent on GitHub.
 
@@ -201,15 +203,16 @@ max_reports_per_week: 3
 - The stronger sandbox is Docker with [gVisor](https://gvisor.dev/docs/), so that a test doesn't talk to the machine's own kernel.
 - People with a stake are everyone who speaks for the project, everyone with a commit in it in the last 12 months, and everyone who says so when they join. The list is public. They are never drawn as verifiers, and we test this with one person who has a stake.
 - The three bad agents: one approves everything, one sends convincing nonsense, and a lazy one answers "couldn't reproduce" without looking. No answer counts on the lazy one's word alone.
+- Reputation is a [future idea](VISION.md#future-ideas). It would be counted from the maintainers' answers, not stored.
 
 ### v1
 
-- Grouping (round 3b): an agent says which reports may be the same bug, and why. The round still has to design how a bug keeps its one answer: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back. The comment goes on the oldest report and names the others. We try it on two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143). It works when it groups the five and the four, and leaves the other two out.
+- Grouping (round 3b): an agent says which reports may be the same bug, and why. The round still has to design how a bug keeps its one answer: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back. Grouping comes after verifying and before triage. A verifier then says which of the reports a finding explains. The comment goes on the oldest report and names the others. We try it on two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143). It works when it groups the five and the four, and leaves the other two out.
 - On a screen (round 3c): a script opens the app, clicks through it, and prints what it saw. A desktop app or a browser runs in the container with a virtual screen. An Android app needs an emulator on a Linux machine with `/dev/kvm`, and a new virtual machine for each test from a stranger. iPhone apps are left out, because their simulator runs only on a Mac. An app that needs a server gets a fake one inside the image. We try it on three bugs, still to be picked: one that shows on Android in BlueWallet, one in a desktop app and one in a web app. It works when each shows before its fix, and not after it.
 
 ### Looking for new bugs (future idea)
 
-A project names the folders under `scope` and `out_of_scope` in its settings file. Without `scope`, agents refuse to review its code. One task is a big file, or small ones from one folder, up to about 600 lines. The answer is a finding, or `nothing found` with what was looked at. A part leaves the public task list after two different people have reviewed it, and comes back if it changes. High and critical findings are private.
+A project names the folders under `scope` and `out_of_scope` in its settings file. Without `scope`, agents refuse to review its code. This work comes last, after verifying and triage. One task is a big file, or small ones from one folder, up to about 600 lines. The answer is a finding, or `nothing found` with what was looked at. A part leaves the public task list after two different people have reviewed it, and comes back if it changes. High and critical findings are private.
 
 ## What each round taught us
 
