@@ -47,7 +47,7 @@ flowchart TD
     R["5. Reproduce"]:::ours
     V["6. Disprove<br/>two agents, and a third if they disagree"]:::operator
     A["7. Advise"]:::ours
-    P["8. Decide<br/>we decide"]
+    P["8. We decide"]
     T["Test once more, on the newest code"]:::ours
     C(["8. We post a comment on the user's report"]):::public
     E["Answer dropped"]
@@ -68,7 +68,7 @@ flowchart TD
 
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
     S -- "the report is still open, and under weekly limits" --> C
-    V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, for a security problem, and STANDS" --> M1
+    V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED" --> F
     R -- "DOESNT_FAIL, or COULDNT_RUN" --> F
