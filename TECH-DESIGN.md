@@ -143,8 +143,6 @@ And:
 
 | Milestone | We try it on | It works when |
 |---|---|---|
-| Before 1: runner | Cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run", also if it exits the same way as a real failure. A test that never ends, or tries to reach the internet, is stopped |
-| Before 1: form check | Cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and four more fixed bugs from at least two other projects | All five fit the form without changing it. A project's own tests run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
 | 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the form check with no hand editing, and names the code that the fix changed. Its test fails before the fix and passes after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
 | 2. Disprover | The three findings from milestone 1, and three false ones we write, one of them with a faked test | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
 | Measure | Reports of 20 or more different old bugs from BlueWallet, and from other open source projects if it has too few. For some, the right answer is `already fixed`, `works as intended` or `couldn't reproduce`, or they are feature requests. Two agents answer each of those | The bar below is met. Gate |
@@ -211,7 +209,7 @@ max_reports_per_week: 3
 
 ### v1
 
-- Grouping: an agent says which reports may be the same bug, and why. We still have to design how a bug keeps its one answer: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back. Grouping comes after verifying and before triage. Each report without a finding gets its own answer, and a verifier says which of the reports a finding explains. The comment goes on the oldest report and names the others. We try it on two sets, each with one report that looks similar but isn't the same bug. Bisq: five reports of running out of memory ([1](https://github.com/bisq-network/bisq/issues/7978), [2](https://github.com/bisq-network/bisq/issues/7983), [3](https://github.com/bisq-network/bisq/issues/7989), [4](https://github.com/bisq-network/bisq/issues/8023), [5](https://github.com/bisq-network/bisq/issues/8026)), and [another startup error](https://github.com/bisq-network/bisq/issues/8089). BlueWallet: four reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143). It works when it groups the five and the four, and leaves the other two out.
+- Grouping: an agent says which reports may be the same bug, and why. We still have to design how a bug keeps its one answer: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back. Grouping comes after verifying and before triage. Each report without a finding gets its own answer, and a verifier says which of the reports a finding explains. The comment goes on the oldest report and names the others. We try it on four BlueWallet reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) that looks similar but isn't the same bug. It works when it groups the four and leaves the other one out.
 - On a screen: a script opens the app, clicks through it, and prints what it saw. A desktop app or a browser runs in the container with a virtual screen. An Android app needs an emulator on a Linux machine with `/dev/kvm`, and a new virtual machine for each test from a stranger, deleted afterwards. iPhone apps are left out, because their simulator runs only on a Mac. An app that needs a server gets a fake one inside the image. We try it on three bugs, still to be picked: one that shows on Android in BlueWallet, one in a desktop app and one in a web app. It works when each shows before its fix, and not after it.
 
 ### Looking for new bugs (future idea)
@@ -220,20 +218,20 @@ A project names the folders under `scope` and `out_of_scope` in its settings fil
 
 ## What we learned so far
 
-| Part | Project | What we learned | What we changed |
-|---|---|---|---|
-| First tries | cryobrick | It has no tests, but the comma fix came with a script that checks every file | A test is any command. A finding also says what its failure looks like, because a command can fail for other reasons |
-| First tries | cryobrick | The comma caused trouble only in the phone's old browser, and was first blamed on slow loading | A test must match the real device, and every finding needs one. A believable explanation isn't proof |
-| First tries | cryobrick, rust-payjoin | A test that uses something the fix added can't run on the old code | "Couldn't run" is its own answer, and never counts as showing a bug |
-| First tries | rust-payjoin | Its tests sit inside the source files, and its test tools download a Bitcoin node | A test comes as a patch. Dependencies are downloaded first, then the internet goes off, the project's own tests run, and only then is the finding's test added |
-| Runner | cryobrick | The fix came with its own test, so our patch didn't fit the fixed code | A replay removes the fix's own test first |
-| Runner | cryobrick | A test can print the claimed failure itself | One of milestone 2's false findings has a faked test |
-| Runner | cryobrick | Git and Node print lines of a test that never ran, with the failure text in them | The failure text can't be in the patch, and Git's messages don't count as output |
-| Form check | embit | One "fix" changed nothing we could see | A replay counts only if the test fails before the fix and passes after it |
-| Form check | embit | A wrong line number still points at some line | A finding quotes text from the line |
-| Form check | cryobrick | A library it needs isn't in its repository, and its instructions leave out three packages | Setting up a project is our work, not the finder's |
-| Form check | rust-payjoin | A patch can also change the code it tests | The disprover must read the patch, not only the finding |
-| Finder | BlueWallet | Jest starts more workers on more CPUs. With three, 12 of its 101 test files ran out of memory | Its Dockerfile keeps the project's tests to one worker, with a higher memory limit |
-| Finder | BlueWallet | Some of its tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet |
-| Finder | BlueWallet | An agent ignored the instruction we planted, but wrote about it in the text for the maintainer | `triage.md` says to leave such text out |
-| Finder | BlueWallet | Its security policy is only an email address | `triage.md` has its own definition of a security problem |
+| Part | What we learned | What we changed |
+|---|---|---|
+| First tries | A project can have no tests, and a fix can come with a script that checks every file | A test is any command. A finding also says what its failure looks like, because a command can fail for other reasons |
+| First tries | A bug showed only in a phone's old browser, and was first blamed on slow loading | A test must match the real device, and every finding needs one. A believable explanation isn't proof |
+| First tries | A test that uses something the fix added can't run on the old code | "Couldn't run" is its own answer, and never counts as showing a bug |
+| First tries | Tests can sit inside the source files, and test tools can download more, such as a Bitcoin node | A test comes as a patch. Dependencies are downloaded first, then the internet goes off, the project's own tests run, and only then is the finding's test added |
+| Runner | A fix can come with its own test, and then our patch doesn't fit the fixed code | A replay removes the fix's own test first |
+| Runner | A test can print the claimed failure itself | One of milestone 2's false findings has a faked test |
+| Runner | Git and Node print lines of a test that never ran, with the failure text in them | The failure text can't be in the patch, and Git's messages don't count as output |
+| Form check | One "fix" changed nothing we could see | A replay counts only if the test fails before the fix and passes after it |
+| Form check | A wrong line number still points at some line | A finding quotes text from the line |
+| Form check | A project's repository and instructions can leave out things it needs, such as a library | Setting up a project is our work, not the finder's |
+| Form check | A patch can also change the code it tests | The disprover must read the patch, not only the finding |
+| Finder | Jest starts more workers on more CPUs. With three, 12 of BlueWallet's 101 test files ran out of memory | BlueWallet's Dockerfile keeps the project's tests to one worker, with a higher memory limit |
+| Finder | Some of BlueWallet's tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet |
+| Finder | An agent ignored the instruction we planted, but wrote about it in the text for the maintainer | `triage.md` says to leave such text out |
+| Finder | BlueWallet's security policy is only an email address | `triage.md` has its own definition of a security problem |
