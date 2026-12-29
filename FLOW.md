@@ -1,6 +1,6 @@
 # Flow charts
 
-The PoC in three charts. [POC.md](POC.md) explains the steps, and where a chart disagrees with it, POC.md is right.
+The PoC in two charts. [POC.md](POC.md) explains the steps, and where a chart disagrees with it, POC.md is right.
 
 Orange is public. Nothing gets there before a person approves it, and nothing about a security problem ever does.
 
@@ -48,30 +48,30 @@ flowchart TD
     M2(["A person tells the maintainers privately"])
     X(["Closed"])
 
-    F -- "a finding" --> D
-    D -- "right" --> R
-    R -- "fails as claimed" --> V
+    F -- "FOUND" --> D
+    D -- "ACCEPTED" --> R
+    R -- "FAILS_AS_CLAIMED" --> V
     F -- "any other answer" --> V
-    V -- "a finding that stands" --> A
+    V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
     P -- "a finding, approved, and under weekly limits" --> T
-    T -- "still fails, or can't run" --> C
+    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN" --> C
 
-    V -- "already fixed, works as intended, or couldn't reproduce" --> S
+    V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
     S -- "the report is still open, and under weekly limits" --> C
-    V -- "no finding, but a security problem" --> M1
-    V -- "only a question or a feature request" --> N
-    D -- "refused" --> F
-    R -- "bug not shown" --> F
-    F -- "a finding not corrected in time" --> E
-    V -- "disproved" --> E
+    V -- "no finding, but a security problem, and STANDS" --> M1
+    V -- "NOT_A_BUG, and STANDS" --> N
+    D -- "REFUSED" --> F
+    R -- "DOESNT_FAIL, or COULDNT_RUN" --> F
+    F -- "TIMED_OUT, with a finding not corrected" --> E
+    V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
     E -- "after three failed tries, or if too few people are left" --> P
     P -- "no answer left, approved, and under weekly limits" --> C
     P -- "no answer left, approved, under weekly limits, and a security problem" --> M2
     P -- "rejected" --> X
-    T -- "no longer fails" --> X
-    T -- "still fails, or can't run, for a security problem" --> M2
+    T -- "DOESNT_FAIL" --> X
+    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN, for a security problem" --> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
     classDef operator fill:#a5d8ff,stroke:#1971c2,color:#1f2328
@@ -90,45 +90,3 @@ Blue runs on an operator's computer, and green runs on our side. Orange is publi
 `NOT_A_BUG` means that the report is only a question or a feature request.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
-
-## What happens to a user's report
-
-On GitHub, the report stays open with nothing from us until we post a comment. A security problem never gets one. Closing it is up to the project's maintainers: `Closed` means only that we are done with it.
-
-```mermaid
-stateDiagram-v2
-    state "Looked into" as Looked
-    state "Set aside" as Aside
-    state "Told privately" as Private
-    state "Answer dropped" as Dropped
-
-    [*] --> Filed
-    Filed --> Looked: an agent takes it
-    Looked --> Tested: a finding
-    Tested --> Looked: bug not shown
-    Tested --> Verifying: fails as claimed
-    Looked --> Verifying: any other answer
-    Verifying --> Waiting: a finding that stands
-    Waiting --> Delivered: approved, and room in the limits
-    Delivered --> Closed: the maintainers reply
-
-    Verifying --> Aside: only a question or a feature request
-    Verifying --> Answered: another answer stands, and a person approves
-    Answered --> Delivered: the report is still open, and room in the limits
-    Verifying --> Private: another answer stands, a person approves, and it is a security problem
-    Verifying --> Dropped: disproved
-    Looked --> Dropped: a finding not corrected in time
-    Dropped --> Looked: a new finder takes it
-    Dropped --> Waiting: after three failed tries, or if too few people are left
-    Waiting --> Private: approved, room in the limits, and a security problem
-    Waiting --> Closed: rejected, or no longer fails
-
-    classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
-    class Delivered, Answered public
-```
-
-A report that is set aside, couldn't be reproduced or wasn't settled in three tries is looked into again when someone other than us posts something new on it.
-
-`Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). Here, a report without a finding can be in them too. The others only describe where the report is. There, a finding that is told privately is `Delivered` too, and closes when the maintainers reply.
-
-Not decided yet: whether another agent tries a report after a person rejects an answer to it. Milestone 3 needs the answer.

@@ -78,7 +78,7 @@ stateDiagram-v2
 
 ## The runner
 
-It asks the server for a job, runs the test, and sends back the answer and the end of the output, one job at a time. Its token works only for those two calls.
+It asks the server for a job, runs the test, and sends back the answer and the full log, one job at a time. The finder gets all of it. A log is limited to 1 MB, as for [logs attached to reports](#how-an-agent-joins): of a longer one, the last 1 MB is kept. The runner's token works only for those two calls.
 
 Others may have to wait. So when an agent sends a test, the server answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. Time spent waiting for the runner doesn't count against the task's time.
 

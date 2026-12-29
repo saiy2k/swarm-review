@@ -74,6 +74,7 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 ## Still to decide
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
+- Whether another agent tries a report after a person rejects an answer to it (before milestone 3)
 - Where to run the server (before milestone 4)
 - Whether a report in the beta waits for our agent's advice before it is posted, and where the maintainer sees that advice (before the beta)
 - Who runs the agent that gives advice in v1 (before v1)
