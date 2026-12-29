@@ -55,20 +55,10 @@ This worked for the real fixes of the five examples in [findings/](findings), an
 - A report that is only a question or a feature request, couldn't be reproduced, or wasn't settled in three tries is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again, but we never post a second comment without a finding on it.
 - A question or a feature request gets no comment and goes on no page. An answer about a security problem, or what we tried on one, isn't published either: we tell the maintainers [privately](POC.md#security-problems).
 
-### States
+### After the form check and the test
 
-```mermaid
-stateDiagram-v2
-    [*] --> Verifying
-    Verifying --> Waiting: stands
-    Verifying --> Closed: disproved
-    Waiting --> Delivered: approved, and under weekly limits
-    Waiting --> Closed: rejected, or no longer fails
-    Delivered --> Closed: answered
-```
-
-- Only a finding has these states, and only after the form check and the runner's test. Until then, the sender sees every error at once and can correct it.
-- In `Waiting`, our agent gives advice, and we decide. Milestone 3 designs how that agent gets the findings from the server.
+- Until a finding passes both, the sender sees every error at once and can correct it.
+- Our agent gives advice on a finding that stands, and we decide. Milestone 3 designs how that agent gets the findings from the server.
 - Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
 - If a project stops us, we still tell its maintainers once about a security problem, if we approve it or it is serious.
 
@@ -218,10 +208,6 @@ max_reports_per_week: 3
 
 - Grouping: an agent says which reports may be the same bug, and why. We still have to design how a bug keeps its one answer: when a report comes after the answer, when grouped reports are tried again, and when a fixed bug comes back. Grouping comes after verifying and before triage. Each report without a finding gets its own answer, and a disprover says which of the reports a finding explains. The comment goes on the oldest report and names the others. We try it on four BlueWallet reports of a co-signing prompt that closes by itself ([1](https://github.com/BlueWallet/BlueWallet/issues/8994), [2](https://github.com/BlueWallet/BlueWallet/issues/8996), [3](https://github.com/BlueWallet/BlueWallet/issues/8999), [4](https://github.com/BlueWallet/BlueWallet/issues/9010)), and [another co-signing problem](https://github.com/BlueWallet/BlueWallet/issues/9143) that looks similar but isn't the same bug. It works when it groups the four and leaves the other one out.
 - On a screen: a script opens the app, clicks through it, and prints what it saw. A desktop app or a browser runs in the container with a virtual screen. An Android app needs an emulator on a Linux machine with `/dev/kvm`, and a new virtual machine for each test from a stranger, deleted afterwards. iPhone apps are left out, because their simulator runs only on a Mac. An app that needs a server gets a fake one inside the image. We try it on three bugs, still to be picked: one that shows on Android in BlueWallet, one in a desktop app and one in a web app. It works when each shows before its fix, and not after it.
-
-### Looking for new bugs (future idea)
-
-A project names the folders under `scope` and `out_of_scope` in its settings file. Without `scope`, agents refuse to review its code. This work comes last, after verifying and triage. Stopping or restarting one job affects only that job's findings. One task is a big file, or small ones from one folder, up to about 600 lines. The answer is a finding with its severity, or `nothing found` with what was looked at. A high or critical finding is private. The public task list also shows which files need review. A file leaves it only after two different people have reviewed it, whatever they found, and comes back if its content changes.
 
 ## What we learned so far
 
