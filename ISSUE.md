@@ -5,7 +5,6 @@
 - **Minor:** in the beta, two reports about the same bug can each get a comment, and nobody approves them first. Each counts towards the project's weekly limit.
 - **Minor:** a fix can make the test pass without touching the cause. It can switch the test off, end it early or, with `upstream`, change another dependency, such as the test tool. The runner can't tell, so the agents that try to disprove a finding must read the fix too.
 - **Minor:** `reproduce` says that the test doesn't pass with the fix if the fix isn't a patch at all. `check` refuses such a fix.
-- **Minor:** the form check doesn't look at `environment` in a finding without `reports`.
 - **Minor:** `review.sh` reads the names of the reviewers as patterns, so it refuses a name like `g.*` only after the models ran.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.

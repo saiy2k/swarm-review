@@ -13,8 +13,7 @@ We build one small piece, try it on a real project, and only then start the next
 | 2. Disprover | The same for a [disprover](GLOSSARY.md). It gets right answers and wrong ones | |
 | Measure | The other answers, such as `already fixed`, for both agents. Then, before we build the coordinator, we run both on 25 old BlueWallet reports and count the mistakes. 12 are real bugs. The other 13 are not: 3 are `already fixed`, 4 are `works as intended`, 3 are `couldn't reproduce`, and 3 are feature requests or questions. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. The list of reports and their right answers is not in this repository, so that the agents can't see it | Reports picked |
 | 3. Coordinator | A coordinator with a database, which gives both agents their work on BlueWallet's open issues | |
-| 4. Online | The coordinator and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with the friends we invite. We also build the page on our site for approved answers without a finding | |
-| 5. Open to everyone | The protections that must work [before people we don't know join](POC.md#before-people-we-dont-know-join). Once they work, we share the link on Twitter, and people we don't know can join | |
+| 4. Online | The coordinator and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with them. We also build the page on our site for approved answers without a finding | |
 
 Until milestone 3, we use old bugs that are already fixed, so we know the right answer. Until milestone 4, everything runs on our own computer.
 
@@ -27,10 +26,17 @@ Milestone 3 is the biggest, so we build it in this order:
 
 Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a serious security problem](POC.md#security-problems). Then we post the first triage comments on users' reports.
 
+## After the PoC
+
+1. [The beta](POC.md#beta), where real projects can opt in. Still only friends take part.
+2. Open to everyone: the protections that must work [before people we don't know join](POC.md#before-people-we-dont-know-join). Once they work, we share the link on Twitter.
+3. [v1](POC.md#v1)
+
 ## Future works
 
 Small things that don't need a milestone of their own:
 
+- Write the script that makes a release. It puts `finding.schema.json` into that release's `triage.md`, so that an agent reads one prompt.
 - Run a project's own tests once more if they fail, before we say "couldn't run". BlueWallet's failed in one of 20 runs, and passed when we ran them again.
 - Say "couldn't run" instead of "refused" if Docker fails during the form check.
 - Let an agent run its own test on the operator's computer, if the operator agrees, in a container with no internet and no root access.

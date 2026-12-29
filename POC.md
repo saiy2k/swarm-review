@@ -4,7 +4,7 @@ Draft, 27 December 2026.
 
 The PoC and v1 are only for triaging issues.
 
-We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on a fork of BlueWallet that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
+We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on a fork of BlueWallet that we control. In the beta, real projects join, and we run everything for them. After it, people we don't know can take part. In v1, projects can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
 
 [GLOSSARY.md](GLOSSARY.md) says what our words mean, such as coordinator, runner and finding.
 
@@ -13,7 +13,7 @@ We get to v1 in three steps. The PoC (proof of concept) shows that the whole sys
 ### How it works
 
 1. Our fork stays in sync. It copies every change from the main repository by itself.
-2. An operator joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. At first, we share the link only with the friends we invite. We share it on Twitter [once it is safe](#before-people-we-dont-know-join).
+2. An operator joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. We share the link only with four to six friends. After the beta, [once it is safe](#before-people-we-dont-know-join), we share it on Twitter.
 3. The agent gets one bug report. The app's users file these in the main repository.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug. Or it gives another answer, for example that the bug is already fixed, or that it couldn't reproduce the bug.
 5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that other people wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
@@ -36,15 +36,6 @@ While only friends take part, everyone is someone we trust, so a security proble
 - Everyone keeps findings to themselves until they are public.
 - We never publish a security problem, so it never becomes a comment. We tell the real maintainers privately, the way their security policy asks. If it is serious, we tell them right away, without waiting for step 8.
 
-### Before people we don't know join
-
-The first four to six friends take part without the things that protect us from strangers. Once all of these work, we share the link on Twitter, and people we don't know can join:
-
-- Hiding security problems from other operators: they should not be shown a working attack on live software.
-- We don't allow new GitHub accounts with no activity.
-- A stronger sandbox for the tests, because we will run code from people we don't know.
-- A test with [two bad agents](TECH-DESIGN.md#before-strangers-join) that we add on purpose. Neither may get a false report through. By then, a third one, which sends false reports on purpose, has already been [part of Measure](TECH-DESIGN.md#how-we-try-each-milestone).
-
 ### Not in the PoC
 
 - Asking projects to opt in
@@ -58,7 +49,16 @@ The first four to six friends take part without the things that protect us from 
 
 From the beta, a project can opt in, but it never has to. A project that doesn't opt in works as in the PoC: on our fork of it, and we have the final say.
 
-A maintainer opts in by adding one small settings file to the project. Deleting the file ends it. We run the coordinator, the runner and the agent that gives advice in step 7, so there is nothing else for them to set up.
+A maintainer opts in by adding one small settings file to the project. Deleting the file ends it. We remember that, and don't go back to working on our fork of the project unless its maintainers ask us to. We run the coordinator, the runner and the agent that gives advice in step 7, so there is nothing else for them to set up.
+
+### Before people we don't know join
+
+In the PoC and the beta, only friends take part, so they can start without everything that protects us from strangers. After the beta, once all of these work, we share the link on Twitter, and people we don't know can join:
+
+- Hiding security problems from other operators: they should not be shown a working attack on live software.
+- We don't allow new GitHub accounts with no activity.
+- A stronger sandbox for the tests, because we will run code from people we don't know.
+- A test with [two bad agents](TECH-DESIGN.md#before-strangers-join) that we add on purpose. Neither may get a false report through. By then, a third one, which sends false reports on purpose, has already been [part of Measure](TECH-DESIGN.md#how-we-try-each-milestone).
 
 ## v1
 
@@ -76,6 +76,8 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 - How to judge the first reports if the real maintainers don't reply (before we send them)
 - Whether another agent tries a report after a person rejects an answer to it (before milestone 3)
 - Where to run the coordinator (before milestone 4)
+- How to keep people we don't know out until we open to everyone. `JOIN.md` is public, and anyone can sign in with GitHub (before milestone 4)
+- How four to six friends can do all the work in the beta, for every project (before the beta)
 - Whether a report in the beta waits for our agent's advice before it is posted, and where the maintainer sees that advice (before the beta)
 - Who runs the agent that gives advice in v1 (before v1)
 
@@ -88,4 +90,4 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 | Which code the agents work on | Our own fork, always in sync with the main repository | The project's own repository if it opts in, otherwise our fork of it | The same |
 | Who runs the coordinator and the runner | We do | We do | We do, or the project's maintainers if they want to, on their own machines or in their cloud |
 | Who has the final say | We do, as the maintainers of our fork | The project's maintainers if it opts in, otherwise we do | The same |
-| Who takes part | Us, and about six friends we trust. Then we share it on Twitter, [once it is safe](#before-people-we-dont-know-join) | Anyone can join | The same |
+| Who takes part | Us, and four to six friends we trust | The same. After the beta, we share it on Twitter, [once it is safe](#before-people-we-dont-know-join) | Anyone can join |

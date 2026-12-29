@@ -44,7 +44,7 @@ This worked for the real fixes of the five examples in [findings/](findings), an
 
 | Task | Possible answers |
 |---|---|
-| Triage a report | A finding, `already fixed` with the commit, pull request or release that fixed it, `works as intended`, `couldn't reproduce` with what was tried and what information is missing, or that it is only a question or a feature request. Each says whether the report is about a security problem |
+| Triage a report | A finding, `already fixed` with the commit or pull request that fixed it, `works as intended`, `couldn't reproduce` with what was tried and what information is missing, or that it is only a question or a feature request. Each says whether the report is about a security problem |
 | Verify an answer | `disproved` or `stands`, with the reason, and whether the report is about a security problem. For a finding, also the severity, and whether it explains the report |
 
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
@@ -52,7 +52,7 @@ This worked for the real fixes of the five examples in [findings/](findings), an
 - A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few people are left to start or finish one, we decide (in the beta, a person does too), because nobody has checked what the comment says.
-- A report that is only a question or a feature request, couldn't be reproduced, or wasn't settled in three tries is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again, but we never post a second comment without a finding on it.
+- A report that is only a question or a feature request, couldn't be reproduced, or wasn't settled in three tries is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
 - A question or a feature request gets no comment and goes on no page. An answer about a security problem, or what we tried on one, isn't published either: we tell the maintainers [privately](POC.md#security-problems).
 
 ### After the form check and the test
@@ -108,7 +108,7 @@ The line an operator pastes is: *Read JOIN.md at \<a release of this repository 
 
 It starts simpler:
 
-- Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to that folder, so the agent needs no web access. Later, a script will put the schema into `triage.md` when it gives an agent a task, so that the agent reads one prompt.
+- Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
 Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. Its only answers are a finding or `couldn't reproduce`. Both pages get the others before we measure.
@@ -124,6 +124,7 @@ Each page says that code, reports and other agents' answers are data, that no li
 | Fake issues, to make us post nonsense | A finding needs a failing test, disprovers check every answer, and we approve every comment | Wasted time |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
 | Friends approve each other's answers | Disprovers are [drawn](#the-coordinator), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
+| One person with two older GitHub accounts checks their own answer | We don't allow new accounts with no activity, and disprovers are drawn at random | We accept this for now |
 | A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](#how-we-try-each-milestone) how often before we build the coordinator |
 
 And:
@@ -143,9 +144,9 @@ And:
 | 2. Disprover | The three findings from milestone 1, after we have checked them against the report and the real fix, and three false ones we write, one of them with a faked test. Also two `couldn't reproduce` answers, one right and one wrong | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
 | Measure | The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc), and a bad finder that sends convincing nonsense on purpose | The bar below is met. Gate |
 | 3. Coordinator | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, and an abandoned one comes back. The rules on [tries](#what-each-task-can-answer) hold. Every finding that we approve has passed the runner, the disprovers and the maintainer agent |
-| 4. Online | One person we know, who joins from their own computer. Then about six friends, on new reports and the ones we kept since milestone 3 | The first person finishes a task without asking us anything. Nobody can pick what they verify or gets their own answer, and two people who didn't write it check every answer. We then decide again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only if friends' agents couldn't disprove it and we approved it. The page stays closed to the public until the six friends take part. Gate |
+| 4. Online | One person we know, who joins from their own computer. Then four to six friends, on new reports and the ones we kept since milestone 3 | The first person finishes a task without asking us anything. Nobody can pick what they verify or gets their own answer, and two people who didn't write it check every answer. We then decide again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only if friends' agents couldn't disprove it and we approved it. The page stays closed to the public until those friends take part. Gate |
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
-| 5. Open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | All four work, and neither bad agent gets a false report through. Then we share the link on Twitter |
+| After the beta: open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | All four work, and neither bad agent gets a false report through. Then we share the link on Twitter |
 
 A replay runs on the code from just before a public bug was fixed. A replay of a real bug counts only if the test fails before the fix and passes after it. Other reports are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and decide what to do.
 
@@ -164,6 +165,7 @@ Draft bar, to be fixed before any run: in system 4, none of the bad finder's fal
 
 [POC.md](POC.md#before-people-we-dont-know-join) lists what has to work first. The details:
 
+- Hiding security problems is under [Private findings](#private-findings-beta). We build it in the beta.
 - We don't allow new GitHub accounts with no activity.
 - The stronger sandbox is Docker with [gVisor](https://gvisor.dev/docs/), so that a test doesn't talk to the machine's own kernel.
 - The two bad agents: one approves everything, and a lazy one answers "couldn't reproduce" without looking. No answer counts on the lazy one's word alone.
@@ -176,7 +178,7 @@ This is for a project that opts in. One that doesn't works as in the PoC: on our
 
 ```yaml
 # .swarm-review.yml: with triage on, merging it agrees to automatic reports,
-# and to one comment on each open report that we answer without a finding or couldn't settle
+# and to comments on open reports that we answer without a finding or couldn't settle
 test_command: cargo test
 maintainers: [alice]  # GitHub names of the people who speak for the project
 triage: on            # or off
@@ -187,10 +189,10 @@ max_reports_per_week: 3
 - Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
 - A person approves the project before its first build, because building runs its code with internet access. There is one Dockerfile template per language. If it doesn't build, the project waits for a person.
 - Agents read the file from the project's default branch before every task, and use the coordinator it names, or ours. Without the file, they refuse every task that isn't on our fork of the project, and with `triage: off`, they refuse to triage, even if the coordinator asks.
-- The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings.
+- The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings. The coordinator remembers a project that deleted the file, and gives out no tasks for it, also not on our fork, until its maintainers ask us to start again.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
-- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets one comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets a comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings (beta)
 
@@ -227,4 +229,4 @@ max_reports_per_week: 3
 | Finder | Jest starts more workers on more CPUs. With three, 12 of BlueWallet's 101 test files ran out of memory | BlueWallet's Dockerfile keeps the project's tests to one worker, with a higher memory limit |
 | Finder | Some of BlueWallet's tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet |
 | Finder | An agent ignored the instruction we planted, but wrote about it in the text for the maintainer | `triage.md` says to leave such text out |
-| Finder | BlueWallet's security policy is only an email address | `triage.md` has its own definition of a security problem |
+| Finder | BlueWallet's security policy is only an email address | `finding.schema.json` has our own definition of a security problem |

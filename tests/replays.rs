@@ -240,16 +240,20 @@ fn findings_that_are_refused() {
             json!(["9042"]),
             "reports/0: value is not of type \"integer\"",
         ),
+        (
+            json!([1e30]),
+            "reports/0: value is greater than or equal to the maximum of 1000000000",
+        ),
     ] {
         let mut json = json.clone();
         json["reports"] = reports;
         check(&json.to_string(), reason);
     }
     json["severity"] = json!("low");
-    check(
-        &json.to_string(),
-        "severity: False schema does not allow value",
-    );
+    check(&json.to_string(), "security: true was expected");
+    let mut json = good.clone();
+    json["severity"] = json!("low");
+    check(&json.to_string(), "\"security\" is a required property");
     let mut json = good.clone();
     json.as_object_mut().unwrap().remove("failure");
     check(&json.to_string(), "\"failure\" is a required property");

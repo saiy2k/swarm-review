@@ -1,6 +1,6 @@
 # Flow charts
 
-The PoC in two charts. [POC.md](POC.md) explains the steps, and where a chart disagrees with it, POC.md is right.
+The PoC in two charts. The first also shows what comes after it. [POC.md](POC.md) explains the steps, and where a chart disagrees with it, POC.md is right.
 
 Orange is public. Nothing gets there before we approve it, and nothing about a security problem ever does.
 
@@ -19,8 +19,13 @@ flowchart TD
         M3["3. Coordinator"] --> M4["4. Online, with friends"]
     end
     C["First comments on users' reports"]:::public
+    B2["Beta: real projects can opt in"]
+    O["Open to everyone"]
+    V1["v1"]
     old -- "the bar for measuring is met" --> kept
     kept -- "the bar of milestone 4 is met" --> C
+    C -- "BlueWallet's maintainers call at least half of them useful" --> B2
+    B2 -- "the four protections work" --> O --> V1
 
     classDef done fill:#1a7f37,stroke:#1a7f37,color:#ffffff
     classDef started stroke-width:4px
@@ -63,11 +68,11 @@ flowchart TD
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
-    P -- "a finding, approved, and under weekly limits or about a security problem" --> T
+    P -- "a finding, approved, and under the limits or about a security problem" --> T
     T -- "FAILS_AS_CLAIMED, or COULDNT_RUN" ---> C
 
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
-    S -- "the report is still open, and under weekly limits" --> C
+    S -- "the report is still open, and under the limits" --> C
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED" --> F
@@ -76,7 +81,7 @@ flowchart TD
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
     E -- "after three failed tries, or if too few people are left" --> P
-    P -- "no answer left, approved, and under weekly limits" --> C
+    P -- "no answer left, approved, and under the limits" --> C
     P -- "no answer left, approved, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "DOESNT_FAIL" --> X
@@ -119,4 +124,4 @@ Disprover:
 - `STANDS`: the answer couldn't be proved wrong.
 - `DISPROVED`: the answer was proved wrong, so we drop it.
 
-A serious security problem can go to the maintainers from any step, without waiting for the others. The weekly limit doesn't apply to any security problem. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
+A serious security problem can go to the maintainers from any step, without waiting for the others. [TECH-DESIGN.md](TECH-DESIGN.md#the-real-projects) says what the limits are. The weekly limit doesn't apply to any security problem. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
