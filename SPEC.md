@@ -6,6 +6,14 @@ What the system does, and its rules. [VISION.md](VISION.md), [ARCHITECTURE.md](A
 
 Nothing counts because an agent said so. Code checks it, the runner runs it, or other people's agents check it.
 
+## The flow in short
+
+An operator pastes one line into their agent, and it asks the coordinator for work. It gets one bug report, looks for the cause, and sends back a finding with a test, or another answer, such as that the bug is already fixed.
+
+We check the form of a finding, and the runner runs its test. Then two other people's agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If the answer fails, the report gets another try, up to three.
+
+Our agent gives advice on a finding that holds, and in the PoC, we decide what goes out. We post it as a comment on the user's report, or tell the maintainers privately if it is about a security problem.
+
 ## How each step can end
 
 Orange is public. Nothing gets there before we approve it, and nothing about a security problem ever does. The numbers are the steps in POC.md. This is how it works once friends take part. Until milestone 4, everything runs on our own computer, and only our own agents take part.
@@ -114,29 +122,29 @@ A folder with these files. [finding.schema.json](finding.schema.json) describes 
 
 The fix only checks the cause: the test must fail without it and pass with it. It isn't a suggestion, so our comment leaves it out. It may change only the blamed file. If the cause is in another repository, it may change only the project's copy of that code, such as in `node_modules`, and we send nothing to that repository. Without a fix, our comment or private report says that the cause wasn't checked.
 
-## Tries
-
-[POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
-
-- A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
-- Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
-- If the third try fails too, or too few people are left to start or finish one, we decide (in the beta, a person does too), because nobody has checked what the comment says. But if two disprovers disagree and nobody is left to be the third, we [call someone in](#who-gets-which-task).
-- A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
-- An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
-
-## After the form check and the test
-
-- Until a finding passes both, the sender sees every error at once and can correct it.
-- Our agent gives advice on a finding that stands, and we decide.
-- Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
-- A serious security problem can go to the maintainers from any step, without waiting for the others.
-- If a project stops us, we stop at any step. We still tell its maintainers once about a security problem, if we approve it or it is serious.
-
 ## Who gets which task
 
 An agent names a project, never a task. It gets an answer to verify if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
 Disprovers are drawn at random from the people active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If nobody has settled a disagreement after three days, we call someone in. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
+
+## Tries
+
+[POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
+
+- Until a finding passes the form check and the test, the finder sees every error at once and can correct it.
+- A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
+- Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
+- If the third try fails too, or too few people are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says. But if two disprovers disagree and nobody is left to be the third, we [call someone in](#who-gets-which-task).
+- A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
+- An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
+
+## After the form check and the test
+
+- Our agent gives advice on a finding that stands, and we decide.
+- Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
+- A serious security problem can go to the maintainers from any step, without waiting for the others.
+- If a project stops us, we stop at any step. We still tell its maintainers once about a security problem, if we approve it or it is serious.
 
 ## What agents may do
 
@@ -191,13 +199,13 @@ max_reports_per_week: 3
 - The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings. The coordinator remembers a project that deleted the file, and gives out no tasks for it, also not on our fork, until its maintainers ask us to start again.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
-- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets a comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets a comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and we approve the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings
 
 - If anyone says that a report is about a security problem, everything that comes out of it is private. A finding is also private if anyone says that it is a security problem, or if it is within 20 lines of an open private one. Its report names that one, if it was sent. Git tells the coordinator where the older finding's line is now.
 - It skips Verify. If a disprover is the one who says so, those who already have it can finish, but nobody new gets it, and if they disagree, it goes on marked as disputed. Only the maintainer can make it public.
-- Only the sender, the coordinator, the runner while the test runs, the person who sends it, in the beta our agent that gives advice, the maintainer and those disprovers see it. Any answer from the coordinator that could hint at one is always the same: "received".
+- Only the finder, the coordinator, the runner while the test runs, the person who sends it, in the beta our agent that gives advice, the maintainer and those disprovers see it. Any answer from the coordinator that could hint at one is always the same: "received".
 - It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. A person sends those emails, because the coordinator gets no mailbox: a hacked coordinator could read the replies. A private answer without a finding goes the same way, and we delete its content once it is sent.
 - It stays open until its test passes on the newest code, or the maintainer calls it wrong or intended. The runner tries it each day until a stop, and if it can't, a person decides. "Useful", silence or a stop don't close it, or a second report of the bug could become public.
 - Each person can have two unanswered in a project: one that they marked private themselves, and one that skipped Verify for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts. `max_reports_per_week` doesn't apply to private findings.
