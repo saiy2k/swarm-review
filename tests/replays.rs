@@ -154,7 +154,7 @@ fn findings_that_are_refused() {
     };
 
     check(&good.to_string(), "the patch isn't a file, or is empty");
-    // The form is checked before Docker starts.
+    // The format is checked before Docker starts.
     assert_eq!(
         answer(&["check", "no-such-image", path]),
         "refused: the patch isn't a file, or is empty"
@@ -296,7 +296,7 @@ fn findings_that_are_refused() {
     );
 }
 
-/// The example in finding.schema.json passes the form check, which then asks for the patch.
+/// The example in finding.schema.json passes the format check, which then asks for the patch.
 #[test]
 fn example_in_schema() {
     let schema: Value = serde_json::from_slice(&fs::read("finding.schema.json").unwrap()).unwrap();
@@ -366,7 +366,7 @@ fn fixes() {
         assert_eq!(answer(&["check", image, path]), expected);
     }
 
-    // The form check refuses this fix, but `reproduce` can still get one that it can't apply.
+    // The format check refuses this fix, but `reproduce` can still get one that it can't apply.
     let patch = format!("{path}/test.patch");
     let fix = format!("{path}/fix.patch");
     let text = |field: &str| json[field].as_str().unwrap();

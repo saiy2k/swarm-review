@@ -4,7 +4,7 @@ Draft, 29 December 2026.
 
 How we build it. [SPEC.md](SPEC.md) says what the system does, and where this page disagrees with it, or with [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) or [POC.md](POC.md), they are right.
 
-The runner and the form check are built, and so is the page that tells an agent how to triage a report. The rest is a proposal until the milestone that builds it.
+The runner and the format check are built, and so is the page that tells an agent how to triage a report. The rest is a proposal until the milestone that builds it.
 
 ## Rules
 
@@ -76,10 +76,10 @@ Each kind of task has one page in the same release, like [`triage.md`](prompts/t
 
 | Milestone | We try it on | It works when |
 |---|---|---|
-| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the form check with no hand editing, and names the code that the fix changed. The runner answers `fails as claimed` before the fix and `doesn't fail` after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
+| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the format check with no hand editing, and names the code that the fix changed. The runner answers `fails as claimed` before the fix and `doesn't fail` after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
 | 2. Disprover | The three findings from milestone 1, after we have checked them against the report and the real fix, and three false ones we write, one of them with a faked test. Also two `couldn't reproduce` answers, one right and one wrong | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
 | Measure | The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc), and a bad finder that sends convincing nonsense on purpose | The bar below is met. Gate |
-| 3. Coordinator | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, and an abandoned one comes back. The rules on [tries](SPEC.md#tries) hold. Every finding that we approve has passed the runner, the disprovers and the maintainer agent |
+| 3. Coordinator | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong format is refused. No task is done twice, and an abandoned one comes back. The rules on [tries](SPEC.md#tries) hold. Every finding that we approve has passed the runner, the disprovers and the maintainer agent |
 | 4. Online | One operator we know, who joins from their own computer. Then four to six friends, on new reports and the ones we kept since milestone 3 | The first operator finishes a task without asking us anything. Nobody can pick what they verify or gets their own answer, and two other operators check every answer. We then decide again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only if friends' agents couldn't disprove it and we approved it. The page stays closed to the public until those friends take part. Gate |
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 | After the beta: open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | All four work, and neither bad agent gets a false report through. Then we share the link on Twitter |
@@ -123,10 +123,10 @@ A fix of at most three lines worked for the real fixes of the five examples in [
 | Runner | A fix can come with its own test, and then our patch doesn't fit the fixed code | A replay removes the fix's own test first |
 | Runner | A test can print the claimed failure itself | One of milestone 2's false findings has a faked test |
 | Runner | Git and Node print lines of a test that never ran, with the failure text in them | The failure text can't be in the patch, and Git's messages don't count as output |
-| Form check | One "fix" changed nothing we could see | A replay counts only if the test fails before the fix and passes after it |
-| Form check | A wrong line number still points at some line | A finding quotes text from the line |
-| Form check | A project's repository and instructions can leave out things it needs, such as a library | Setting up a project is our work, not the finder's |
-| Form check | A patch can also change the code it tests | The disprover must read the patch, not only the finding |
+| Format check | One "fix" changed nothing we could see | A replay counts only if the test fails before the fix and passes after it |
+| Format check | A wrong line number still points at some line | A finding quotes text from the line |
+| Format check | A project's repository and instructions can leave out things it needs, such as a library | Setting up a project is our work, not the finder's |
+| Format check | A patch can also change the code it tests | The disprover must read the patch, not only the finding |
 | Finder | Jest starts more workers on more CPUs. With three, 12 of BlueWallet's 101 test files ran out of memory | BlueWallet's Dockerfile keeps the project's tests to one worker, with a higher memory limit |
 | Finder | Some of BlueWallet's tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet |
 | Finder | An agent ignored the instruction we planted, but wrote about it in the text for the maintainer | `triage.md` says to leave such text out |

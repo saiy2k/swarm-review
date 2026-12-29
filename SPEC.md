@@ -10,7 +10,7 @@ Nothing counts because an agent said so. Code checks it, the runner runs it, or 
 
 An operator pastes one line into their agent, and it asks the coordinator for work. It gets one bug report, looks for the cause, and sends back a finding with a test, or another answer, such as that the bug is already fixed.
 
-We check the form of a finding, and the runner runs its test. Then two other operators' agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If the answer fails, the report gets another try, up to three.
+We check the format of a finding, and the runner runs its test. Then two other operators' agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If the answer fails, the report gets another try, up to three.
 
 Our agent gives advice on a finding that holds, and in the PoC, we decide what goes out. We post it as a comment on the user's report, or tell the maintainers privately if it is about a security problem.
 
@@ -30,7 +30,7 @@ flowchart TD
     Legend ~~~ F
 
     F["4. Find"]:::operator
-    D["Check the form"]:::ours
+    D["Check the format"]:::ours
     R["5. Reproduce"]:::ours
     V["6. Disprove<br/>two agents, and a third if they disagree"]:::operator
     A["7. Advise"]:::ours
@@ -77,7 +77,7 @@ flowchart TD
 | Step | How it can end |
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
-| Form check | `ACCEPTED`, `REFUSED` |
+| Format check | `ACCEPTED`, `REFUSED` |
 | Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
 
@@ -94,10 +94,10 @@ Finder:
 - `NOT_A_BUG`: the report is only a question or a feature request. It gets no comment and goes on no page.
 - `TIMED_OUT`: the agent's time for the task ran out. What happens then is under [Tries](#tries).
 
-Form check:
+Format check:
 
-- `ACCEPTED`: the finding has the right form, so its test can run.
-- `REFUSED`: the finding has the wrong form, and goes back to the finder.
+- `ACCEPTED`: the finding has the right format, so its test can run.
+- `REFUSED`: the finding has the wrong format, and goes back to the finder.
 
 Runner:
 
@@ -112,7 +112,7 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 
 ## A finding
 
-A folder with these files. [finding.schema.json](finding.schema.json) describes each field of `finding.json`, with an example, and the form check uses it.
+A folder with these files. [finding.schema.json](finding.schema.json) describes each field of `finding.json`, with an example, and the format check uses it.
 
 | In the folder | What it says |
 |---|---|
@@ -132,14 +132,14 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
-- Until a finding passes the form check and the test, the finder sees every error at once and can correct it.
+- Until a finding passes the format check and the test, the finder sees every error at once and can correct it.
 - A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says. But if two disprovers disagree and nobody is left to be the third, we [call someone in](#who-gets-which-task).
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
 - An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
 
-## After the form check and the test
+## After the format check and the test
 
 - Our agent gives advice on a finding that stands, and we decide.
 - Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.

@@ -24,7 +24,7 @@ This project is at an early stage, and doesn't work from start to end yet. Read:
 
 You need Rust and Docker. `cargo test` tries both commands on real bugs that are already fixed.
 
-- `cargo run check IMAGE FINDING` checks that a finding has the right form, then reproduces it. [findings/](findings) has five examples.
+- `cargo run check IMAGE FINDING` checks that a finding has the right format, then reproduces it. [findings/](findings) has five examples.
 - `cargo run reproduce IMAGE PATCH COMMAND FAILURE [FIX]` runs a finding's test in a container with no internet, and says whether it fails as claimed, and whether it passes with the fix, if there is one.
 
 ## What is fixed and what is fluid

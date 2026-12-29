@@ -5,7 +5,7 @@ use std::{env, path::Path, process::ExitCode};
 
 const USAGE: &str = "\
 swarm-review check IMAGE FINDING
-    Check that a finding has the right form, then reproduce it.
+    Check that a finding has the right format, then reproduce it.
 swarm-review reproduce IMAGE PATCH COMMAND FAILURE [FIX]
     Run one finding's test in a container with no internet, and say whether it fails as claimed.
     If it does, run it once more with the patch FIX, and say whether it passes.

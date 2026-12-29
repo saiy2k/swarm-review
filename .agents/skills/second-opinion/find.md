@@ -14,7 +14,7 @@ Judge the change against `VISION.md`, `ARCHITECTURE.md`, `POC.md` and `ROADMAP.m
 
 A critical or major finding needs steps that happen in use. Leave out a finding whose steps you cannot give. No findings is a valid result.
 
-Report each one in this form, worst first, and end with the line `END-OF-REVIEW`:
+Report each one in this format, worst first, and end with the line `END-OF-REVIEW`:
 
 ```
 ### <number>. <severity>: <the defect, in one sentence>
