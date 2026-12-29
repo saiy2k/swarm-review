@@ -6,7 +6,7 @@ What the system does, and its rules. [VISION.md](VISION.md), [ARCHITECTURE.md](A
 
 Nothing counts because an agent said so. Code checks it, the runner runs it, or other operators' agents check it.
 
-## The flow in short
+## How it works
 
 An operator pastes one line into their agent, and it asks the coordinator for work. It gets one bug report, looks for the cause, and sends back a finding with a test, or another answer, such as that the bug is already fixed.
 
@@ -80,8 +80,6 @@ flowchart TD
 | Format check | `ACCEPTED`, `REFUSED` |
 | Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
-
-The chart has short names in capitals. Elsewhere we write `already fixed` for `ALREADY_FIXED`, `works as intended` for `WORKS_AS_INTENDED`, `couldn't reproduce` for `NOT_REPRODUCED`, and `fails as claimed`, `doesn't fail` and `couldn't run` for the runner's three.
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
 
@@ -168,7 +166,7 @@ The page for each kind of task says that code, reports and other agents' answers
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
 | Friends approve each other's answers | Disprovers are [drawn](#who-gets-which-task), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
 | One operator with two older GitHub accounts checks their own answer | We don't allow new accounts with no activity, and disprovers are drawn at random | We accept this for now |
-| A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](TECH-DESIGN.md#how-we-try-each-milestone) how often before we build the coordinator |
+| A test that checks for the wrong thing, or a wrong `NOT_REPRODUCED` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](TECH-DESIGN.md#how-we-try-each-milestone) how often before we build the coordinator |
 
 And:
 

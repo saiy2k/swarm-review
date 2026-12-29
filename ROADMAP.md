@@ -11,7 +11,7 @@ We build one small piece, try it on a real project, and only then start the next
 | Before 1 | The [runner](GLOSSARY.md), and the check that a finding has the right format | Done |
 | 1. Finder | `JOIN.md` for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Started |
 | 2. Disprover | The same for a [disprover](GLOSSARY.md). It gets right answers and wrong ones | |
-| Measure | The other answers, such as `already fixed`, for both agents. Then, before we build the coordinator, we run both on 25 old BlueWallet reports and count the mistakes. 12 are real bugs. The other 13 are not: 3 are `already fixed`, 4 are `works as intended`, 3 are `couldn't reproduce`, and 3 are feature requests or questions. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. The list of reports and their right answers is not in this repository, so that the agents can't see it | Reports picked |
+| Measure | The other answers, such as `ALREADY_FIXED`, for both agents. Then, before we build the coordinator, we run both on 25 old BlueWallet reports and count the mistakes. 12 are real bugs. The other 13 are not: 3 are `ALREADY_FIXED`, 4 are `WORKS_AS_INTENDED`, 3 are `NOT_REPRODUCED`, and 3 are feature requests or questions. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. The list of reports and their right answers is not in this repository, so that the agents can't see it | Reports picked |
 | 3. Coordinator | A coordinator with a database, which gives both agents their work on BlueWallet's open issues | |
 | 4. Online | The coordinator and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with them. We also build the page on our site for approved answers without a finding | |
 
@@ -65,7 +65,7 @@ flowchart TD
 Small things that don't need a milestone of their own:
 
 - Write the script that makes a release. It puts `finding.schema.json` into that release's `triage.md`, so that an agent reads one prompt.
-- Run a project's own tests once more if they fail, before we say "couldn't run". BlueWallet's failed in one of 20 runs, and passed when we ran them again.
-- Say "couldn't run" instead of "refused" if Docker fails during the format check.
+- Run a project's own tests once more if they fail, before we say `COULDNT_RUN`. BlueWallet's failed in one of 20 runs, and passed when we ran them again.
+- Say `COULDNT_RUN` instead of `REFUSED` if Docker fails during the format check.
 - Let an agent run its own test on the operator's computer, if the operator agrees, in a container with no internet and no root access.
 - Save videos attached to a report as a few still pictures, once the finder gets the pictures.

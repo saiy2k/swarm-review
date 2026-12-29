@@ -10,7 +10,7 @@ swarm-review reproduce IMAGE PATCH COMMAND FAILURE [FIX]
     Run one finding's test in a container with no internet, and say whether it fails as claimed.
     If it does, run it once more with the patch FIX, and say whether it passes.
 
-The arguments must be UTF-8. The last line is the answer: \"fails as claimed\", which can go on to say whether it passes with the fix, \"doesn't fail\", \"couldn't run\", or \"refused: \" and the reason.
+The arguments must be UTF-8. The last line is the answer: FAILS_AS_CLAIMED, which can go on to say whether it passes with the fix, DOESNT_FAIL, COULDNT_RUN, or REFUSED with the reason.
 TIMEOUT is the limit in seconds, 300 unless set. 0 means no limit.";
 
 fn main() -> ExitCode {

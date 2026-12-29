@@ -20,7 +20,7 @@ const KEPT: usize = 1_000_000;
 
 /// The reason can quote the finding, so it is kept on one line.
 pub fn refused(reason: &str) -> Box<dyn Error> {
-    format!("refused: {}", reason.replace(char::is_control, " ")).into()
+    format!("REFUSED: {}", reason.replace(char::is_control, " ")).into()
 }
 
 pub fn check_patch(patch: &Path) -> Result<()> {
@@ -68,7 +68,7 @@ pub fn reproduce(
         io::stdout().write_all(&output)?;
         if code != 0 {
             println!("The project's own tests fail, so a new failure proves nothing.");
-            return Ok("couldn't run");
+            return Ok("COULDNT_RUN");
         }
     }
 
@@ -79,12 +79,12 @@ pub fn reproduce(
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     let answer = match code {
-        0 => "doesn't fail",
-        _ if stopped(code) => "couldn't run",
-        _ if contains(&output, failure) => "fails as claimed",
-        _ => "couldn't run",
+        0 => "DOESNT_FAIL",
+        _ if stopped(code) => "COULDNT_RUN",
+        _ if contains(&output, failure) => "FAILS_AS_CLAIMED",
+        _ => "COULDNT_RUN",
     };
-    let Some(fix) = fix.filter(|_| answer == "fails as claimed") else {
+    let Some(fix) = fix.filter(|_| answer == "FAILS_AS_CLAIMED") else {
         return Ok(answer);
     };
 
@@ -95,9 +95,9 @@ pub fn reproduce(
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     Ok(match code {
-        0 => "fails as claimed, and passes with the fix",
-        _ if stopped(code) => "fails as claimed, but couldn't run with the fix",
-        _ => "fails as claimed, but doesn't pass with the fix",
+        0 => "FAILS_AS_CLAIMED, and passes with the fix",
+        _ if stopped(code) => "FAILS_AS_CLAIMED, but couldn't run with the fix",
+        _ => "FAILS_AS_CLAIMED, but doesn't pass with the fix",
     })
 }
 

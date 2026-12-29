@@ -114,9 +114,9 @@ fn findings_before_and_after_their_fix() {
         build(&before, project, text("commit"));
         build(&after, project, fix);
         let expected = if name == "embit-extra-space" {
-            "fails as claimed, and passes with the fix"
+            "FAILS_AS_CLAIMED, and passes with the fix"
         } else {
-            "fails as claimed"
+            "FAILS_AS_CLAIMED"
         };
         assert_eq!(
             answer(&["check", &before, &format!("findings/{name}")]),
@@ -131,7 +131,7 @@ fn findings_before_and_after_their_fix() {
                 text("command"),
                 text("failure")
             ]),
-            "doesn't fail"
+            "DOESNT_FAIL"
         );
     }
 }
@@ -149,7 +149,7 @@ fn findings_that_are_refused() {
         fs::write(bad.join("finding.json"), json).unwrap();
         assert_eq!(
             answer(&["check", image, path]),
-            format!("refused: {reason}")
+            format!("REFUSED: {reason}")
         );
     };
 
@@ -157,7 +157,7 @@ fn findings_that_are_refused() {
     // The format is checked before Docker starts.
     assert_eq!(
         answer(&["check", "no-such-image", path]),
-        "refused: the patch isn't a file, or is empty"
+        "REFUSED: the patch isn't a file, or is empty"
     );
     fs::create_dir(bad.join("test.patch")).unwrap();
     check(&good.to_string(), "the patch isn't a file, or is empty");
@@ -199,8 +199,8 @@ fn findings_that_are_refused() {
         ),
         (
             "code",
-            json!("x\nfails as claimed"),
-            "line 13 of src/embit/bip39.py doesn't say: x fails as claimed",
+            json!("x\nFAILS_AS_CLAIMED"),
+            "line 13 of src/embit/bip39.py doesn't say: x FAILS_AS_CLAIMED",
         ),
         ("failure", json!("\0 "), &format!("failure: {NOT_TEXT}")),
         (
@@ -308,7 +308,7 @@ fn example_in_schema() {
     .unwrap();
     assert_eq!(
         answer(&["check", "no-such-image", folder.0.to_str().unwrap()]),
-        "refused: the patch isn't a file, or is empty"
+        "REFUSED: the patch isn't a file, or is empty"
     );
 }
 
@@ -335,31 +335,31 @@ fn fixes() {
     for (fix, expected) in [
         (
             String::new(),
-            "refused: the patch isn't a file, or is empty".into(),
+            "REFUSED: the patch isn't a file, or is empty".into(),
         ),
         (
             "not a patch\n".into(),
-            "refused: the fix isn't a patch for this code".into(),
+            "REFUSED: the fix isn't a patch for this code".into(),
         ),
         (
             good.replace("Jimmy", "Another"),
-            "refused: the fix isn't a patch for this code".into(),
+            "REFUSED: the fix isn't a patch for this code".into(),
         ),
         (
             long,
-            "refused: the fix adds or removes more than three lines".into(),
+            "REFUSED: the fix adds or removes more than three lines".into(),
         ),
         (
             "--- a/src/embit/bip32.py\n+++ b/src/embit/bip32.py\n@@ -1,4 +1,3 @@\n-from . import ec\n from .base import EmbitKey, EmbitError\n from .misc import copy, const, secp256k1\n from .networks import NETWORKS\n".into(),
-            format!("refused: the fix changes src/embit/bip32.py, not only {file}"),
+            format!("REFUSED: the fix changes src/embit/bip32.py, not only {file}"),
         ),
         (
             good.replace("split(\" \")", "split( )"),
-            "fails as claimed, but doesn't pass with the fix".into(),
+            "FAILS_AS_CLAIMED, but doesn't pass with the fix".into(),
         ),
         (
             good.clone(),
-            "fails as claimed, and passes with the fix".into(),
+            "FAILS_AS_CLAIMED, and passes with the fix".into(),
         ),
     ] {
         write("fix.patch", &fix);
@@ -375,10 +375,10 @@ fn fixes() {
     write("fix.patch", &good.replace("Jimmy", "Another"));
     assert_eq!(
         reproduce(),
-        "fails as claimed, but couldn't run with the fix"
+        "FAILS_AS_CLAIMED, but couldn't run with the fix"
     );
     write("fix.patch", "");
-    assert_eq!(reproduce(), "refused: the patch isn't a file, or is empty");
+    assert_eq!(reproduce(), "REFUSED: the patch isn't a file, or is empty");
 
     // The test has the same line as the code, and would pass if the fix changed it there.
     let inline = "inline-test";
@@ -398,13 +398,13 @@ fn fixes() {
     let command = "pytest -q --no-cov add.py";
     assert_eq!(
         answer(&["reproduce", inline, &patch, command, "assert 3 == 4", &fix]),
-        "fails as claimed, but doesn't pass with the fix"
+        "FAILS_AS_CLAIMED, but doesn't pass with the fix"
     );
     json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
     write("finding.json", &json.to_string());
     assert_eq!(
         answer(&["check", inline, path]),
-        "refused: the fix and the test are too close together in add.py"
+        "REFUSED: the fix and the test are too close together in add.py"
     );
     write("test.patch", &read("test.patch"));
     write("fix.patch", &good);
@@ -417,7 +417,7 @@ fn fixes() {
     );
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
-        format!("refused: the fix changes {file}, which isn't upstream's")
+        format!("REFUSED: the fix changes {file}, which isn't upstream's")
     );
     // It changes the finding's own test, which isn't in the project's repository either.
     write(
@@ -426,7 +426,7 @@ fn fixes() {
     );
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
-        "refused: the fix isn't a patch for this code"
+        "REFUSED: the fix isn't a patch for this code"
     );
     write(
         "fix.patch",
@@ -434,12 +434,12 @@ fn fixes() {
     );
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
-        "refused: the fix does more than change lines"
+        "REFUSED: the fix does more than change lines"
     );
     write("fix.patch", &good.replace("src/", "copy/"));
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
-        "fails as claimed, and passes with the fix"
+        "FAILS_AS_CLAIMED, and passes with the fix"
     );
 }
 
@@ -460,7 +460,7 @@ fn finding_from_windows() {
     fs::copy(patch, folder.join("test.patch")).unwrap();
     assert_eq!(
         answer(&["check", image, folder.to_str().unwrap()]),
-        "fails as claimed"
+        "FAILS_AS_CLAIMED"
     );
 }
 
@@ -478,7 +478,7 @@ fn own_tests_that_fail() {
     );
     assert_eq!(
         answer(&["check", "own-tests-fail", "findings/embit-extra-space"]),
-        "couldn't run"
+        "COULDNT_RUN"
     );
 }
 
@@ -499,7 +499,7 @@ fn empty_settings_count_as_not_set() {
     assert!(
         output
             .stdout
-            .ends_with(b"fails as claimed, and passes with the fix\n")
+            .ends_with(b"FAILS_AS_CLAIMED, and passes with the fix\n")
     );
 }
 
@@ -557,47 +557,44 @@ fn extra_comma() {
         |expected: &str, command: &str| try_it(expected, "comma-before", "check", command, comma);
 
     let test = "node check-es2015.js";
-    before("fails as claimed", test);
-    try_it("doesn't fail", "comma-after", "check", test, comma);
-    try_it("couldn't run", "comma-before", "broken", test, comma);
+    before("FAILS_AS_CLAIMED", test);
+    try_it("DOESNT_FAIL", "comma-after", "check", test, comma);
+    try_it("COULDNT_RUN", "comma-before", "broken", test, comma);
     try_it(
-        "refused: the patch contains the failure text",
+        "REFUSED: the patch contains the failure text",
         "comma-before",
         "quote",
         "node missing.js",
         comma,
     );
     try_it(
-        "couldn't run",
+        "COULDNT_RUN",
         "comma-before",
         "quote",
         "node missing.js",
         "adds whitespace errors",
     );
     before(
-        "couldn't run",
+        "COULDNT_RUN",
         "echo '}' >>check-es2015.js; node check-es2015.js",
     );
-    before(
-        "couldn't run",
-        "rm -r ../node_modules; node check-es2015.js",
-    );
+    before("COULDNT_RUN", "rm -r ../node_modules; node check-es2015.js");
     // With internet access, this one would pass.
     before(
-        "couldn't run",
+        "COULDNT_RUN",
         "git ls-remote https://github.com/cryobrick/compass",
     );
-    before("couldn't run", "node check-es2015.js; kill 1; sleep 9");
+    before("COULDNT_RUN", "node check-es2015.js; kill 1; sleep 9");
     before(
-        "fails as claimed",
+        "FAILS_AS_CLAIMED",
         "yes | head -c 1100000; node check-es2015.js",
     );
     before(
-        "fails as claimed",
+        "FAILS_AS_CLAIMED",
         "for i in $(seq 400); do (true &); done; node check-es2015.js",
     );
     try_it(
-        "fails as claimed",
+        "FAILS_AS_CLAIMED",
         "comma-before",
         "check",
         "echo it broke; exit 1",
@@ -606,7 +603,7 @@ fn extra_comma() {
     // The second line alone is in the patch. That is fine, because the text is compared as a whole.
     let streams = "echo checking home.js; echo 'NOT ES2015: ' >&2; echo; echo >&2; exit 1";
     try_it(
-        "fails as claimed",
+        "FAILS_AS_CLAIMED",
         "comma-before",
         "check",
         streams,
@@ -624,5 +621,5 @@ fn extra_comma() {
         .args(["kill -STOP $PPID; while :; do :; done", comma])
         .output()
         .unwrap();
-    assert!(output.stdout.ends_with(b"couldn't run\n"));
+    assert!(output.stdout.ends_with(b"COULDNT_RUN\n"));
 }
