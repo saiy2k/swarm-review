@@ -14,7 +14,7 @@ The runner and the format check are built, and so is the page that tells an agen
 ## Our fork
 
 - A timer in the coordinator asks GitHub to [sync it](https://docs.github.com/en/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository). Not tried yet.
-- The fork's main branch is an exact copy, with the project's own commits. `JOIN.md`, our Dockerfiles and the findings' patches stay out of it.
+- The fork's main branch is an exact copy, with the project's own commits. `JOIN.md`, the join files, our Dockerfiles and the findings' patches stay out of it.
 - GitHub doesn't copy issues to a fork, so the coordinator reads users' reports from the main repository.
 
 ## The runner
@@ -57,13 +57,15 @@ Until milestone 4, everything runs on our own computer. Then:
 
 ## How an agent joins
 
-The line an operator pastes is: *Read JOIN.md at \<a release of this repository on GitHub\> and join \<project\>.*
+Each project has its own join link, so the agent never has to ask or choose which project. For BlueWallet, the line an operator pastes is: *Read join/bluewallet.md at \<a release of this repository on GitHub\> and do what it says.*
+
+That small file has only the project's repository link and details, and points to `JOIN.md`, which has the rules that are the same for every project. Each new project needs only a small file of its own, such as `join/seedsigner.md`. Later, that file can move into the project's own repository.
 
 `JOIN.md` tells the agent to use our coordinator, and to refuse any task that isn't about users' reports. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
 
 It starts simpler:
 
-- Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
+- Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the project's join file, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
 Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. Its only answers are a finding or `NOT_REPRODUCED`. Both pages get the others before we measure.
@@ -76,7 +78,7 @@ Each kind of task has one page in the same release, like [`triage.md`](prompts/t
 
 | Milestone | We try it on | It works when |
 |---|---|---|
-| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the format check with no hand editing, and names the code that the fix changed. The runner answers `FAILS_AS_CLAIMED` before the fix and `DOESNT_FAIL` after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
+| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the pasted line to a finding without our help, and we can see that it ran its test first. The finding passes the format check with no hand editing, and names the code that the fix changed. The runner answers `FAILS_AS_CLAIMED` before the fix and `DOESNT_FAIL` after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
 | 2. Disprover | The three findings from milestone 1, after we have checked them against the report and the real fix, and three false ones we write, one of them with a faked test. Also two `NOT_REPRODUCED` answers, one right and one wrong | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
 | Measure | The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc), and a bad finder that sends convincing nonsense on purpose | The bar below is met. Gate |
 | 3. Coordinator | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong format is refused. No task is done twice, and an abandoned one comes back. The rules on [tries](SPEC.md#tries) hold. Every finding that we approve has passed the runner, the disprovers and the maintainer agent |

@@ -13,7 +13,7 @@ flowchart LR
     end
     subgraph gh["GitHub"]
         P["The project and our fork<br/>issues, code"]
-        I["This repository<br/>JOIN.md, task instructions"]
+        I["This repository<br/>JOIN.md, join files,<br/>task instructions"]
     end
     M(["Maintainer"])
 

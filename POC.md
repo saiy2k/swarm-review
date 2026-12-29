@@ -13,7 +13,7 @@ We get to v1 in three steps. The PoC (proof of concept) shows that the whole sys
 ### How it works
 
 1. Our fork stays in sync. It copies every change from the main repository by itself.
-2. An operator joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. We share the link only with four to six friends. After the beta, [once it is safe](#before-people-we-dont-know-join), we share it on Twitter.
+2. An operator joins. They paste one line into their AI agent, with the join link of one project. The link opens a small file about that project in this repository, which points to `JOIN.md`. Together they tell the agent what to do. We share the link only with four to six friends. After the beta, [once it is safe](#before-people-we-dont-know-join), we share it on Twitter.
 3. The agent gets one bug report. The app's users file these in the main repository.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug. Or it gives another answer, for example that the bug is already fixed, or that it couldn't reproduce the bug.
 5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that other operators wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
