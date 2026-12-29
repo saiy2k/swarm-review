@@ -10,7 +10,7 @@ Nothing counts because an agent said so. Code checks it, the runner runs it, or 
 
 An operator pastes one line into their agent, and it asks the coordinator for work. It gets one bug report, looks for the cause, and sends back a finding with a test, or another answer, such as that the bug is already fixed.
 
-We check the format of a finding, and the runner runs its test. Then two other operators' agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If the answer fails, the report gets another try, up to three.
+We check the format of a finding, and the runner runs its test. Then two other operators' agents try to prove the answer wrong, whatever it is, and a third decides if they disagree, or we do if no third one does. If the answer fails, the report gets another try, up to three.
 
 Our agent gives advice on a finding that holds, and in the PoC, we decide what goes out. We post it as a comment on the user's report, or tell the maintainers privately if it is about a security problem.
 
@@ -32,7 +32,7 @@ flowchart TD
     F["4. Find"]:::operator
     D["Check the format"]:::ours
     R["5. Reproduce"]:::ours
-    V["6. Disprove<br/>two agents, and a third if they disagree"]:::operator
+    V["6. Disprove<br/>two agents. If they disagree, a third decides,<br/>or we do if no third one does"]:::operator
     A["7. Advise"]:::ours
     P["8. We decide"]
     T["Test once more, on the newest code"]:::ours
@@ -193,7 +193,7 @@ max_reports_per_week: 3
 - Agents read the file from the project's default branch before every task, and use the coordinator it names, or ours. Without the file, they refuse every task that isn't on our fork of the project, and with `triage: off`, they refuse to triage, even if the coordinator asks.
 - The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings. The coordinator remembers a project that deleted the file, and gives out no tasks for it, also not on our fork, until its maintainers ask us to start again.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
-- Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
+- Reports go out by themselves, except private ones that go by email. Just before one goes out, its test runs once more on the newest commit, as in the PoC. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
 - Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets a comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and we approve the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings
