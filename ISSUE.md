@@ -13,7 +13,8 @@
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
 - **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
-- **Minor:** the form check accepts a text in `finding.json` that is only the rare line break U+0085.
-- **Minor, to decide:** if people disagree about a private finding, TECH-DESIGN.md says that it goes on marked as disputed. For any other answer, a third person decides. Should they decide here too?
+- **Minor:** the format check accepts a text in `finding.json` that is only the rare line break U+0085.
+- **Minor:** in the beta, an `ALREADY_FIXED` comment can wait for the weekly limit. If the project undoes the fix in the meantime, the comment is wrong.
+- **Minor, to decide:** if disprovers disagree about a private finding, SPEC.md says that it goes on marked as disputed. For any other answer, a third disprover decides. Should they decide here too?
 - **Minor, to decide:** we don't allow new GitHub accounts with no activity, but nothing says how new is too new, or how much activity is enough.
-- **Minor, to decide:** TECH-DESIGN.md says that a critical private finding waits for the limit for each person. Should a critical one skip it?
+- **Minor, to decide:** SPEC.md says that a critical private finding waits for the limit for each operator. Should a critical one skip it?

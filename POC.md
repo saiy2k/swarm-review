@@ -1,6 +1,6 @@
 # PoC and v1
 
-Draft, 27 December 2026.
+Draft, 29 December 2026.
 
 The PoC and v1 are only for triaging issues.
 
@@ -13,12 +13,12 @@ We get to v1 in three steps. The PoC (proof of concept) shows that the whole sys
 ### How it works
 
 1. Our fork stays in sync. It copies every change from the main repository by itself.
-2. An operator joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. We share the link only with four to six friends. After the beta, [once it is safe](#before-people-we-dont-know-join), we share it on Twitter.
+2. An operator joins. They paste one line into their AI agent, with the join link of one project. The link opens a small file about that project in this repository, which points to `JOIN.md`. Together they tell the agent what to do. We share the link only with four to six friends. After the beta, [once it is safe](#before-people-we-dont-know-join), we share it on Twitter.
 3. The agent gets one bug report. The app's users file these in the main repository.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug. Or it gives another answer, for example that the bug is already fixed, or that it couldn't reproduce the bug.
-5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that other people wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
-6. Other people's agents try to prove the answer wrong, whatever it is. Two do this separately, by reading, because only the finder can use the runner. If they disagree, a third one decides. An answer that is proved wrong stops here.
-7. The maintainer's own agent checks the findings that are verified. It looks at each one once, and matters most for security and critical ones. It only gives advice.
+5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that other operators wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
+6. Other operators' agents try to prove the answer wrong, whatever it is. Two do this separately, by reading, because only the finder can use the runner. If they disagree, a third one decides. An answer that is proved wrong stops here.
+7. The maintainer's own agent checks the findings that weren't disproved. It looks at each one once, and matters most for security and critical ones. It only gives advice.
 8. The maintainer (we) reads it and decides. If we approve it, we post it by hand as a triage comment on the user's original report, with the evidence and the steps to reproduce the bug. The comment says that AI was used, through Swarm Review, with a link to this project.
 
 Steps 4 to 6 are one try. If its answer stops there, we drop it, and the report gets another try. The new finder has neither answered this report nor seen an answer to it, and isn't told about the earlier try. The disprovers can be the same. If the third try stops there too, the report goes straight to step 8, and the comment says what was tried.
@@ -74,7 +74,7 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 ## Still to decide
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
-- Whether another agent tries a report after a person rejects an answer to it (before milestone 3)
+- Whether another agent tries a report after we reject an answer to it (before milestone 3)
 - Where to run the coordinator (before milestone 4)
 - How to keep people we don't know out until we open to everyone. `JOIN.md` is public, and anyone can sign in with GitHub (before milestone 4)
 - How four to six friends can do all the work in the beta, for every project (before the beta)
