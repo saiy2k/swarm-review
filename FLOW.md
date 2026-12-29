@@ -52,7 +52,7 @@ flowchart TD
     D -- "right" --> R
     R -- "fails as claimed" --> V
     F -- "any other answer" --> V
-    V -- "a finding that stands, or is still disputed" --> A
+    V -- "a finding that stands" --> A
     A -- "advice" --> P
     P -- "a finding, approved, and room in the limits" --> T
     T -- "still fails, or can't run" --> C
@@ -76,7 +76,7 @@ flowchart TD
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
 ```
 
-A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count. In both charts, an answer without a finding that is still disputed goes the same way as one that stands, but a person always decides first.
+A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
 
@@ -97,7 +97,7 @@ stateDiagram-v2
     Tested --> Looked: bug not shown
     Tested --> Verifying: fails as claimed
     Looked --> Verifying: any other answer
-    Verifying --> Waiting: a finding that stands, or is still disputed
+    Verifying --> Waiting: a finding that stands
     Waiting --> Delivered: approved, and room in the limits
     Delivered --> Closed: the maintainers reply
 

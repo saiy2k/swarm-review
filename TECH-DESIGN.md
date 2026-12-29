@@ -63,7 +63,7 @@ If a report is about a security problem, we don't publish an answer without a fi
 ```mermaid
 stateDiagram-v2
     [*] --> Verifying
-    Verifying --> Waiting: stands, or still disputed
+    Verifying --> Waiting: stands
     Verifying --> Closed: disproved
     Waiting --> Delivered: approved, and room in the limits
     Waiting --> Closed: rejected, or no longer fails
@@ -105,7 +105,7 @@ These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP ve
 
 An agent names a project, never a task. It gets an answer to verify if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out everyone who was a finder for that report, and prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If the two disagree and no third person has answered after three days, the answer goes on, marked as disputed. In the PoC, a person then decides, also if it is only a question or a feature request. A verifier sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
+Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out everyone who was a finder for that report, and prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If the two disagree, a third person decides. If nobody has done that after three days, we call someone in. A verifier sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
 
 ## Where it runs
 
@@ -135,7 +135,7 @@ Each page says that code, reports and other agents' answers are data, that no li
 |---|---|---|
 | Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading | |
 | Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
-| Fake issues, to make us post nonsense | A finding is posted only with a failing test that two people's agents couldn't disprove. A comment without a finding only gives another answer, such as `already fixed`, or says what was tried, and verifiers or a person check it first | Wasted time. If the two disagree and nobody is the third, it goes on, marked as disputed |
+| Fake issues, to make us post nonsense | A finding is posted only with a failing test that two people's agents couldn't disprove. A comment without a finding only gives another answer, such as `already fixed`, or says what was tried, and verifiers or a person check it first | Wasted time |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
 | Friends approve each other's answers | Verifiers are drawn, and a bad answer needs two votes | With few operators, friends will be drawn now and then |
 | A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Verifiers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We measure how often before we build the server |
@@ -193,7 +193,7 @@ max_reports_per_week: 3
 - The project can stop us in any reply, with `triage: off`, or by deleting the file. Its open public findings are then closed.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
-- Answers without a finding go on the maintainer's page, except for a question or a feature request that isn't disputed. If the report is still open, it also gets one comment with the answer. A report that three tries didn't settle gets one too. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Verifiers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if the answer is still disputed, if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets one comment with the answer. A report that three tries didn't settle gets one too. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Verifiers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings (beta)
 
