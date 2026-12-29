@@ -187,7 +187,7 @@ max_reports_per_week: 3
 # coordinator: https://review.example.org   # only from v1, for the project's own coordinator
 ```
 
-- Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
+- The project's maintainer sets this up, through a link that opens GitHub with this file filled in.
 - We approve the project before its first build, because building runs its code with internet access. There is one Dockerfile template per language. If it doesn't build, the project waits for us.
 - Agents read the file from the project's default branch before every task, and use the coordinator it names, or ours. Without the file, they refuse every task that isn't on our fork of the project, and with `triage: off`, they refuse to triage, even if the coordinator asks.
 - The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings. The coordinator remembers a project that deleted the file, and gives out no tasks for it, also not on our fork, until its maintainers ask us to start again.
@@ -205,7 +205,6 @@ max_reports_per_week: 3
 - Each operator can have two unanswered in a project: one that they marked private themselves, and one that skipped Verify for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts. `max_reports_per_week` doesn't apply to private findings.
 - After a stop, one that is waiting is still sent once, without a new test. One that the limit for each operator holds back is sent only if the project turns triage on again.
 - Once it is closed, we delete the content and keep the row.
-- What is left: someone who takes over the running coordinator can read the open ones, and every private report that its account has sent on GitHub.
 
 ## v1
 
