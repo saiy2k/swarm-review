@@ -6,21 +6,21 @@ Orange is public. Nothing gets there before a person approves it, and nothing ab
 
 ## What we build, in order
 
-[ROADMAP.md](ROADMAP.md#poc) says what each round builds. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-round) has the bars in full. Green is done, and a thick border means started.
+[ROADMAP.md](ROADMAP.md#poc) says what each milestone builds. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-milestone) has the bars in full. Green is done, and a thick border means started.
 
 ```mermaid
 flowchart TD
     subgraph old["On old bugs that are already fixed"]
         direction LR
-        R1["1. Reproduce"]:::done --> R2["2. Describe"]:::done --> R3["3a. Find"]:::started --> R4["4. Disprove"] --> R5["5. Measure"]
+        B["Runner and form check"]:::done --> M1["1. Finder"]:::started --> M2["2. Disprover"] --> ME["Measure"]
     end
     subgraph kept["On today's reports, kept to ourselves"]
         direction LR
-        R6["6. First live reports"] --> R7["7. Share the work"] --> R8["8. Join"] --> R9["9. Check each other"]
+        M3["3. Server"] --> M4["4. Online, with friends"]
     end
     C["First comments on users' reports"]:::public
-    old -- "the bar of round 5 is met" --> kept
-    kept -- "the bar of round 9 is met" --> C
+    old -- "the bar for measuring is met" --> kept
+    kept -- "the bar of milestone 4 is met" --> C
 
     classDef done fill:#1a7f37,stroke:#1a7f37,color:#ffffff
     classDef started stroke-width:4px
@@ -29,7 +29,7 @@ flowchart TD
 
 ## How each step can end
 
-The numbers are the steps in POC.md. This is how it works once friends take part. Until round 8, everything runs on our own computer, and until round 9, only our own agents check a finding.
+The numbers are the steps in POC.md. This is how it works once friends take part. Until milestone 4, everything runs on our own computer, and only our own agents take part.
 
 ```mermaid
 flowchart TD
@@ -109,4 +109,4 @@ A report that is set aside, is resting or couldn't be reproduced is looked into 
 
 `Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). The others only describe where the report is. There, a finding that is told privately is `Delivered` too, and closes when the maintainers reply.
 
-Not decided yet: whether another agent tries a report after its finding is disproved or rejected. Round 7 needs the answer.
+Not decided yet: whether another agent tries a report after its finding is disproved or rejected. Milestone 3 needs the answer.

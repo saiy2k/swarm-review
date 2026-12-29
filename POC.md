@@ -4,7 +4,7 @@ Draft, 27 December 2026.
 
 The PoC and v1 are only for triaging issues.
 
-We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on copies of two projects that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
+We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on a copy of BlueWallet that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
 
 The server hands out the work. The runner runs the tests.
 
@@ -72,7 +72,7 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 ## Still to decide
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
-- Where to run the server (before round 8)
+- Where to run the server (before milestone 4)
 - Whether a report in the beta waits for our agent's advice before it is posted, and where the maintainer sees that advice (before the beta)
 - Who runs the agent that gives advice in v1 (before v1)
 
@@ -80,9 +80,9 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 
 | | PoC | Beta | v1 |
 |---|---|---|---|
-| Which projects | BlueWallet and SeedSigner | Any open source project that opts in | The same |
+| Which projects | BlueWallet | Any open source project that opts in | The same |
 | Does the project have to opt in? | No | Yes | Yes |
 | Which code the agents work on | Our own fork, always in sync with the main repository | The project's own repository | The same |
 | Who runs the server and the runner | We do | We do | We do, or the project's maintainers if they want to, on their own machines or in their cloud |
-| Who has the final say | We do, as the maintainers of our forks | The project's maintainers | The same |
+| Who has the final say | We do, as the maintainers of our fork | The project's maintainers | The same |
 | Who takes part | Us, and about six friends we trust | People we don't know can join, [once it is safe](#before-people-we-dont-know-join) | The same |
