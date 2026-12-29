@@ -710,6 +710,7 @@ name = "swarm-review"
 version = "0.0.0"
 dependencies = [
  "jsonschema",
+ "regex",
  "serde_json",
 ]
 

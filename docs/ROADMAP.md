@@ -68,4 +68,4 @@ Small things that don't need a milestone of their own:
 - Run a project's own tests once more if they fail, before we say `COULDNT_RUN`. BlueWallet's failed in one of 20 runs, and passed when we ran them again.
 - Say `COULDNT_RUN` instead of `REFUSED` if Docker fails during the format check.
 - Let an agent run its own test on the operator's computer, if the operator agrees, in a container with no internet and no root access.
-- Save videos attached to a report as a few still pictures, once the finder gets the pictures.
+- Save videos attached to a report as a few still pictures.
