@@ -27,6 +27,9 @@ const QUERY: &str = "query($owner: String!, $name: String!, $number: Int!) {
     renames: timelineItems(first: 100, itemTypes: RENAMED_TITLE_EVENT) {
       nodes { ... on RenamedTitleEvent { at: createdAt by: actor { login } previousTitle } }
     }
+    deleted: timelineItems(first: 100, itemTypes: COMMENT_DELETED_EVENT) {
+      nodes { ... on CommentDeletedEvent { at: createdAt } }
+    }
   } }
 }";
 
@@ -48,8 +51,16 @@ pub fn fetch(repository: &str, issue: &str, folder: &Path) -> Result<&'static st
         return Err(String::from_utf8_lossy(&output.stderr).into());
     }
     let answer: Value = serde_json::from_slice(&output.stdout)?;
-    let (title, text) = own_version(&answer["data"]["repository"]["issue"])
+    let issue = &answer["data"]["repository"]["issue"];
+    let (title, text) = own_version(issue)
         .ok_or_else(|| refused("GitHub has no version that is surely the reporter's own"))?;
+    // GitHub doesn't say when it was written, so own_version can't take it into account.
+    for comment in issue["deleted"]["nodes"].as_array().into_iter().flatten() {
+        let at = comment["at"].as_str().unwrap_or_default();
+        eprintln!(
+            "Warning: a comment was deleted at {at}. If the reporter edited the report after that comment was written, the edit can give the answer away."
+        );
+    }
     // A new one, so that the files of two reports can't mix.
     fs::create_dir(folder).map_err(|error| refused(&format!("{}: {error}", folder.display())))?;
     let text = save_pictures(text, folder, download)?;
