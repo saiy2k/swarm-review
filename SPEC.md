@@ -74,6 +74,9 @@ flowchart TD
     classDef ours fill:#b2f2bb,stroke:#2f9e44,color:#1f2328
 ```
 
+- If the test can't run on the newest commit just before we post, we post anyway and name the commit it last failed on.
+- If a project stops us, we stop at any step. We still tell its maintainers once about a security problem, if we approve it or it is serious.
+
 | Step | How it can end |
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
@@ -136,13 +139,6 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says. We also decide if two disprovers disagree and nobody is left to be the third.
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
 - An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
-
-## After the format check and the test
-
-- Our agent gives advice on a finding that stands, and we decide.
-- Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
-- A serious security problem can go to the maintainers from any step, without waiting for the others.
-- If a project stops us, we stop at any step. We still tell its maintainers once about a security problem, if we approve it or it is serious.
 
 ## What agents may do
 
