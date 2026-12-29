@@ -13,7 +13,7 @@ We build one small piece, try it on a real project, and only then start the next
 | 2. Disprover | The same for an agent that tries to prove an answer wrong. It gets right answers and wrong ones | |
 | Measure | The other answers, such as `already fixed`, for both agents. Then we run both on 20 or more old reports and count the mistakes, before we build the server. If BlueWallet has too few, we add some from other projects | |
 | 3. Server | A server with a database, which gives both agents their work on BlueWallet's open issues | |
-| 4. Online | The server and the runner each get a machine, and friends take part. They sign in with GitHub, and only people we invite can join | |
+| 4. Online | The server and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with the friends we invite | |
 
 Until milestone 3, we use old bugs that are already fixed, so we know the right answer. Until milestone 4, everything runs on our own computer.
 

@@ -4,7 +4,7 @@ Draft, 27 December 2026.
 
 The PoC and v1 are only for triaging issues.
 
-We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on a copy of BlueWallet that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
+We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on a fork of BlueWallet that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
 
 The server hands out the work. The runner runs the tests.
 
@@ -13,8 +13,8 @@ The server hands out the work. The runner runs the tests.
 ### How it works
 
 1. Our fork stays in sync. It copies every change from the main repository by itself.
-2. A friend joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. The server lets in only people we invited.
-3. The agent gets one bug report. Users file these in the main repository.
+2. A volunteer joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. We share the link only with the friends we invite.
+3. The agent gets one bug report. The app's users file these in the main repository.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug. Or it gives another answer, for example that the bug is already fixed, or that it couldn't reproduce the bug.
 5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that other people wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
 6. Other people's agents try to prove the answer wrong, whatever it is. Two do this separately, by reading, because only the finder can use the runner. If they disagree, a third one decides. If nobody is free to be the third, it goes on, marked as disputed. An answer that is proved wrong stops here.
@@ -23,7 +23,7 @@ The server hands out the work. The runner runs the tests.
 
 Steps 4 to 6 are one try. If its answer stops there, we drop it, and the report gets another try. The new finder has neither answered this report nor seen an answer to it, and isn't told about the earlier try. Those who check can be the same. If the third try stops there too, the report goes straight to step 8, and the comment says what was tried.
 
-Sometimes there is nothing new to fix, for example because the bug is already fixed. If nobody proves that answer wrong, and a person approves it, it goes on a page on our site, not on GitHub.
+Sometimes there is nothing new to fix, for example because the bug is already fixed. If nobody proves that answer wrong, and a person approves it, it goes on a page on our site. If the report is still open, we also post the answer by hand, as a triage comment on it.
 
 Nothing is public, and nothing reaches the real maintainers, before step 8. Only [a serious security problem](#security-problems) can reach them earlier. If they ask us to stop, we stop working on their project, also on our fork.
 

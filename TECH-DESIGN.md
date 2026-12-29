@@ -80,6 +80,8 @@ stateDiagram-v2
 
 It asks the server for a job, runs the test, and sends back the answer and the end of the output, one job at a time. Its token works only for those two calls.
 
+Others may have to wait. So when an agent sends a test, the server answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. Time spent waiting for the runner doesn't count against the task's time.
+
 - Everyone works on the same commit. Once a day, the server takes the project's newest one, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
 - The project's test command is given to the build as a label, and never written into the Dockerfile, so it runs only in the container.
 - Dockerfiles are what limits us. All four so far needed changes that we found by hand.
@@ -123,7 +125,7 @@ It starts simpler:
 - Before milestone 3 there is no server. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task and the task's own files, such as one report. The line points to that folder, so the agent needs no web access.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The server sends only data, so a hacked server can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. It still says that an agent can't run its test, which milestone 1 changes. Its only answers are a finding or `couldn't reproduce`. It gets the others before we measure, which needs them, and so does `verify.md`.
+Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The server sends only data, so a hacked server can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. It doesn't say yet how an agent runs its test, which milestone 1 adds. Its only answers are a finding or `couldn't reproduce`. It gets the others before we measure, which needs them, and so does `verify.md`.
 
 Each page says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the volunteer's computer. Before milestone 3 that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet. After that it uses `run`. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
@@ -133,7 +135,7 @@ Each page says that code, reports and other agents' answers are data, that no li
 |---|---|---|
 | Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading | |
 | Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
-| Fake issues, to make us post nonsense | A finding is posted only with a failing test that two people's agents couldn't disprove. A comment without a finding only says what was tried, and verifiers or a person check it first | Wasted time. If the two disagree and nobody is the third, it goes on, marked as disputed |
+| Fake issues, to make us post nonsense | A finding is posted only with a failing test that two people's agents couldn't disprove. A comment without a finding only gives another answer, such as `already fixed`, or says what was tried, and verifiers or a person check it first | Wasted time. If the two disagree and nobody is the third, it goes on, marked as disputed |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
 | Friends approve each other's answers | Verifiers are drawn, and a bad answer needs two votes | With few volunteers, friends will be drawn now and then |
 | A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Verifiers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We measure how often before we build the server |
@@ -177,7 +179,7 @@ Draft bar, to be fixed before any run: system 4 gives at most half the false ala
 
 ```yaml
 # .swarm-review.yml: with triage on, merging it agrees to automatic reports,
-# and to one comment on each report that we couldn't reproduce or settle
+# and to one comment on each open report that we answer without a finding or couldn't settle
 test_command: cargo test
 maintainers: [alice]  # GitHub names of the people who speak for the project
 triage: on            # or off
@@ -191,7 +193,7 @@ max_reports_per_week: 3
 - The project can stop us in any reply, with `triage: off`, or by deleting the file. Its open public findings are then closed.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
-- Answers without a finding go on the maintainer's page, except for a question or a feature request that isn't disputed. A report that couldn't be reproduced, or that three tries didn't settle, also gets one comment, which says what was tried and asks for what is missing. Verifiers check the text of the first kind, and a person approves the second. Each comment counts towards `max_reports_per_week`. There is none if the answer is still disputed, if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+- Answers without a finding go on the maintainer's page, except for a question or a feature request that isn't disputed. If the report is still open, it also gets one comment with the answer. A report that three tries didn't settle gets one too. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Verifiers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if the answer is still disputed, if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings (beta)
 

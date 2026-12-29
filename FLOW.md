@@ -58,6 +58,7 @@ flowchart TD
     T -- "still fails, or can't run" --> C
 
     V -- "already fixed, works as intended, or couldn't reproduce" --> S
+    S -- "the report is still open, and room in the limits" --> C
     V -- "no finding, but a security problem" --> M1
     V -- "only a question or a feature request" --> N
     D -- "refused" --> F
@@ -102,6 +103,7 @@ stateDiagram-v2
 
     Verifying --> Aside: only a question or a feature request
     Verifying --> Answered: another answer stands, and a person approves
+    Answered --> Delivered: the report is still open, and room in the limits
     Verifying --> Private: another answer stands, a person approves, and it is a security problem
     Verifying --> Dropped: disproved
     Looked --> Dropped: a finding not corrected in time
