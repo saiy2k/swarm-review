@@ -28,7 +28,7 @@ Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a s
 
 ## The order in a chart
 
-Green is done, and a thick border means started. Orange is public. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-milestone) has the bars in full.
+Green is done, and a thick border means started. Orange is public.
 
 ```mermaid
 flowchart TD

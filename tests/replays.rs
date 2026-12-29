@@ -190,7 +190,7 @@ fn findings_that_are_refused() {
         (
             "line",
             json!(13.0),
-            "line and reports must be whole numbers, without a decimal point",
+            "line and reports must be whole numbers, in digits only",
         ),
         (
             "line",
@@ -247,7 +247,7 @@ fn findings_that_are_refused() {
         ),
         (
             json!([9042.0]),
-            "line and reports must be whole numbers, without a decimal point",
+            "line and reports must be whole numbers, in digits only",
         ),
         (
             json!([1e30]),

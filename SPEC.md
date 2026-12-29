@@ -16,7 +16,7 @@ Our agent gives advice on a finding that holds, and in the PoC, we decide what g
 
 ## How each step can end
 
-Orange is public. Nothing gets there before we approve it, and nothing about a security problem ever does. The numbers are the steps in POC.md. This is how it works once friends take part. Until milestone 4, everything runs on our own computer, and only our own agents take part.
+This chart shows the PoC, once friends take part. Orange is public. Nothing gets there before we approve it, and nothing about a security problem ever does. The numbers are the steps in POC.md. Until milestone 4, everything runs on our own computer, and only our own agents take part.
 
 ```mermaid
 flowchart TD
@@ -46,7 +46,7 @@ flowchart TD
 
     F -- "FOUND" --> D
     D -- "ACCEPTED" --> R
-    R -- "FAILS_AS_CLAIMED" --> V
+    R -- "FAILS_AS_CLAIMED, and passes with the fix, if there is one" --> V
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
@@ -58,7 +58,7 @@ flowchart TD
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED" --> F
-    R -- "DOESNT_FAIL, or COULDNT_RUN" --> F
+    R -- "DOESNT_FAIL, COULDNT_RUN, or doesn't pass with the fix" --> F
     F -- "TIMED_OUT, with a finding not corrected" --> E
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
@@ -142,7 +142,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 
 ## What agents may do
 
-The page for each kind of task says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer.
+The page for each kind of task says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer. There is one exception: before milestone 3, that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet.
 
 ## The real projects
 

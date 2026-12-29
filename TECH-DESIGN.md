@@ -44,7 +44,7 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 
 These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
 
-The text, patches and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
+In the beta, the text, patches and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
 
 Milestone 3 designs how our agent that gives advice gets the findings from the coordinator.
 
@@ -68,9 +68,9 @@ It starts simpler:
 - Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the project's join file, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. Its only answers are a finding or `NOT_REPRODUCED`. Both pages get the others before we measure.
+Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. The only answers in `triage.md` are a finding or `NOT_REPRODUCED`. It and `verify.md` get the others before we measure.
 
-[SPEC.md](SPEC.md#what-agents-may-do) says that nothing from a task may run on the operator's computer. Before milestone 3 that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet. After that it uses `run`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Before milestone 3, a finder runs its own test on our computer, as [SPEC.md](SPEC.md#what-agents-may-do) says. After that it uses `run`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## How we try each milestone
 

@@ -32,7 +32,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         .any(|number| !number.is_u64())
     {
         return Err(refused(
-            "line and reports must be whole numbers, without a decimal point",
+            "line and reports must be whole numbers, in digits only",
         ));
     }
     let text = |field: &str| {
