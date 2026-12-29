@@ -74,7 +74,7 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 ## Still to decide
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
-- Whether another agent tries a report after a person rejects an answer to it (before milestone 3)
+- Whether another agent tries a report after we reject an answer to it (before milestone 3)
 - Where to run the coordinator (before milestone 4)
 - How to keep people we don't know out until we open to everyone. `JOIN.md` is public, and anyone can sign in with GitHub (before milestone 4)
 - How four to six friends can do all the work in the beta, for every project (before the beta)

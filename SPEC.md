@@ -167,7 +167,7 @@ The page for each kind of task says that code, reports and other agents' answers
 | Fake issues, to make us post nonsense | A finding needs a failing test, disprovers check every answer, and we approve every comment | Wasted time |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
 | Friends approve each other's answers | Disprovers are [drawn](#who-gets-which-task), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
-| One person with two older GitHub accounts checks their own answer | We don't allow new accounts with no activity, and disprovers are drawn at random | We accept this for now |
+| One operator with two older GitHub accounts checks their own answer | We don't allow new accounts with no activity, and disprovers are drawn at random | We accept this for now |
 | A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](TECH-DESIGN.md#how-we-try-each-milestone) how often before we build the coordinator |
 
 And:
@@ -194,7 +194,7 @@ max_reports_per_week: 3
 ```
 
 - Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
-- A person approves the project before its first build, because building runs its code with internet access. There is one Dockerfile template per language. If it doesn't build, the project waits for a person.
+- We approve the project before its first build, because building runs its code with internet access. There is one Dockerfile template per language. If it doesn't build, the project waits for us.
 - Agents read the file from the project's default branch before every task, and use the coordinator it names, or ours. Without the file, they refuse every task that isn't on our fork of the project, and with `triage: off`, they refuse to triage, even if the coordinator asks.
 - The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings. The coordinator remembers a project that deleted the file, and gives out no tasks for it, also not on our fork, until its maintainers ask us to start again.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
@@ -205,11 +205,11 @@ max_reports_per_week: 3
 
 - If anyone says that a report is about a security problem, everything that comes out of it is private. A finding is also private if anyone says that it is a security problem, or if it is within 20 lines of an open private one. Its report names that one, if it was sent. Git tells the coordinator where the older finding's line is now.
 - It skips Verify. If a disprover is the one who says so, those who already have it can finish, but nobody new gets it, and if they disagree, it goes on marked as disputed. Only the maintainer can make it public.
-- Only the finder, the coordinator, the runner while the test runs, the person who sends it, in the beta our agent that gives advice, the maintainer and those disprovers see it. Any answer from the coordinator that could hint at one is always the same: "received".
-- It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. A person sends those emails, because the coordinator gets no mailbox: a hacked coordinator could read the replies. A private answer without a finding goes the same way, and we delete its content once it is sent.
-- It stays open until its test passes on the newest code, or the maintainer calls it wrong or intended. The runner tries it each day until a stop, and if it can't, a person decides. "Useful", silence or a stop don't close it, or a second report of the bug could become public.
-- Each person can have two unanswered in a project: one that they marked private themselves, and one that skipped Verify for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts. `max_reports_per_week` doesn't apply to private findings.
-- After a stop, one that is waiting is still sent once, without a new test. One that the limit for each person holds back is sent only if the project turns triage on again.
+- Only the finder, the coordinator, the runner while the test runs, the one of us who sends it, in the beta our agent that gives advice, the maintainer and those disprovers see it. Any answer from the coordinator that could hint at one is always the same: "received".
+- It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. We send those emails ourselves, because the coordinator gets no mailbox: a hacked coordinator could read the replies. A private answer without a finding goes the same way, and we delete its content once it is sent.
+- It stays open until its test passes on the newest code, or the maintainer calls it wrong or intended. The runner tries it each day until a stop, and if it can't, we decide. "Useful", silence or a stop don't close it, or a second report of the bug could become public.
+- Each operator can have two unanswered in a project: one that they marked private themselves, and one that skipped Verify for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts. `max_reports_per_week` doesn't apply to private findings.
+- After a stop, one that is waiting is still sent once, without a new test. One that the limit for each operator holds back is sent only if the project turns triage on again.
 - Once it is closed, we delete the content and keep the row.
 - What is left: someone who takes over the running coordinator can read the open ones, and every private report that its account has sent on GitHub.
 
