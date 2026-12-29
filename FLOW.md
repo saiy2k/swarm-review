@@ -62,12 +62,12 @@ flowchart TD
     V -- "only a question or a feature request" --> N
     D -- "refused" --> F
     R -- "bug not shown" --> F
-    F -- "gives up on a finding" --> E
+    F -- "a finding not corrected in time" --> E
     V -- "disproved" --> E
     E -- "a new try, with a new finder" --> F
     E -- "after three tries" --> P
     P -- "three tries, approved, and room in the limits" --> C
-    P -- "three tries, approved, and a security problem" --> M2
+    P -- "three tries, approved, room in the limits, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "no longer fails" --> X
     T -- "still fails, or can't run, for a security problem" --> M2
@@ -75,13 +75,13 @@ flowchart TD
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
 ```
 
-A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it or give up. If the agent in step 4 runs out of time, the report goes to another one, and that doesn't count as a try. In both charts, an answer without a finding that is still disputed goes the same way as one that stands.
+A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count. In both charts, an answer without a finding that is still disputed goes the same way as one that stands.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
 
 ## What happens to a user's report
 
-On GitHub, the report stays open with nothing from us until we post a comment. A security problem never gets one. Closing it is up to the project's maintainers: `Closed` means only that our finding is closed.
+On GitHub, the report stays open with nothing from us until we post a comment. A security problem never gets one. Closing it is up to the project's maintainers: `Closed` means only that we are done with it.
 
 ```mermaid
 stateDiagram-v2
@@ -104,7 +104,7 @@ stateDiagram-v2
     Verifying --> Answered: another answer stands, and a person approves
     Verifying --> Private: another answer stands, a person approves, and it is a security problem
     Verifying --> Dropped: disproved
-    Looked --> Dropped: the finder gives up on a finding
+    Looked --> Dropped: a finding not corrected in time
     Dropped --> Looked: a new finder takes it
     Dropped --> Waiting: after three tries
     Waiting --> Private: approved, room in the limits, and a security problem
