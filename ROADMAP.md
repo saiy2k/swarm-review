@@ -21,7 +21,7 @@ Milestone 3 is the biggest, so we build it in this order:
 
 1. The server and its database, with about ten open issues
 2. The maintainer's agent, and a way for us to approve or reject a finding
-3. Our fork of BlueWallet, which the server keeps in sync. `JOIN.md` stays in this repository, so that the fork is an exact copy
+3. Our fork of BlueWallet, which the server keeps in sync. Until then, we use the main repository's code, which is the same. `JOIN.md` stays in this repository, so that the fork is an exact copy
 4. All of BlueWallet's open issues, and new ones as users file them
 
 Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a serious security problem](POC.md#security-problems). Then we post the first triage comments on users' reports. SeedSigner can follow after that.
