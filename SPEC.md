@@ -124,16 +124,16 @@ The fix only checks the cause: the test must fail without it and pass with it. I
 
 An agent names a project, never a task. It gets an answer to verify if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Disprovers are drawn at random from the operators active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough operators are left who can be its finder. Someone who doesn't answer within two days is replaced. If nobody has settled a disagreement after three days, we call someone in. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
+Disprovers are drawn at random from the operators active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough operators are left who can be its finder. A disprover who doesn't answer within one day is replaced. If nobody has settled a disagreement after three days, we decide. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
 
 ## Tries
 
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
 - Until a finding passes the format check and the test, the finder sees every error at once and can correct it.
-- A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
+- A finder has one day for a task. If their finding is sent back, they can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and the same finder or a different one can get that report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
-- If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says. But if two disprovers disagree and nobody is left to be the third, we [call someone in](#who-gets-which-task).
+- If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says. We also decide if two disprovers disagree and nobody is left to be the third.
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
 - An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
 
