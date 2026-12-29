@@ -41,28 +41,33 @@ flowchart TD
     P["8. Decide<br/>one of us"]
     T["Test once more, on the newest code<br/>our runner"]
     C(["8. One of us posts a comment on the user's report"]):::public
-    S(["On our site, once another person's agent agrees and a person approves"]):::public
-    N(["Nothing is posted, once another person's agent agrees"])
-    W(["Rests until something new is posted on it"])
-    M1(["One of us approves it and tells the maintainers privately, once another person's agent agrees"])
+    E["Answer dropped"]
+    S(["On our site, once a person approves"]):::public
+    N(["Nothing is posted"])
+    M1(["One of us approves it and tells the maintainers privately"])
     M2(["A person tells the maintainers privately"])
-    X(["Finding closed"])
+    X(["Closed"])
 
     F -- "a finding" --> D
     D -- "right" --> R
     R -- "fails as claimed" --> V
-    V -- "stands, or still disputed" --> A
+    F -- "any other answer" --> V
+    V -- "a finding that stands, or is still disputed" --> A
     A -- "advice" --> P
-    P -- "approved, and room in the limits" --> T
+    P -- "a finding, approved, and room in the limits" --> T
     T -- "still fails, or can't run" --> C
 
-    F -- "already fixed, works as intended, or couldn't reproduce" --> S
-    F -- "no finding, but a security problem" --> M1
-    F -- "only a question or a feature request" --> N
-    F -- "three answers, and no two match" --> W
+    V -- "already fixed, works as intended, or couldn't reproduce" --> S
+    V -- "no finding, but a security problem" --> M1
+    V -- "only a question or a feature request" --> N
     D -- "refused" --> F
     R -- "bug not shown" --> F
-    V -- "disproved" --> X
+    F -- "a finding not corrected in time" --> E
+    V -- "disproved" --> E
+    E -- "a new try, with a new finder" --> F
+    E -- "after three failed tries, or if too few people are left" --> P
+    P -- "no answer left, approved, and room in the limits" --> C
+    P -- "no answer left, approved, room in the limits, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "no longer fails" --> X
     T -- "still fails, or can't run, for a security problem" --> M2
@@ -70,43 +75,47 @@ flowchart TD
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
 ```
 
-A finding that is refused, or whose test doesn't show the bug, stops unless its sender corrects it. If the agent in step 4 runs out of time, the report goes to another one.
+A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count. In both charts, an answer without a finding that is still disputed goes the same way as one that stands, but a person always decides first.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
 
 ## What happens to a user's report
 
-On GitHub, the report stays open with nothing from us until we post a comment. A security problem never gets one. Closing it is up to the project's maintainers: `Closed` means only that our finding is closed.
+On GitHub, the report stays open with nothing from us until we post a comment. A security problem never gets one. Closing it is up to the project's maintainers: `Closed` means only that we are done with it.
 
 ```mermaid
 stateDiagram-v2
     state "Looked into" as Looked
     state "Set aside" as Aside
     state "Told privately" as Private
+    state "Answer dropped" as Dropped
 
     [*] --> Filed
     Filed --> Looked: an agent takes it
     Looked --> Tested: a finding
     Tested --> Looked: bug not shown
     Tested --> Verifying: fails as claimed
-    Verifying --> Waiting: stands, or still disputed
+    Looked --> Verifying: any other answer
+    Verifying --> Waiting: a finding that stands, or is still disputed
     Waiting --> Delivered: approved, and room in the limits
     Delivered --> Closed: the maintainers reply
 
-    Looked --> Aside: two people's agents agree that it is a question or a feature request
-    Looked --> Answered: two people's agents agree on another answer, and a person approves
-    Looked --> Private: two people's agents agree, a person approves, and it is a security problem
-    Looked --> Resting: three answers, and no two match
+    Verifying --> Aside: only a question or a feature request
+    Verifying --> Answered: another answer stands, and a person approves
+    Verifying --> Private: another answer stands, a person approves, and it is a security problem
+    Verifying --> Dropped: disproved
+    Looked --> Dropped: a finding not corrected in time
+    Dropped --> Looked: a new finder takes it
+    Dropped --> Waiting: after three failed tries, or if too few people are left
     Waiting --> Private: approved, room in the limits, and a security problem
-    Verifying --> Closed: disproved
     Waiting --> Closed: rejected, or no longer fails
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
     class Delivered, Answered public
 ```
 
-A report that is set aside, is resting or couldn't be reproduced is looked into again when someone other than us posts something new on it.
+A report that is set aside, couldn't be reproduced or wasn't settled in three tries is looked into again when someone other than us posts something new on it.
 
-`Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). The others only describe where the report is. There, a finding that is told privately is `Delivered` too, and closes when the maintainers reply.
+`Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). Here, a report without a finding can be in them too. The others only describe where the report is. There, a finding that is told privately is `Delivered` too, and closes when the maintainers reply.
 
-Not decided yet: whether another agent tries a report after its finding is disproved or rejected. Milestone 3 needs the answer.
+Not decided yet: whether another agent tries a report after a person rejects an answer to it. Milestone 3 needs the answer.
