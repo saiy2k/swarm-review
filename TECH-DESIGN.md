@@ -9,7 +9,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 ## Rules
 
 1. Agents ask the coordinator for tasks, and the runner asks it for tests to run. The coordinator never contacts them, so an operator can close the laptop halfway, and the runner needs no open port.
-2. In the PoC, the coordinator can write only to our own fork, and only to sync it, so nobody can steal access to another repository from it.
+2. In the PoC, the coordinator can only sync our fork from the main repository.
 3. Nothing counts because an agent said so. Code checks it, the runner runs it, or other people's agents check it.
 
 ## Our fork
@@ -40,12 +40,14 @@ The fix only checks the cause: the test must fail without it and pass with it. I
 
 This worked for the real fixes of the five examples in [findings/](findings), and for the fixes that three agents wrote for BlueWallet's "Batch Limit Exceeded" bug.
 
-### What each task can answer
+### What an agent can answer for each task
 
-| Task | Possible answers |
-|---|---|
-| Triage a report | A finding, `already fixed` with the commit or pull request that fixed it, `works as intended`, `couldn't reproduce` with what was tried and what information is missing, or that it is only a question or a feature request. Each says whether the report is about a security problem |
-| Verify an answer | `disproved` or `stands`, with the reason, and whether the report is about a security problem. For a finding, also the severity, and whether it explains the report |
+[FLOW.md](FLOW.md#how-each-step-can-end) lists the answers and says what each one means. With its answer, an agent also sends:
+
+- For `already fixed`: the commit or pull request that fixed the bug.
+- For `couldn't reproduce`: what was tried, and what information is missing.
+- For every answer: whether the report is about a security problem.
+- A disprover: the reason for its answer. For a finding, also the severity, and whether it explains the report.
 
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
@@ -143,7 +145,7 @@ And:
 | 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the form check with no hand editing, and names the code that the fix changed. The runner answers `fails as claimed` before the fix and `doesn't fail` after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
 | 2. Disprover | The three findings from milestone 1, after we have checked them against the report and the real fix, and three false ones we write, one of them with a faked test. Also two `couldn't reproduce` answers, one right and one wrong | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
 | Measure | The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc), and a bad finder that sends convincing nonsense on purpose | The bar below is met. Gate |
-| 3. Coordinator | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, and an abandoned one comes back. The rules on [tries](#what-each-task-can-answer) hold. Every finding that we approve has passed the runner, the disprovers and the maintainer agent |
+| 3. Coordinator | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, and an abandoned one comes back. The rules on [tries](#what-an-agent-can-answer-for-each-task) hold. Every finding that we approve has passed the runner, the disprovers and the maintainer agent |
 | 4. Online | One person we know, who joins from their own computer. Then four to six friends, on new reports and the ones we kept since milestone 3 | The first person finishes a task without asking us anything. Nobody can pick what they verify or gets their own answer, and two people who didn't write it check every answer. We then decide again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only if friends' agents couldn't disprove it and we approved it. The page stays closed to the public until those friends take part. Gate |
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 | After the beta: open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | All four work, and neither bad agent gets a false report through. Then we share the link on Twitter |
