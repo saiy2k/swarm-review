@@ -40,8 +40,8 @@ An arrow starts at the side that makes the call.
 
 ## The flow
 
-- Find and test: an agent takes one bug report. It looks for the cause, and sends back a finding with a test. If the runner's test doesn't show the bug, it stops.
-- Check: other people's agents try to prove it wrong. If they do, it stops.
+- Find and test: an agent takes one bug report. It looks for the cause, and sends back a finding with a test, or another answer, such as that the bug is already fixed. If the runner's test doesn't show the bug, the finding stops.
+- Check: two other people's agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If it is wrong, a new agent tries the report. After three tries, a person decides what to tell the maintainers.
 - Decide: the maintainer's verifier agent checks what is left, then a person approves or rejects it. Nothing is public before that, and a security problem never is.
 - Post: a person posts the approved report by hand, as a triage comment. A security problem goes to the real maintainers privately instead, and a serious one doesn't wait for the other steps.
 
