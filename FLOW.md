@@ -6,7 +6,7 @@ Orange is public. Nothing gets there before a person approves it, and nothing ab
 
 ## What we build, in order
 
-[ROADMAP.md](ROADMAP.md#poc) says what each round builds. Green is done, and a thick border means started.
+[ROADMAP.md](ROADMAP.md#poc) says what each round builds. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-round) has the bars in full. Green is done, and a thick border means started.
 
 ```mermaid
 flowchart TD
@@ -20,7 +20,7 @@ flowchart TD
     end
     C["First comments on users' reports"]:::public
     old -- "the bar of round 5 is met" --> kept
-    kept -- "two people who didn't write it<br/>checked every finding" --> C
+    kept -- "the bar of round 9 is met" --> C
 
     classDef done fill:#1a7f37,stroke:#1a7f37,color:#ffffff
     classDef started stroke-width:4px
@@ -34,7 +34,7 @@ The numbers are the steps in POC.md. This is how it works once friends take part
 ```mermaid
 flowchart TD
     F["4. Find<br/>a friend's agent, on their own computer"]
-    D["Check the form<br/>our server"]
+    D["Check the form<br/>our program, without AI"]
     R["5. Reproduce<br/>our runner"]
     V["6. Disprove<br/>two other friends' agents, and a third if they disagree"]
     A["7. Advise<br/>our own agent"]
@@ -44,7 +44,7 @@ flowchart TD
     S(["On our site, once another person's agent agrees and a person approves"]):::public
     N(["Nothing is posted, once another person's agent agrees"])
     W(["Rests until something new is posted on it"])
-    M1(["A person tells the maintainers privately"])
+    M1(["One of us approves it and tells the maintainers privately, once another person's agent agrees"])
     M2(["A person tells the maintainers privately"])
     X(["Finding closed"])
 
@@ -65,7 +65,7 @@ flowchart TD
     V -- "disproved" --> X
     P -- "rejected" --> X
     T -- "no longer fails" --> X
-    T -- "the same, for a security problem" --> M2
+    T -- "still fails, or can't run, for a security problem" --> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
 ```
@@ -90,12 +90,12 @@ stateDiagram-v2
     Tested --> Looked: bug not shown
     Tested --> Verifying: fails as claimed
     Verifying --> Waiting: stands, or still disputed
-    Waiting --> Delivered: approved
+    Waiting --> Delivered: approved, and room in the limits
     Delivered --> Closed: answered
 
-    Looked --> Aside: two agree that it is a question or a feature request
-    Looked --> Answered: two agree on another answer, and a person approves
-    Looked --> Private: no finding, but a security problem
+    Looked --> Aside: two people's agents agree that it is a question or a feature request
+    Looked --> Answered: two people's agents agree on another answer, and a person approves
+    Looked --> Private: two people's agents agree, a person approves, and it is a security problem
     Looked --> Resting: three answers, and no two match
     Waiting --> Private: approved, and a security problem
     Verifying --> Closed: disproved
