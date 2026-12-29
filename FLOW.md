@@ -54,11 +54,11 @@ flowchart TD
     F -- "any other answer" --> V
     V -- "a finding that stands" --> A
     A -- "advice" --> P
-    P -- "a finding, approved, and room in the limits" --> T
+    P -- "a finding, approved, and under weekly limits" --> T
     T -- "still fails, or can't run" --> C
 
     V -- "already fixed, works as intended, or couldn't reproduce" --> S
-    S -- "the report is still open, and room in the limits" --> C
+    S -- "the report is still open, and under weekly limits" --> C
     V -- "no finding, but a security problem" --> M1
     V -- "only a question or a feature request" --> N
     D -- "refused" --> F
@@ -67,8 +67,8 @@ flowchart TD
     V -- "disproved" --> E
     E -- "a new try, with a new finder" --> F
     E -- "after three failed tries, or if too few people are left" --> P
-    P -- "no answer left, approved, and room in the limits" --> C
-    P -- "no answer left, approved, room in the limits, and a security problem" --> M2
+    P -- "no answer left, approved, and under weekly limits" --> C
+    P -- "no answer left, approved, under weekly limits, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "no longer fails" --> X
     T -- "still fails, or can't run, for a security problem" --> M2
@@ -80,7 +80,14 @@ flowchart TD
 
 Blue runs on an operator's computer, and green runs on our side. Orange is public.
 
-A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count.
+| Step | How it can end |
+|---|---|
+| Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
+| Form check | `ACCEPTED`, `REFUSED` |
+| Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN` |
+| Disprover | `STANDS`, `DISPROVED` |
+
+`NOT_A_BUG` means that the report is only a question or a feature request.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
 
