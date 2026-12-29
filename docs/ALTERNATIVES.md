@@ -41,4 +41,4 @@ This matters most for finding, because OSS Scanner covers much of the same groun
 
 - **Triage is what sets us apart.** Operators' agents that check each other's findings are what shrincs.review has too.
 - **Finding is most useful where OSS Scanner isn't available.** Of the projects that asked and weren't enrolled, we could ask Alby Hub, Cashu CDK and rust-payjoin first, if we look for new bugs later. Nutshell, ZEUS and Blockstream's Android wallet could come after them.
-- **For triage, the main alternative is a maintainer running one agent.** Our verifiers have to do better than that, and [we measure it](../ROADMAP.md#poc) before we build the server.
+- **For triage, the main alternative is a maintainer running one agent.** Our disprovers have to do better than that, and [we measure it](../ROADMAP.md#poc) before we build the server.
