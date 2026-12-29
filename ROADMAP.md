@@ -8,21 +8,21 @@ We build one small piece, try it on a real project, and only then start the next
 
 | Milestone | What we build | State |
 |---|---|---|
-| Before 1 | The runner, which runs a test safely and says whether it shows the bug, and the check that a finding has the right form | Done |
+| Before 1 | The [runner](GLOSSARY.md), and the check that a finding has the right form | Done |
 | 1. Finder | `JOIN.md` for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Started |
-| 2. Disprover | The same for an agent that tries to prove an answer wrong. It gets right answers and wrong ones | |
-| Measure | The other answers, such as `already fixed`, for both agents. Then, before we build the server, we run both on 25 old BlueWallet reports and count the mistakes. 12 are real bugs. The other 13 are not: 3 are `already fixed`, 4 are `works as intended`, 3 are `couldn't reproduce`, and 3 are feature requests or questions. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. The list of reports and their right answers is not in this repository, so that the agents can't see it | Reports picked |
-| 3. Server | A server with a database, which gives both agents their work on BlueWallet's open issues | |
-| 4. Online | The server and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with the friends we invite. We also build the page on our site for approved answers without a finding | |
+| 2. Disprover | The same for a [disprover](GLOSSARY.md). It gets right answers and wrong ones | |
+| Measure | The other answers, such as `already fixed`, for both agents. Then, before we build the coordinator, we run both on 25 old BlueWallet reports and count the mistakes. 12 are real bugs. The other 13 are not: 3 are `already fixed`, 4 are `works as intended`, 3 are `couldn't reproduce`, and 3 are feature requests or questions. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. The list of reports and their right answers is not in this repository, so that the agents can't see it | Reports picked |
+| 3. Coordinator | A coordinator with a database, which gives both agents their work on BlueWallet's open issues | |
+| 4. Online | The coordinator and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with the friends we invite. We also build the page on our site for approved answers without a finding | |
 | 5. Open to everyone | The protections that must work [before people we don't know join](POC.md#before-people-we-dont-know-join). Once they work, we share the link on Twitter, and people we don't know can join | |
 
 Until milestone 3, we use old bugs that are already fixed, so we know the right answer. Until milestone 4, everything runs on our own computer.
 
 Milestone 3 is the biggest, so we build it in this order:
 
-1. The server and its database, with about ten open issues
-2. The maintainer's agent, and a way for us to approve or reject an answer
-3. Our fork of BlueWallet, which the server keeps in sync. Until then, we use the main repository's code, which is the same. `JOIN.md` stays in this repository, so that the fork is an exact copy
+1. The coordinator and its database, with about ten open issues
+2. The maintainer agent, and a way for us to approve or reject an answer
+3. Our fork of BlueWallet, which the coordinator keeps in sync. Until then, we use the main repository's code, which is the same. `JOIN.md` stays in this repository, so that the fork is an exact copy
 4. All of BlueWallet's open issues, and new ones as users file them
 
 Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a serious security problem](POC.md#security-problems). Then we post the first triage comments on users' reports.

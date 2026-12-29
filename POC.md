@@ -6,7 +6,7 @@ The PoC and v1 are only for triaging issues.
 
 We get to v1 in three steps. The PoC (proof of concept) shows that the whole system works, on a fork of BlueWallet that we control. In the beta, real projects join, and we run everything for them. In v1, they can run it themselves. [VISION.md](VISION.md) says where this is going, and [ROADMAP.md](ROADMAP.md) in what order we build it.
 
-The server hands out the work. The runner runs the tests.
+[GLOSSARY.md](GLOSSARY.md) says what our words mean, such as coordinator, runner and finding.
 
 ## PoC
 
@@ -58,11 +58,11 @@ The first four to six friends take part without the things that protect us from 
 
 From the beta, a project can opt in, but it never has to. A project that doesn't opt in works as in the PoC: on our fork of it, and we have the final say.
 
-A maintainer opts in by adding one small settings file to the project. Deleting the file ends it. We run the server, the runner and the agent that gives advice in step 7, so there is nothing else for them to set up.
+A maintainer opts in by adding one small settings file to the project. Deleting the file ends it. We run the coordinator, the runner and the agent that gives advice in step 7, so there is nothing else for them to set up.
 
 ## v1
 
-Maintainers can run the server and the runner themselves, on their own machines or in their cloud. If they don't want to, we keep running them.
+Maintainers can run the coordinator and the runner themselves, on their own machines or in their cloud. If they don't want to, we keep running them.
 
 v1 also brings in:
 
@@ -75,7 +75,7 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
 - Whether another agent tries a report after a person rejects an answer to it (before milestone 3)
-- Where to run the server (before milestone 4)
+- Where to run the coordinator (before milestone 4)
 - Whether a report in the beta waits for our agent's advice before it is posted, and where the maintainer sees that advice (before the beta)
 - Who runs the agent that gives advice in v1 (before v1)
 
@@ -86,6 +86,6 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 | Which projects | BlueWallet | Open source projects we pick, and any that opts in | The same |
 | Can the project opt in? | No | Yes | Yes |
 | Which code the agents work on | Our own fork, always in sync with the main repository | The project's own repository if it opts in, otherwise our fork of it | The same |
-| Who runs the server and the runner | We do | We do | We do, or the project's maintainers if they want to, on their own machines or in their cloud |
+| Who runs the coordinator and the runner | We do | We do | We do, or the project's maintainers if they want to, on their own machines or in their cloud |
 | Who has the final say | We do, as the maintainers of our fork | The project's maintainers if it opts in, otherwise we do | The same |
 | Who takes part | Us, and about six friends we trust. Then we share it on Twitter, [once it is safe](#before-people-we-dont-know-join) | Anyone can join | The same |

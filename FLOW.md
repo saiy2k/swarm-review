@@ -16,7 +16,7 @@ flowchart TD
     end
     subgraph kept["On today's reports, kept to ourselves"]
         direction LR
-        M3["3. Server"] --> M4["4. Online, with friends"]
+        M3["3. Coordinator"] --> M4["4. Online, with friends"]
     end
     C["First comments on users' reports"]:::public
     old -- "the bar for measuring is met" --> kept
@@ -36,7 +36,7 @@ flowchart TD
     subgraph Legend
         direction LR
         L1["Operator's agent"]:::operator
-        L2["Our server and system"]:::ours
+        L2["Our coordinator and system"]:::ours
         L3(["Public"]):::public
         L1 ~~~ L2 ~~~ L3
     end

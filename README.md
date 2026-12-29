@@ -16,6 +16,7 @@ This project is at an early stage, and doesn't work from start to end yet. Read:
 - [ROADMAP.md](ROADMAP.md): the order we build it in
 - [ARCHITECTURE.md](ARCHITECTURE.md): the PoC on one page
 - [TECH-DESIGN.md](TECH-DESIGN.md): the details
+- [GLOSSARY.md](GLOSSARY.md): what our words mean
 
 [ROADMAP.md](ROADMAP.md) also says where the project is now.
 
