@@ -2,7 +2,7 @@
 
 The PoC in three charts. [POC.md](POC.md) explains the steps, and where a chart disagrees with it, POC.md is right.
 
-Orange is public. Nothing gets there before a person approves it.
+Orange is public. Nothing gets there before a person approves it, and nothing about a security problem ever does.
 
 ## What we build, in order
 
@@ -19,8 +19,8 @@ flowchart TD
         R6["6. First live reports"] --> R7["7. Share the work"] --> R8["8. Join"] --> R9["9. Check each other"]
     end
     C["First comments on users' reports"]:::public
-    old -- "few enough false alarms" --> kept
-    kept -- "two people checked every finding" --> C
+    old -- "the bar of round 5 is met" --> kept
+    kept -- "two people who didn't write it<br/>checked every finding" --> C
 
     classDef done fill:#1a7f37,stroke:#1a7f37,color:#ffffff
     classDef started stroke-width:4px
@@ -41,10 +41,11 @@ flowchart TD
     P["8. Decide<br/>one of us"]
     T["Test once more, on the newest code<br/>our runner"]
     C(["8. One of us posts a comment on the user's report"]):::public
-    S(["On our site, once a second agent agrees and a person approves"]):::public
-    N(["Nothing is posted, once a second agent agrees"])
+    S(["On our site, once another person's agent agrees and a person approves"]):::public
+    N(["Nothing is posted, once another person's agent agrees"])
     W(["Rests until something new is posted on it"])
-    M(["A person tells the maintainers privately"])
+    M1(["A person tells the maintainers privately"])
+    M2(["A person tells the maintainers privately"])
     X(["Finding closed"])
 
     F -- "a finding" --> D
@@ -56,6 +57,7 @@ flowchart TD
     T -- "still fails, or can't run" --> C
 
     F -- "already fixed, works as intended, or couldn't reproduce" --> S
+    F -- "no finding, but a security problem" --> M1
     F -- "only a question or a feature request" --> N
     F -- "three answers, and no two match" --> W
     D -- "refused" --> F
@@ -63,12 +65,12 @@ flowchart TD
     V -- "disproved" --> X
     P -- "rejected" --> X
     T -- "no longer fails" --> X
-    P -- "security problem" --> M
+    T -- "the same, for a security problem" --> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
 ```
 
-A finding that is refused, or whose test doesn't show the bug, stops unless its sender corrects it. If an agent runs out of time, the report goes to another one.
+A finding that is refused, or whose test doesn't show the bug, stops unless its sender corrects it. If the agent in step 4 runs out of time, the report goes to another one.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others. If they ask us to stop, we stop at any step.
 
@@ -80,7 +82,7 @@ On GitHub, the report stays open with nothing from us until `Delivered`. Closing
 stateDiagram-v2
     state "Looked into" as Looked
     state "Set aside" as Aside
-    state "Rests until a new post" as Rests
+    state "Told privately" as Private
 
     [*] --> Filed
     Filed --> Looked: an agent takes it
@@ -88,13 +90,14 @@ stateDiagram-v2
     Tested --> Looked: bug not shown
     Tested --> Verifying: fails as claimed
     Verifying --> Waiting: stands, or still disputed
-    Waiting --> Delivered: approved, and room in the limits
+    Waiting --> Delivered: approved
     Delivered --> Closed: answered
 
-    Looked --> Aside: a question or a feature request
-    Looked --> Answered: nothing new to fix
-    Looked --> Rests: no two answers match
-    Rests --> Looked
+    Looked --> Aside: two agree that it is a question or a feature request
+    Looked --> Answered: two agree on another answer, and a person approves
+    Looked --> Private: no finding, but a security problem
+    Looked --> Resting: three answers, and no two match
+    Waiting --> Private: approved, and a security problem
     Verifying --> Closed: disproved
     Waiting --> Closed: rejected, or no longer fails
 
@@ -102,6 +105,8 @@ stateDiagram-v2
     class Delivered, Answered public
 ```
 
-`Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). The others only describe where the report is.
+A report that is set aside, is resting or couldn't be reproduced is looked into again when someone other than us posts something new on it.
+
+`Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). The others only describe where the report is. There, a finding that is told privately is `Delivered` too.
 
 Not decided yet: whether another agent tries a report after its finding is disproved or rejected. Round 7 needs the answer.
