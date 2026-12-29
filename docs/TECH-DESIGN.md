@@ -4,7 +4,7 @@ Draft, 29 December 2026.
 
 How we build it. [SPEC.md](SPEC.md) says what the system does, and where this page disagrees with it, or with [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) or [POC.md](POC.md), they are right.
 
-The runner and the format check are built, and so are the page that tells an agent how to triage a report and the command that saves a report with its pictures. The rest is a proposal until the milestone that builds it.
+The runner and the format check are built, and so are the pages that tell an agent how to join and how to triage a report, and the command that saves a report with its pictures. The rest is a proposal until the milestone that builds it.
 
 ## Rules
 
@@ -65,12 +65,12 @@ That small file has only the project's repository link and details, and points t
 
 It starts simpler:
 
-- Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the project's join file, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
+- Before milestone 3 there is no coordinator. For each task we make a folder on our computer, outside this repository. It has only `JOIN.md`, the project's join file, the page for that kind of task and `finding.schema.json`, in the same places as here, and next to `JOIN.md` our runner and the task's own files. One of those is `task.json`, with the kind of task, the report's number, the commit and the image's name. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. The only answers in `triage.md` are a finding or `NOT_REPRODUCED`. It and `disprove.md` get the others before we measure.
+Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. The only answers in it are a finding or `NOT_REPRODUCED`. `triage.md` and `disprove.md` get the others before we measure.
 
-Before milestone 3, a finder runs its own test on our computer, as [SPEC.md](SPEC.md#what-agents-may-do) says. After that it uses `run`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Before milestone 3, a finder runs its own test on our computer with the runner in the task's folder, as [SPEC.md](SPEC.md#what-agents-may-do) says, and leaves its answer in that folder. After that it uses `run`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## How we try each milestone
 
