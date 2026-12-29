@@ -72,11 +72,11 @@ flowchart TD
 
 A finding that is refused, or whose test doesn't show the bug, stops unless its sender corrects it. If the agent in step 4 runs out of time, the report goes to another one.
 
-A serious security problem can go to the maintainers from any step, without waiting for the others. If they ask us to stop, we stop at any step.
+A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
 
 ## What happens to a user's report
 
-On GitHub, the report stays open with nothing from us until `Delivered`. Closing it is up to the project's maintainers: `Closed` means only that our finding is closed.
+On GitHub, the report stays open with nothing from us until we post a comment. A security problem never gets one. Closing it is up to the project's maintainers: `Closed` means only that our finding is closed.
 
 ```mermaid
 stateDiagram-v2
@@ -91,13 +91,13 @@ stateDiagram-v2
     Tested --> Verifying: fails as claimed
     Verifying --> Waiting: stands, or still disputed
     Waiting --> Delivered: approved, and room in the limits
-    Delivered --> Closed: answered
+    Delivered --> Closed: the maintainers reply
 
     Looked --> Aside: two people's agents agree that it is a question or a feature request
     Looked --> Answered: two people's agents agree on another answer, and a person approves
     Looked --> Private: two people's agents agree, a person approves, and it is a security problem
     Looked --> Resting: three answers, and no two match
-    Waiting --> Private: approved, and a security problem
+    Waiting --> Private: approved, room in the limits, and a security problem
     Verifying --> Closed: disproved
     Waiting --> Closed: rejected, or no longer fails
 
@@ -107,6 +107,6 @@ stateDiagram-v2
 
 A report that is set aside, is resting or couldn't be reproduced is looked into again when someone other than us posts something new on it.
 
-`Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). The others only describe where the report is. There, a finding that is told privately is `Delivered` too.
+`Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). The others only describe where the report is. There, a finding that is told privately is `Delivered` too, and closes when the maintainers reply.
 
 Not decided yet: whether another agent tries a report after its finding is disproved or rejected. Round 7 needs the answer.
