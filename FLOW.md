@@ -65,9 +65,9 @@ flowchart TD
     F -- "a finding not corrected in time" --> E
     V -- "disproved" --> E
     E -- "a new try, with a new finder" --> F
-    E -- "after three failed tries, or if nobody is left to try" --> P
-    P -- "three failed tries, approved, and room in the limits" --> C
-    P -- "three failed tries, approved, room in the limits, and a security problem" --> M2
+    E -- "after three failed tries, or if too few people are left" --> P
+    P -- "no answer left, approved, and room in the limits" --> C
+    P -- "no answer left, approved, room in the limits, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "no longer fails" --> X
     T -- "still fails, or can't run, for a security problem" --> M2
@@ -106,7 +106,7 @@ stateDiagram-v2
     Verifying --> Dropped: disproved
     Looked --> Dropped: a finding not corrected in time
     Dropped --> Looked: a new finder takes it
-    Dropped --> Waiting: after three failed tries, or if nobody is left to try
+    Dropped --> Waiting: after three failed tries, or if too few people are left
     Waiting --> Private: approved, room in the limits, and a security problem
     Waiting --> Closed: rejected, or no longer fails
 
@@ -118,4 +118,4 @@ A report that is set aside, couldn't be reproduced or wasn't settled in three tr
 
 `Verifying`, `Waiting`, `Delivered` and `Closed` are [states of a finding](TECH-DESIGN.md#states). Here, a report without a finding can be in them too. The others only describe where the report is. There, a finding that is told privately is `Delivered` too, and closes when the maintainers reply.
 
-Not decided yet: whether another agent tries a report after a person rejects its finding. Milestone 3 needs the answer.
+Not decided yet: whether another agent tries a report after a person rejects an answer to it. Milestone 3 needs the answer.

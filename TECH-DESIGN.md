@@ -52,9 +52,9 @@ Every answer is verified in the same way, by two people, and a third if they dis
 - If the answer is disproved, we drop it, and the report gets another try.
 - If a finding is sent back, because its form is wrong or its test doesn't show the bug, the finder can correct it, or give another answer, until the task runs out of time. After that we drop it, and it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
 - Each try needs a new finder, who isn't told about earlier tries. Nobody is both a finder and a verifier for the same report: someone is a finder once they hand anything in, and a verifier once they are given an answer. A verifier can check later answers too.
-- If the third try fails too, or nobody is left who can be the finder, a person decides, also in the beta, because nobody has checked what the comment says. If they approve it, they post a comment with what was tried. It counts towards the limits like any other.
+- If the third try fails too, or too few people are left for another try or to finish one, a person decides, also in the beta, because nobody has checked what the comment says. If they approve it, they post a comment with what was tried. It counts towards the limits like any other.
 
-A question or a feature request gets no comment and goes on no page. Like a report that couldn't be reproduced, or that three tries didn't settle, it is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again.
+A question or a feature request gets no comment and goes on no page. Like a report that couldn't be reproduced, or that three tries didn't settle, it is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again, but we never post a second comment without a finding on it.
 
 If a report is about a security problem, we don't publish an answer without a finding, or a comment after three tries, either. A person tells the real maintainers privately, and at once if it is serious.
 
@@ -88,7 +88,7 @@ It asks the server for a job, runs the test, and sends back the answer and the e
 
 One program on one small machine. It serves the calls and the website, and a timer in it reads GitHub. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
 
-There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". If a task runs out of time with nothing handed in, its row stops counting, and the work shows up again by itself.
+There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". If a task runs out of time with nothing handed in, the work shows up again by itself. The row stays, so the server still knows who was given what.
 
 | Call | From | Does | Milestone |
 |---|---|---|---|
@@ -103,7 +103,7 @@ These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP ve
 
 An agent names a project, never a task. It gets an answer to verify if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out everyone who was a finder for that report, and prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If the two disagree and no third person has answered after three days, the answer goes on, marked as disputed. In the PoC, a person then decides, also if it is only a question or a feature request. A verifier sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts.
+Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out everyone who was a finder for that report, and prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If the two disagree and no third person has answered after three days, the answer goes on, marked as disputed. In the PoC, a person then decides, also if it is only a question or a feature request. A verifier sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
 
 ## Where it runs
 
