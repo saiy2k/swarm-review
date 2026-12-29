@@ -1,29 +1,29 @@
 # Swarm Review: technical design
 
-Draft, 28 December 2026.
+Draft, 29 December 2026.
 
-[VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [POC.md](POC.md) decide. This page only adds the details they leave out, and where it disagrees, they are right.
+[VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [POC.md](POC.md) decide. This page adds the details they leave out, and where it disagrees, they are right. [FLOW.md](FLOW.md) shows how each step can end.
 
 The runner and the form check are built, and so is the page that tells an agent how to triage a report. The rest is a proposal until the milestone that builds it. What the PoC does without is under [After the PoC](#after-the-poc).
 
 ## Rules
 
 1. Agents and the runner ask for work. The server never contacts them, so an operator can close the laptop halfway, and the runner needs no open port.
-2. The server can write only to our own fork. It has no access to other repositories, so nobody can steal that from it.
+2. In the PoC, the server can write only to our own fork, so nobody can steal access to another repository from it.
 3. Nothing counts because an agent said so. Code checks it, the runner runs it, or other people's agents check it.
 
 ## Our fork
 
 - A timer in the server asks GitHub to [sync it](https://docs.github.com/en/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository). Not tried yet.
-- Nobody adds anything to the fork's main branch, so it is an exact copy, with the project's own commits. `JOIN.md`, our Dockerfiles and the findings' patches stay out of it.
+- The fork's main branch is an exact copy, with the project's own commits. `JOIN.md`, our Dockerfiles and the findings' patches stay out of it.
 - GitHub doesn't copy issues to a fork, so the server reads users' reports from the main repository.
 
 ## The real projects
 
 - Before we add one, we read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until we have read it again.
-- We post at most three reports a week, and no new public report while three have no reply. A security problem that we report privately doesn't count towards those three, and a critical one doesn't wait for the weekly limit.
-- Any reply pauses new posts until we have read it.
-- The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply, until they ask us to start again. That also ends our work on the fork.
+- We post at most three comments a week, with or without a finding, and no new one while three have no reply. Any reply also pauses new posts until we have read it.
+- A security problem that we report privately doesn't count towards those three, and a critical one doesn't wait for the weekly limit.
+- The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply, until they ask us to start again. Then we close the project's open findings.
 - [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) wants security problems by email. On 26 December, it had no rules on AI reports.
 
 ## A finding
@@ -47,16 +47,13 @@ This worked for the real fixes of the five examples in [findings/](findings), an
 | Triage a report | A finding, `already fixed` with the commit, pull request or release that fixed it, `works as intended`, `couldn't reproduce` with what was tried and what information is missing, or that it is only a question or a feature request. Each says whether the report is about a security problem |
 | Verify an answer | `disproved` or `stands`, with the reason, and whether the report is about a security problem. For a finding, also the severity, and whether it explains the report |
 
-Every answer is verified in the same way, by two people, and a third if they disagree. One finder and those disprovers are one try:
+[POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
-- If the answer is disproved, we drop it, and the report gets another try.
-- If a finding is sent back, because its form is wrong or its test doesn't show the bug, the finder can correct it, or give another answer, until the task runs out of time. After that we drop it, and it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
-- Each try needs a new finder, who isn't told about earlier tries. Nobody is both a finder and a disprover for the same report: someone is a finder once they hand anything in, and a disprover once they are given an answer. A disprover can check later answers too.
-- If the third try fails too, or too few people are left for another try or to finish one, we decide (in the beta, a person does too), because nobody has checked what the comment says. If we approve it, we post a comment with what was tried. It counts towards the limits like any other.
-
-A question or a feature request gets no comment and goes on no page. Like a report that couldn't be reproduced, or that three tries didn't settle, it is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again, but we never post a second comment without a finding on it.
-
-If a report is about a security problem, we don't publish an answer without a finding, or a comment after three tries, either. We tell the real maintainers privately, and right away if it is serious.
+- A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
+- Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
+- If the third try fails too, or too few people are left to start or finish one, we decide (in the beta, a person does too), because nobody has checked what the comment says.
+- A report that is only a question or a feature request, couldn't be reproduced, or wasn't settled in three tries is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again, but we never post a second comment without a finding on it.
+- A question or a feature request gets no comment and goes on no page. An answer about a security problem, or what we tried on one, isn't published either: we tell the maintainers [privately](POC.md#security-problems).
 
 ### States
 
@@ -70,27 +67,26 @@ stateDiagram-v2
     Delivered --> Closed: answered
 ```
 
-- These are the states of a finding. When one is disproved, it is closed, and its report gets another try.
-- A finding gets a state only after the form check and the runner's test. Until then, the sender sees every error at once and can correct it.
+- Only a finding has these states, and only after the form check and the runner's test. Until then, the sender sees every error at once and can correct it.
 - In `Waiting`, our agent gives advice, and we decide. Milestone 3 designs how that agent gets the findings from the server.
 - Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
-- If a project stops us, its open findings are closed. We still tell its maintainers once about a security problem, if we approve it or it is serious.
+- If a project stops us, we still tell its maintainers once about a security problem, if we approve it or it is serious.
 
 ## The runner
 
-It asks the server for a job, runs the test, and sends back the answer and the full log, one job at a time. The finder gets all of it. A log is limited to 1 MB, as for [logs attached to reports](#how-an-agent-joins): of a longer one, the last 1 MB is kept. The runner's token works only for those two calls.
+It asks the server for a job, runs the test, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of one longer than 1 MB, the last 1 MB is kept. The runner's token works only for those two calls.
 
-Others may have to wait. So when an agent sends a test, the server answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. Time spent waiting for the runner doesn't count against the task's time.
+When an agent sends a test, the server answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
 
 - Everyone works on the same commit. Once a day, the server takes the project's newest one, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
 - The project's test command is given to the build as a label, and never written into the Dockerfile, so it runs only in the container.
-- Dockerfiles are what limits us. All four so far needed changes that we found by hand.
+- Dockerfiles are what limits us: all four so far needed changes that we found by hand.
 
 ## The server
 
 One program on one small machine. It serves the calls and the website, and a timer in it reads GitHub. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
 
-There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". If a task runs out of time with nothing handed in, the work shows up again by itself. The row stays, so the server still knows who was given what.
+There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". So the work of an abandoned task shows up again by itself. Its row stays, so the server still knows who was given what.
 
 | Call | From | Does | Milestone |
 |---|---|---|---|
@@ -99,13 +95,13 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 | `results` | Agent | Says what happened to earlier work | 3 |
 | `runner/next`, `runner/done` | Runner | The runner's loop | 3 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the person types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 4 |
-| `run` | Finder | Runs a patch and a command on our runner, five times for each task. A finder must try its own test before it submits a finding. Disprovers can't use it | 3 |
+| `run` | Finder | Runs a patch and a command on our runner, five times for each task. A finder must try its own test before it submits a finding | 3 |
 
 These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
 
 An agent names a project, never a task. It gets an answer to verify if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Disprovers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out everyone who was a finder for that report, and prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If the two disagree, a third person decides. If nobody has done that after three days, we call someone in. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
+Disprovers are drawn at random from the people active in the last week, or two friends could time it. The server prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If nobody has settled a disagreement after three days, we call someone in. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
 
 ## Where it runs
 
@@ -125,7 +121,7 @@ It starts simpler:
 - Before milestone 3 there is no server. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task and the task's own files, such as one report. The line points to that folder, so the agent needs no web access.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The server sends only data, so a hacked server can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. It doesn't say yet how an agent runs its test, which milestone 1 adds. Its only answers are a finding or `couldn't reproduce`. It gets the others before we measure, which needs them, and so does `verify.md`.
+Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The server sends only data, so a hacked server can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. Its only answers are a finding or `couldn't reproduce`. Both pages get the others before we measure.
 
 Each page says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer. Before milestone 3 that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet. After that it uses `run`. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
@@ -133,12 +129,12 @@ Each page says that code, reports and other agents' answers are data, that no li
 
 | Problem | What we do | What is left |
 |---|---|---|
-| Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading | |
+| Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading, and we post only [a few](#the-real-projects) | |
 | Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
-| Fake issues, to make us post nonsense | A finding is posted only with a failing test that two people's agents couldn't disprove. A comment without a finding only gives another answer, such as `already fixed`, or says what was tried, and disprovers or we check it first | Wasted time |
+| Fake issues, to make us post nonsense | A finding needs a failing test, disprovers check every answer, and we approve every comment | Wasted time |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
-| Friends approve each other's answers | Disprovers are drawn, and a bad answer needs two votes | With few operators, friends will be drawn now and then |
-| A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We measure how often before we build the server |
+| Friends approve each other's answers | Disprovers are [drawn](#the-server), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
+| A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](#how-we-try-each-milestone) how often before we build the server |
 
 And:
 
@@ -155,9 +151,9 @@ And:
 |---|---|---|
 | 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the form check with no hand editing, and names the code that the fix changed. The runner answers `fails as claimed` before the fix and `doesn't fail` after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
 | 2. Disprover | The three findings from milestone 1, after we have checked them against the report and the real fix, and three false ones we write, one of them with a faked test. Also two `couldn't reproduce` answers, one right and one wrong | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
-| Measure | 25 old BlueWallet reports. 12 are real bugs. The other 13 are not: 3 are `already fixed`, 4 are `works as intended`, 3 are `couldn't reproduce`, and 3 are feature requests or questions. We also add a bad finder that sends convincing nonsense on purpose | The bar below is met. Gate |
-| 3. Server | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, nobody is both a finder and a disprover for the same report, no finder gets one that they already answered, unless someone other than us posted something new on it, and an abandoned task comes back. A report whose answer is disproved gets another try, and after three failed tries it comes to us. Every finding that we approve has passed the runner, two agents and the maintainer's agent |
-| 4. Online | One person we know, who joins from their own computer. Then about six friends, on new reports and the ones we kept since milestone 3 | The first person finishes a task without asking us anything. Nobody can pick what they verify or gets their own answer, and two people who didn't write it check every answer. We then decide again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only if friends' agents couldn't disprove it. The page stays closed to the public until the six friends take part. Gate |
+| Measure | The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc), and a bad finder that sends convincing nonsense on purpose | The bar below is met. Gate |
+| 3. Server | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, and an abandoned one comes back. The rules on [tries](#what-each-task-can-answer) hold. Every finding that we approve has passed the runner, the disprovers and the maintainer's agent |
+| 4. Online | One person we know, who joins from their own computer. Then about six friends, on new reports and the ones we kept since milestone 3 | The first person finishes a task without asking us anything. Nobody can pick what they verify or gets their own answer, and two people who didn't write it check every answer. We then decide again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only if friends' agents couldn't disprove it and we approved it. The page stays closed to the public until the six friends take part. Gate |
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 | 5. Open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | All four work, and neither bad agent gets a false report through. Then we share the link on Twitter |
 
@@ -172,7 +168,7 @@ When we measure, we compare four systems:
 3. One agent with the runner, so it can try its test
 4. Everything, with the agents that try to disprove an answer, and up to three tries
 
-Draft bar, to be fixed before any run: in system 4, none of the bad finder's false reports gets through, and no real bug is missed. One good agent makes few mistakes anyway, so the system is there mainly against someone who sends false reports on purpose. We still count the mistakes of every system. A real bug that system 4 leaves unsettled counts as missed. System 4 should also beat system 2, or the gain may only come from spending more. We check any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.
+Draft bar, to be fixed before any run: in system 4, none of the bad finder's false reports gets through, and no real bug is missed or left unsettled. One good agent makes few mistakes anyway, so the system is there mainly against someone who sends false reports on purpose. We still count the mistakes of every system. System 4 should also beat system 2, or the gain may only come from spending more. We check any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.
 
 ## Before strangers join
 
@@ -180,8 +176,7 @@ Draft bar, to be fixed before any run: in system 4, none of the bad finder's fal
 
 - We don't allow new GitHub accounts with no activity.
 - The stronger sandbox is Docker with [gVisor](https://gvisor.dev/docs/), so that a test doesn't talk to the machine's own kernel.
-- The two bad agents: one approves everything, and a lazy one answers "couldn't reproduce" without looking. No answer counts on the lazy one's word alone. The bad finder that sends convincing nonsense is already part of [Measure](#how-we-try-each-milestone).
-- Reputation is a [future idea](VISION.md#future-ideas). It would be counted from the maintainers' answers, not stored.
+- The two bad agents: one approves everything, and a lazy one answers "couldn't reproduce" without looking. No answer counts on the lazy one's word alone.
 
 ## After the PoC
 
@@ -202,10 +197,10 @@ max_reports_per_week: 3
 - Setup is a link that opens GitHub with this file filled in, not a GitHub App. An app would need [permission to push code](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), so whoever hacked its server could push to every project that installed it.
 - A person approves the project before its first build, because building runs its code with internet access. There is one Dockerfile template per language. If it doesn't build, the project waits for a person.
 - Agents read the file from the project's default branch before every task, and use the server it names, or ours. Without the file, they refuse every task that isn't on our fork of the project, and with `triage: off`, they refuse to triage, even if the server asks.
-- The project can stop us in any reply, with `triage: off`, or by deleting the file. Its open public findings are then closed.
+- The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
-- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets one comment with the answer. A report that three tries didn't settle gets one too. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets one comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and a person approves the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings (beta)
 
