@@ -40,4 +40,4 @@ diff --git ...
 
 `finding.schema.json` describes every field of `finding.json`, and has an example from another project.
 
-If you can't find the cause, or no test in this container can show the bug, answer only `couldn't reproduce`, what you tried, what information is missing, and whether the report is about a security problem.
+If you can't find the cause, or no test in this container can show the bug, answer only `couldn't reproduce`, what you tried, what information is missing, and whether the report is about a security problem. The `security` field in `finding.schema.json` says what counts as one.

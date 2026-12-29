@@ -25,6 +25,16 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
             let reason = error.masked();
             refused(format!("{field}: {reason}").trim_start_matches(": "))
         })?;
+    // To JSON Schema, 9042.0 is an integer too.
+    let reports = json["reports"].as_array().into_iter().flatten();
+    if reports
+        .chain([&json["line"]])
+        .any(|number| !number.is_u64())
+    {
+        return Err(refused(
+            "line and reports must be whole numbers, without a decimal point",
+        ));
+    }
     let text = |field: &str| {
         json[field]
             .as_str()
@@ -33,7 +43,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     };
     let (commit, file, code) = (text("commit"), text("file"), text("code"));
     let (command, failure) = (text("command"), text("failure"));
-    let line = json["line"].as_f64().unwrap_or_default() as usize;
+    let line = json["line"].as_u64().unwrap_or_default() as usize;
     let upstream = json.get("upstream").is_some();
     let patch = finding.join("test.patch");
     check_patch(&patch)?;

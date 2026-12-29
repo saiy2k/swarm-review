@@ -179,13 +179,18 @@ fn findings_that_are_refused() {
         ("file", json!("src/embit"), "there is no file src/embit"),
         (
             "line",
-            json!(14.0),
+            json!(14),
             &format!("line 14 of src/embit/bip39.py doesn't say: {code}"),
         ),
         (
             "line",
             json!(9999),
             &format!("line 9999 of src/embit/bip39.py doesn't say: {code}"),
+        ),
+        (
+            "line",
+            json!(13.0),
+            "line and reports must be whole numbers, without a decimal point",
         ),
         (
             "line",
@@ -241,6 +246,10 @@ fn findings_that_are_refused() {
             "reports/0: value is not of type \"integer\"",
         ),
         (
+            json!([9042.0]),
+            "line and reports must be whole numbers, without a decimal point",
+        ),
+        (
             json!([1e30]),
             "reports/0: value is greater than or equal to the maximum of 1000000000",
         ),
@@ -250,10 +259,16 @@ fn findings_that_are_refused() {
         check(&json.to_string(), reason);
     }
     json["severity"] = json!("low");
-    check(&json.to_string(), "security: true was expected");
+    check(
+        &json.to_string(),
+        "severity: False schema does not allow value",
+    );
     let mut json = good.clone();
     json["severity"] = json!("low");
-    check(&json.to_string(), "\"security\" is a required property");
+    check(
+        &json.to_string(),
+        "severity: False schema does not allow value",
+    );
     let mut json = good.clone();
     json.as_object_mut().unwrap().remove("failure");
     check(&json.to_string(), "\"failure\" is a required property");

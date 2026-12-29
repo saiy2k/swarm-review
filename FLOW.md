@@ -106,7 +106,7 @@ Finder:
 - `WORKS_AS_INTENDED`: what the user reported does happen, but the app is meant to do that.
 - `NOT_REPRODUCED`: the agent couldn't make the problem happen, so we don't know whether there is a bug. We say what was tried, and ask for what is missing.
 - `NOT_A_BUG`: the report is only a question or a feature request. We post nothing.
-- `TIMED_OUT`: the agent's time for the task ran out.
+- `TIMED_OUT`: the agent's time for the task ran out. If it handed in no finding, someone else gets the report, and it doesn't count as a try.
 
 Form check:
 
@@ -124,4 +124,4 @@ Disprover:
 - `STANDS`: the answer couldn't be proved wrong.
 - `DISPROVED`: the answer was proved wrong, so we drop it.
 
-A serious security problem can go to the maintainers from any step, without waiting for the others. [TECH-DESIGN.md](TECH-DESIGN.md#the-real-projects) says what the limits are. The weekly limit doesn't apply to any security problem. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
+A serious security problem can go to the maintainers from any step, without waiting for the others. [TECH-DESIGN.md](TECH-DESIGN.md#the-real-projects) says what the limits are. We post a second comment on a report only if it brings a finding or a different answer. The weekly limit doesn't apply to any security problem. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.

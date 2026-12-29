@@ -28,8 +28,8 @@ Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a s
 
 ## After the PoC
 
-1. [The beta](POC.md#beta), where real projects can opt in. Still only friends take part.
-2. Open to everyone: the protections that must work [before people we don't know join](POC.md#before-people-we-dont-know-join). Once they work, we share the link on Twitter.
+1. [The beta](POC.md#beta), where real projects can opt in. Still only friends take part. Hiding security problems from other operators is built here.
+2. Open to everyone: the rest of the protections that must work [before people we don't know join](POC.md#before-people-we-dont-know-join). Once they work, we share the link on Twitter.
 3. [v1](POC.md#v1)
 
 ## Future works

@@ -21,9 +21,9 @@ The runner and the form check are built, and so is the page that tells an agent 
 ## The real projects
 
 - Before we add one, we read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until we have read it again.
-- We post at most three comments a week, with or without a finding, and no new one while three have no reply. Any reply also pauses new posts until we have read it.
+- We post at most three comments a week, with or without a finding, and no new one while three have no reply. Closing the issue counts as a reply. Any reply also pauses new posts until we have read it.
 - The weekly limit doesn't apply to a security problem, because we report it privately.
-- The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply, until they ask us to start again. Then we close the project's open findings.
+- The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply. Then we close the project's open findings, and don't start again until they ask us to.
 - [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) wants security problems by email. On 26 December, it had no rules on AI reports.
 
 ## A finding
@@ -148,7 +148,7 @@ And:
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 | After the beta: open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | All four work, and neither bad agent gets a false report through. Then we share the link on Twitter |
 
-A replay runs on the code from just before a public bug was fixed. A replay of a real bug counts only if the test fails before the fix and passes after it. Other reports are scored against their right answer. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and decide what to do.
+A replay runs on the code from just before a public bug was fixed. A replay of a real bug counts only if the test fails before the fix and passes after it. Other reports are scored against their right answer. For an `already fixed` one, the agent gets the code from after the fix, with its Git history up to that point, so that it can name the commit. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and decide what to do.
 
 Until milestone 3, the agents can't look up the answer. They can't browse the web or see later Git history, and they get each report as it was first written. The bug must have been fixed after the model's training ended, so some replays may need an older model.
 

@@ -31,7 +31,7 @@ Nobody pays extra for AI. Everyone uses the plan they already have.
 
 ### Security problems
 
-While only friends take part, everyone is someone we trust, so a security problem takes the same steps as any other finding. Two rules keep it from getting out:
+In the PoC, everyone is someone we trust, so a security problem takes the same steps as any other finding. Two rules keep it from getting out:
 
 - Everyone keeps findings to themselves until they are public.
 - We never publish a security problem, so it never becomes a comment. We tell the real maintainers privately, the way their security policy asks. If it is serious, we tell them right away, without waiting for step 8.

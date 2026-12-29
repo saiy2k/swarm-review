@@ -12,7 +12,7 @@
       "$ref": "#/$defs/text"
     },
     "line": {
-      "description": "The number of the line at fault in that file.",
+      "description": "The number of the line at fault in that file, without a decimal point.",
       "type": "integer",
       "minimum": 1,
       "exclusiveMaximum": 1000000000
@@ -34,7 +34,7 @@
       "$ref": "#/$defs/text"
     },
     "reports": {
-      "description": "A list with the number of each user's report that has this cause. Leave it out only if no user reported the bug.",
+      "description": "A list with the number of each user's report that has this cause, without a decimal point. Leave it out only if no user reported the bug.",
       "type": "array",
       "minItems": 1,
       "items": { "type": "integer", "minimum": 1, "exclusiveMaximum": 1000000000 }
@@ -61,11 +61,8 @@
   "allOf": [
     {
       "if": { "properties": { "security": { "const": true } }, "required": ["security"] },
-      "then": { "required": ["severity"] }
-    },
-    {
-      "if": { "required": ["severity"] },
-      "then": { "properties": { "security": { "const": true } }, "required": ["security"] }
+      "then": { "required": ["severity"] },
+      "else": { "properties": { "severity": false } }
     }
   ],
   "$defs": {
