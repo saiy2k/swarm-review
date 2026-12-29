@@ -16,8 +16,8 @@ We get to v1 in three steps. The PoC (proof of concept) shows that the whole sys
 2. An operator joins. They paste one line into their AI agent. It points to `JOIN.md` in this repository, which tells the agent what to do. We share the link only with four to six friends. After the beta, [once it is safe](#before-people-we-dont-know-join), we share it on Twitter.
 3. The agent gets one bug report. The app's users file these in the main repository.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug. Or it gives another answer, for example that the bug is already fixed, or that it couldn't reproduce the bug.
-5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that other people wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
-6. Other people's agents try to prove the answer wrong, whatever it is. Two do this separately, by reading, because only the finder can use the runner. If they disagree, a third one decides. An answer that is proved wrong stops here.
+5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that we didn't write. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
+6. Other operators' agents try to prove the answer wrong, whatever it is. Two do this separately, by reading, because only the finder can use the runner. If they disagree, a third one decides. An answer that is proved wrong stops here.
 7. The maintainer's own agent checks the findings that are verified. It looks at each one once, and matters most for security and critical ones. It only gives advice.
 8. The maintainer (we) reads it and decides. If we approve it, we post it by hand as a triage comment on the user's original report, with the evidence and the steps to reproduce the bug. The comment says that AI was used, through Swarm Review, with a link to this project.
 

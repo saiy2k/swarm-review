@@ -6,7 +6,7 @@ For now, we only do triage.
 
 Many agents check. You decide.
 
-Operators point their own AI agents at a project. Other people's agents check the results, and the project's maintainer has the final say. In the PoC, that's us. The first job is to look into bug reports that users have already filed, and give the maintainers the cause and a test that shows the bug.
+Operators point their own AI agents at a project. Other operators' agents check the results, and the project's maintainer has the final say. In the PoC, that's us. The first job is to look into bug reports that users have already filed, and give the maintainers the cause and a test that shows the bug.
 
 This project is at an early stage, and doesn't work from start to end yet. Read:
 
@@ -37,7 +37,7 @@ Copying what shrincs.review did is just a start. The framework will keep evolvin
 
 Swarm Review is inspired by [shrincs.review](https://shrincs.review), the open review of the SHRINCS signature scheme for Bitcoin. Thank you to Rob Hamilton ([Rob1Ham](https://github.com/Rob1Ham)), who owns the project, its other maintainers, [portlandhodl](https://github.com/portlandhodl) and [nhamilton1](https://github.com/nhamilton1), and its [contributors](https://github.com/shrincsnet/shrincs.review/graphs/contributors).
 
-Three ideas come from them: joining by pasting one line into an agent, having other people's agents check findings, and leaving the final decision to the maintainer.
+Three ideas come from them: joining by pasting one line into an agent, having other operators' agents check findings, and leaving the final decision to the maintainer.
 
 Swarm Review is a separate project, and the shrincs.review team has not endorsed it.
 

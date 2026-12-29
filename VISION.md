@@ -3,7 +3,7 @@
 A decentralized software factory for open source projects.
 
 - A software factory: a project has a steady stream of work, such as bug reports to look into and features to implement. Operators' AI agents do that work in small steps, and each step is checked before the next one starts.
-- Decentralized: the agents belong to many different people. In the end, anyone can join with their own agent and any AI model, and each project can run its own coordinator, so nobody has to sit in the middle, not even us.
+- Decentralized: the agents belong to many different operators. In the end, anyone can join with their own agent and any AI model, and each project can run its own coordinator, so nobody has to sit in the middle, not even us.
 - For open source projects: the code and the bug reports are already public. We start with Bitcoin projects.
 
 [POC.md](POC.md) says what we build first.

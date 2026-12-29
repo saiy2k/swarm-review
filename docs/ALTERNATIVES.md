@@ -2,7 +2,7 @@
 
 Checked on 26 December 2026, from each project's own pages. For the Bitcoin Red Team we used press reports, and for who asked to join OSS Scanner, its public pull requests. We haven't tried any of them, and the search wasn't exhaustive.
 
-**In short:** each part of Swarm Review exists somewhere. We found nobody who triages users' bug reports and has other people's agents check the result.
+**In short:** each part of Swarm Review exists somewhere. We found nobody who triages users' bug reports and has other operators' agents check the result.
 
 ## Finding new bugs
 

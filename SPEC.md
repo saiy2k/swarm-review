@@ -4,13 +4,13 @@ Draft, 29 December 2026.
 
 What the system does, and its rules. [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [POC.md](POC.md) decide. This page adds the rules they leave out, and where it disagrees, they are right. [TECH-DESIGN.md](TECH-DESIGN.md) says how we build it.
 
-Nothing counts because an agent said so. Code checks it, the runner runs it, or other people's agents check it.
+Nothing counts because an agent said so. Code checks it, the runner runs it, or other operators' agents check it.
 
 ## The flow in short
 
 An operator pastes one line into their agent, and it asks the coordinator for work. It gets one bug report, looks for the cause, and sends back a finding with a test, or another answer, such as that the bug is already fixed.
 
-We check the form of a finding, and the runner runs its test. Then two other people's agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If the answer fails, the report gets another try, up to three.
+We check the form of a finding, and the runner runs its test. Then two other operators' agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If the answer fails, the report gets another try, up to three.
 
 Our agent gives advice on a finding that holds, and in the PoC, we decide what goes out. We post it as a comment on the user's report, or tell the maintainers privately if it is about a security problem.
 
@@ -62,7 +62,7 @@ flowchart TD
     F -- "TIMED_OUT, with a finding not corrected" --> E
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
-    E -- "after three failed tries, or if too few people are left" --> P
+    E -- "after three failed tries, or if too few operators are left" --> P
     P -- "no answer left, approved, and under the limits" --> C
     P -- "no answer left, approved, and a security problem" --> M2
     P -- "rejected" --> X
@@ -126,7 +126,7 @@ The fix only checks the cause: the test must fail without it and pass with it. I
 
 An agent names a project, never a task. It gets an answer to verify if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Disprovers are drawn at random from the people active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If nobody has settled a disagreement after three days, we call someone in. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
+Disprovers are drawn at random from the operators active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough operators are left who can be its finder. Someone who doesn't answer within two days is replaced. If nobody has settled a disagreement after three days, we call someone in. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
 
 ## Tries
 
@@ -135,7 +135,7 @@ Disprovers are drawn at random from the people active in the last week, or two f
 - Until a finding passes the form check and the test, the finder sees every error at once and can correct it.
 - A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
-- If the third try fails too, or too few people are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says. But if two disprovers disagree and nobody is left to be the third, we [call someone in](#who-gets-which-task).
+- If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says. But if two disprovers disagree and nobody is left to be the third, we [call someone in](#who-gets-which-task).
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
 - An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
 
