@@ -5,8 +5,9 @@ use crate::reproduce::{Result, refused};
 use regex::Regex;
 use serde_json::Value;
 use std::{
-    fs,
-    io::Read,
+    collections::HashMap,
+    fs::{self, File},
+    io::{Read, Write},
     path::Path,
     process::{Command, Stdio},
 };
@@ -70,8 +71,9 @@ fn own_version(issue: &Value) -> Option<(&str, &str)> {
         .chain(list("comments"))
         .chain(list("renames"))
         .filter(|event| !reporter(event))
-        // GitHub gives only the first 100, and the next one can be by someone else.
+        // The query asks for 100 of each, and the next one can be by someone else.
         .chain(list("comments").nth(99))
+        .chain(list("renames").nth(99))
         .filter_map(|event| event["at"].as_str())
         .min();
     let own = |event: &&Value| {
@@ -80,14 +82,12 @@ fn own_version(issue: &Value) -> Option<(&str, &str)> {
     let title = list("renames")
         .find(|event| !own(event))
         .map_or(&issue["title"], |event| &event["previousTitle"]);
-    let text = if list("edits").next().is_none() {
-        &issue["body"]
-    } else {
-        // A version that was deleted from the history has no text.
-        let versions = list("edits")
-            .filter(own)
-            .filter(|edit| !edit["diff"].is_null());
-        &versions.max_by_key(|edit| edit["at"].as_str())?["diff"]
+    let text = match list("edits").count() {
+        0 => &issue["body"],
+        // These are the oldest 100, so the reporter's last one can be missing.
+        100 => return None,
+        // The newest comes first. One that was deleted from the history has no text.
+        _ => &list("edits").find(|edit| own(edit) && !edit["diff"].is_null())?["diff"],
     };
     Some((title.as_str()?, text.as_str()?))
 }
@@ -102,45 +102,55 @@ fn save_pictures(
     let address = Regex::new(
         r#"(?i)!\[[^\]]*\]\(\s*<?([^\s<>)]+)|<img\b[^>]*?\ssrc\s*=\s*["']?([^\s"'>]+)|(https://github\.com/user-attachments/assets/[0-9a-f-]+(?:[/?#][^\s<>"')\]]+)?)"#,
     )?;
+    // What goes where each attachment's address was. The same one can be in the text twice.
+    let mut places: HashMap<&str, String> = HashMap::new();
     let mut saved = String::new();
     let mut end = 0;
-    for (index, found) in address.captures_iter(text).enumerate() {
+    for found in address.captures_iter(text) {
         let Some(address) = found.iter().skip(1).flatten().next() else {
             continue;
         };
         saved += &text[end..address.start()];
         end = address.end();
-        let picture = if index < MAX_PICTURES {
-            picture(address.as_str(), &load)
+        let address = address.as_str();
+        let not_saved = |reason: &str| format!("{address} [not saved: {reason}]");
+        if !is_attached(address) {
+            saved += &not_saved(&format!("it isn't at {ATTACHED}"));
+        } else if let Some(place) = places.get(address) {
+            saved += place;
+        } else if places.len() == MAX_PICTURES {
+            saved += &not_saved(&format!("only the first {MAX_PICTURES} are"));
         } else {
-            Err(format!("only the first {MAX_PICTURES} are").into())
-        };
-        match picture {
-            Ok((kind, content)) => {
-                let file = format!("picture-{}.{kind}", index + 1);
-                fs::write(folder.join(&file), content)?;
-                saved += &file;
-            }
-            Err(reason) => {
-                eprintln!("Picture {}: {reason}", index + 1);
-                saved += &format!("{} [not saved: {reason}]", address.as_str());
-            }
+            let number = places.len() + 1;
+            let place = match load(address).and_then(|content| Ok((kind(&content)?, content))) {
+                Ok((kind, content)) => {
+                    let file = format!("picture-{number}.{kind}");
+                    File::create_new(folder.join(&file))
+                        .and_then(|mut picture| picture.write_all(&content))
+                        .map_err(|error| format!("{file}: {error}"))?;
+                    file
+                }
+                Err(reason) => {
+                    eprintln!("Picture {number}: {reason}");
+                    not_saved(&reason.to_string())
+                }
+            };
+            saved += &place;
+            places.insert(address, place);
         }
     }
     Ok(saved + &text[end..])
 }
 
-/// A picture's type and content.
-fn picture(
-    address: &str,
-    load: impl Fn(&str) -> Result<Vec<u8>>,
-) -> Result<(&'static str, Vec<u8>)> {
-    let is_id = |id: &str| id.len() == 36 && id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-');
-    if !address.strip_prefix(ATTACHED).is_some_and(is_id) {
-        return Err(format!("it isn't at {ATTACHED}").into());
-    }
-    let content = load(address)?;
-    let kind = match content[..] {
+fn is_attached(address: &str) -> bool {
+    address
+        .strip_prefix(ATTACHED)
+        .is_some_and(|id| id.len() == 36 && id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-'))
+}
+
+/// A picture's type, from its content.
+fn kind(content: &[u8]) -> Result<&'static str> {
+    let kind = match content {
         [0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', ..] => "png",
         [0xff, 0xd8, 0xff, ..] => "jpg",
         [b'G', b'I', b'F', b'8', b'7' | b'9', b'a', ..] => "gif",
@@ -150,7 +160,7 @@ fn picture(
     if content.len() > MAX_SIZE {
         return Err(format!("it is bigger than {} MB", MAX_SIZE >> 20).into());
     }
-    Ok((kind, content))
+    Ok(kind)
 }
 
 /// Stops just after the size limit.
@@ -226,6 +236,10 @@ mod tests {
         let by_ann = vec![event(15, "ann", ""); 100];
         assert_eq!(text(&edits, &by_ann[..99], &[]), is("third"));
         assert_eq!(text(&edits, &by_ann, &[]), is("first"));
+        assert_eq!(text(&edits, &[], &by_ann), is("first"));
+        assert_eq!(text(&by_ann, &[], &[]), None);
+        let tie = [event(10, "ann", "newer"), event(10, "ann", "older")];
+        assert_eq!(text(&tie, &[], &[]), is("newer"));
         assert_eq!(text(&by_bob, &[], &[]), is("first"));
         assert_eq!(text(&by_bob[..2], &[], &[]), None);
 
@@ -276,7 +290,12 @@ mod tests {
         });
         let png = fs::read(folder.join("picture-1.png"));
         let jpg = fs::read(folder.join("picture-2.jpg"));
-        let many = save_pictures(&format!("{a} ").repeat(11), &folder, |_| Ok(PNG.into()));
+        let again = save_pictures(&text, &folder, |_| Ok(PNG.into()));
+        // One that links to itself, ten that aren't attached, and ten more that are.
+        let many = format!("[![x]({a})]({a})")
+            + &"![](a.png)".repeat(10)
+            + &(2..12).map(attached).collect::<Vec<_>>().join(" ");
+        let many = save_pictures(&many, &folder, |_| Ok(b"GIF89a".into()));
         fs::remove_dir_all(&folder).unwrap();
         assert_eq!(
             saved.unwrap(),
@@ -289,27 +308,32 @@ mod tests {
         );
         assert_eq!(png.unwrap(), PNG);
         assert_eq!(jpg.unwrap(), b"\xff\xd8\xff\xe0");
-        let end = format!("picture-10.png {a} [not saved: only the first 10 are] ");
-        assert!(many.unwrap().ends_with(&end));
+        assert!(again.is_err());
+        let many = many.unwrap();
+        assert!(many.starts_with("[![x](picture-1.gif)](picture-1.gif)![](a.png [not saved: "));
+        let end = format!(
+            " picture-10.gif {} [not saved: only the first 10 are]",
+            attached(11)
+        );
+        assert!(many.ends_with(&end));
     }
 
     #[test]
     fn pictures_that_are_refused() {
-        let reason = |content: Vec<u8>| picture(&attached(1), |_| Ok(content.clone())).err();
         let sized = |size| [PNG, &vec![0; size - PNG.len()]].concat();
-        assert!(reason(sized(MAX_SIZE)).is_none());
+        assert_eq!(kind(&sized(MAX_SIZE)).unwrap(), "png");
         assert_eq!(
-            reason(sized(MAX_SIZE + 1)).unwrap().to_string(),
+            kind(&sized(MAX_SIZE + 1)).unwrap_err().to_string(),
             "it is bigger than 10 MB"
         );
-        assert!(reason(b"RIFF\0\0\0\0WEBP".into()).is_none());
+        assert_eq!(kind(b"RIFF\0\0\0\0WEBP").unwrap(), "webp");
         for wrong in [
             "",
             "Not Found",
             "<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
             "RIFF\0\0\0\0WAVE",
         ] {
-            let reason = reason(wrong.into()).unwrap().to_string();
+            let reason = kind(wrong.as_bytes()).unwrap_err().to_string();
             assert_eq!(
                 reason, "it isn't a PNG, JPEG, GIF or WebP picture",
                 "{wrong}"
@@ -324,8 +348,7 @@ mod tests {
             &format!("{ATTACHED}../../a/b/raw/main/c.png"),
             &format!("{}?b", attached(1)),
         ] {
-            let reason = picture(address, |_| panic!("{address} was loaded")).unwrap_err();
-            assert_eq!(reason.to_string(), format!("it isn't at {ATTACHED}"));
+            assert!(!is_attached(address), "{address}");
         }
     }
 }
