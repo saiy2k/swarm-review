@@ -11,7 +11,7 @@ We build one small piece, try it on a real project, and only then start the next
 | Before 1 | The runner, which runs a test safely and says whether it shows the bug, and the check that a finding has the right form | Done |
 | 1. Finder | `JOIN.md` for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Started |
 | 2. Disprover | The same for an agent that tries to prove an answer wrong. It gets right answers and wrong ones | |
-| Measure | The other answers, such as `already fixed`, for both agents. Then we run both on 20 or more old reports and count the mistakes, before we build the server. If BlueWallet has too few, we add some from other projects | |
+| Measure | The other answers, such as `already fixed`, for both agents. Then we run both on 20 or more old reports and count the mistakes, before we build the server. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. If BlueWallet has too few, we add some from other projects | |
 | 3. Server | A server with a database, which gives both agents their work on BlueWallet's open issues | |
 | 4. Online | The server and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with the friends we invite | |
 
