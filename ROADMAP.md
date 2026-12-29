@@ -4,30 +4,34 @@
 
 ## PoC
 
-We build one small piece, try it on a real project, and only then start the next. Rounds 1 to 5 use old bugs that are already fixed, so we know the right answer. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-round) has the details.
+We build one small piece, try it on a real project, and only then start the next. The PoC is only about BlueWallet. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-milestone) has the details.
 
-| Round | What we build | State |
+| Milestone | What we build | State |
 |---|---|---|
-| 1. Reproduce | Run a test safely, and say whether it shows the bug | Done |
-| 2. Describe | One fixed form for every finding, and a check that it is filled in correctly | Done |
-| 3a. Find | An agent goes from a user's report to the cause and a test | Started |
-| 3b. Group | Spot reports that may be about the same bug | In v1 |
-| 3c. On a screen | Test bugs that only show on the screen, with emulators | In v1 |
-| 4. Disprove | Two agents try to prove a finding wrong, and a third settles it if they disagree | |
-| 5. Measure | Run it all on 20 or more old bugs, and count the mistakes | |
-| 6. First live reports | Set up our forks and the maintainer's own agent, and work on today's reports. Nothing goes to the real maintainers yet, except a serious security problem | |
-| 7. Share the work | The server that hands out the work | |
-| 8. Join | `JOIN.md` and sign-in, so that friends can take part. The runner moves to its own rented machine | |
-| 9. Check each other | Friends' agents check each other's findings, and the reports and answers we kept since round 6 | |
+| Before 1 | The runner, which runs a test safely and says whether it shows the bug, and the check that a finding has the right form | Done |
+| 1. Finder | `JOIN.md` for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Started |
+| 2. Disprover | The same for an agent that tries to prove a finding wrong. It gets right findings and wrong ones | |
+| Measure | Nothing new. We run both on 20 or more old reports and count the mistakes, before we build the server | |
+| 3. Server | A server with a database, which gives both agents their work on BlueWallet's open issues | |
+| 4. Online | The server and the runner each get a machine, and friends take part. They sign in with GitHub, and only people we invite can join | |
 
-After round 9, we post the first triage comments on users' reports.
+Until milestone 3, we use old bugs that are already fixed, so we know the right answer. Until milestone 4, everything runs on our own computer.
+
+Milestone 3 is the biggest, so we build it in this order:
+
+1. The server and its database, with about ten open issues
+2. The maintainer's agent, and a way for us to approve or reject a finding
+3. Our fork of BlueWallet, which the server keeps in sync. `JOIN.md` stays in this repository, so that the fork is an exact copy
+4. All of BlueWallet's open issues, and new ones as users file them
+
+Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a serious security problem](POC.md#security-problems). Then we post the first triage comments on users' reports. SeedSigner can follow after that.
 
 ## Future works
 
-Small things that don't need a round of their own:
+Small things that don't need a milestone of their own:
 
 - Run a project's own tests once more if they fail, before we say "couldn't run". BlueWallet's failed in one of 20 runs, and passed when we ran them again.
 - Say "couldn't run" instead of "refused" if Docker fails during the form check.
 - Accept a fix to a library that the project keeps in its own repository, such as in `vendor/`.
 - Let an agent run its own test on the volunteer's computer, if the volunteer agrees, in a container with no internet and no root access.
-- Save videos attached to a report as a few still pictures, once round 3a saves the pictures.
+- Save videos attached to a report as a few still pictures, once the finder gets the pictures.

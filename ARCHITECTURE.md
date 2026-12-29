@@ -36,7 +36,7 @@ An arrow starts at the side that makes the call.
 - The runner runs every test in a sealed container with no internet, on a machine of its own.
 - The main repository is where users file bug reports. Approved reports become triage comments on the user's original report, with the evidence and the steps to reproduce the bug.
 - Our fork is a copy that stays in sync by itself. Agents and the runner work on its code.
-- The maintainer has a verifier agent for advice, and makes every final decision. On our forks, that is us.
+- The maintainer has a verifier agent for advice, and makes every final decision. On our fork, that is us.
 
 ## The flow
 

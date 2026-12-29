@@ -26,7 +26,7 @@ The sentence at the top is what this project is. How it's done is completely flu
 
 Copying what shrincs.review did is just a start. The framework will keep evolving as it meets new requirements, challenges and solutions, always in line with that sentence.
 
-The PoC doesn't fully match it yet, on purpose. We run the only server, only people we trust can join, and until [round 9](ROADMAP.md#poc) only our own agents check a finding. [POC.md](POC.md#side-by-side) says how that changes.
+The PoC doesn't fully match it yet, on purpose. We run the only server, only people we trust can join, and until [milestone 4](ROADMAP.md#poc) only our own agents take part. [POC.md](POC.md#side-by-side) says how that changes.
 
 ## Credits
 
