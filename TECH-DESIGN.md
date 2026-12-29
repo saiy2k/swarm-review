@@ -23,7 +23,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 - Before we add one, we read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until we have read it again.
 - We post at most three comments a week, with or without a finding, and no new one while three have no reply. Closing the issue counts as a reply. Any reply also pauses new posts until we have read it.
 - The weekly limit doesn't apply to a security problem, because we report it privately.
-- The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply. Then we close the project's open findings, and don't start again until they ask us to.
+- The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply. Then we close the project's open findings, except [private ones](#private-findings-beta), and don't start again until they ask us to.
 - [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) wants security problems by email. On 26 December, it had no rules on AI reports.
 
 ## A finding
@@ -51,8 +51,8 @@ This worked for the real fixes of the five examples in [findings/](findings), an
 
 - A finder whose finding is sent back can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
-- If the third try fails too, or too few people are left to start or finish one, we decide (in the beta, a person does too), because nobody has checked what the comment says.
-- A report that is only a question or a feature request, couldn't be reproduced, or wasn't settled in three tries is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
+- If the third try fails too, or too few people are left to start or finish one, we decide (in the beta, a person does too), because nobody has checked what the comment says. But if two disprovers disagree and nobody is left to be the third, we [call someone in](#the-coordinator).
+- A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
 - A question or a feature request gets no comment and goes on no page. An answer about a security problem, or what we tried on one, isn't published either: we tell the maintainers [privately](POC.md#security-problems).
 
 ### After the form check and the test
@@ -148,7 +148,7 @@ And:
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 | After the beta: open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | All four work, and neither bad agent gets a false report through. Then we share the link on Twitter |
 
-A replay runs on the code from just before a public bug was fixed. A replay of a real bug counts only if the test fails before the fix and passes after it. Other reports are scored against their right answer. For an `already fixed` one, the agent gets the code from after the fix, with its Git history up to that point, so that it can name the commit. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and decide what to do.
+A replay runs on the code from just before a public bug was fixed. A replay of a real bug counts only if the test fails before the fix and passes after it. Other reports are scored against their right answer. For an `already fixed` one, the code is from after the fix. In Measure, and from then on, the code of every report comes with its Git history up to the commit that the agent works on, so that it can name the commit that fixed a bug. `triage.md` will say so once it has `already fixed`. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and decide what to do.
 
 Until milestone 3, the agents can't look up the answer. They can't browse the web or see later Git history, and they get each report as it was first written. The bug must have been fixed after the model's training ended, so some replays may need an older model.
 

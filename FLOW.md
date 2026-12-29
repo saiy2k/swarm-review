@@ -106,7 +106,7 @@ Finder:
 - `WORKS_AS_INTENDED`: what the user reported does happen, but the app is meant to do that.
 - `NOT_REPRODUCED`: the agent couldn't make the problem happen, so we don't know whether there is a bug. We say what was tried, and ask for what is missing.
 - `NOT_A_BUG`: the report is only a question or a feature request. We post nothing.
-- `TIMED_OUT`: the agent's time for the task ran out. If it handed in no finding, someone else gets the report, and it doesn't count as a try.
+- `TIMED_OUT`: the agent's time for the task ran out. If it handed in no finding, the report is given out again, and it doesn't count as a try.
 
 Form check:
 
@@ -115,7 +115,7 @@ Form check:
 
 Runner:
 
-- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug.
+- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. If the finding has a fix and the test doesn't pass with it, the finding goes back to the finder.
 - `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
 - `COULDNT_RUN`: the test was stopped, or failed in some other way, so it tells us nothing.
 
