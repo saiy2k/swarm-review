@@ -185,7 +185,7 @@ max_reports_per_week: 3
 
 ### Private findings (beta)
 
-- If anyone says that a report, or one of a group, is about a security problem, everything that comes out of that report or group is private. A finding is also private if anyone says that it is a security problem, or if it is within 20 lines of an open private one. Its report names that one, if it was sent. Git tells the server where the older finding's line is now.
+- If anyone says that a report is about a security problem, everything that comes out of it is private. A finding is also private if anyone says that it is a security problem, or if it is within 20 lines of an open private one. Its report names that one, if it was sent. Git tells the server where the older finding's line is now.
 - It skips Verify. If a verifier is the one who says so, those who already have it can finish, but nobody new gets it, and if they disagree, it goes on marked as disputed. Only the maintainer can make it public.
 - Only the sender, the server, the runner while the test runs, the person who sends it, in the beta our agent that gives advice, the maintainer and those verifiers see it. Any answer from the server that could hint at one is always the same: "received".
 - It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. A person sends those emails, because the server gets no mailbox: a stolen server could read the replies. A private answer without a finding goes the same way, and we delete its content once it is sent.
