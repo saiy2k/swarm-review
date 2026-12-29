@@ -42,7 +42,7 @@ An arrow starts at the side that makes the call.
 
 - Find and test: an agent takes one bug report. It looks for the cause, and sends back a finding with a test, or another answer, such as that the bug is already fixed. If the runner's test doesn't show the bug and the agent doesn't correct it, the finding stops.
 - Check: two other people's agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If an answer stops, the report gets another try with a new agent. If it isn't settled after three full tries (find, test, check), in the PoC we will decide what to tell the maintainers.
-- Decide: the maintainer's verifier agent checks the findings that are left, then the maintainer approves or rejects them. The maintainer also looks at any other answers that are disputed, or that we would publish or send. Nothing is public before that, and a security problem never is.
+- Decide: the maintainer's verifier agent checks the findings that are left, then the maintainer approves or rejects them. The maintainer also looks at any other answers that we would publish or send. Nothing is public before that, and a security problem never is.
 - Post: we post the approved report by hand, as a triage comment. An answer without a finding, such as that the bug is already fixed, goes on our site. If the report is still open, we also post it as a triage comment. A security problem goes to the real maintainers privately instead, and a serious one doesn't wait for the other steps.
 
 Later, the fork goes away, because projects opt in. In the beta we still run the server, the runner and the verifier agent. In v1, maintainers can run the server and the runner themselves.
