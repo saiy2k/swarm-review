@@ -9,7 +9,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 ## Rules
 
 1. Agents ask the server for tasks, and the runner asks it for tests to run. The server never contacts them, so an operator can close the laptop halfway, and the runner needs no open port.
-2. In the PoC, the server can write only to our own fork, so nobody can steal access to another repository from it.
+2. In the PoC, the server can write only to our own fork, and only to sync it, so nobody can steal access to another repository from it.
 3. Nothing counts because an agent said so. Code checks it, the runner runs it, or other people's agents check it.
 
 ## Our fork
@@ -22,7 +22,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 
 - Before we add one, we read its contributing guide, its rules on AI and its security policy, and write its Dockerfile. If one of those files changes, posting pauses until we have read it again.
 - We post at most three comments a week, with or without a finding, and no new one while three have no reply. Any reply also pauses new posts until we have read it.
-- A security problem that we report privately doesn't count towards those three, and a critical one doesn't wait for the weekly limit.
+- The weekly limit doesn't apply to a security problem, because we report it privately.
 - The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply, until they ask us to start again. Then we close the project's open findings.
 - [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) wants security problems by email. On 26 December, it had no rules on AI reports.
 
@@ -199,7 +199,7 @@ max_reports_per_week: 3
 - Only the sender, the server, the runner while the test runs, the person who sends it, in the beta our agent that gives advice, the maintainer and those disprovers see it. Any answer from the server that could hint at one is always the same: "received".
 - It goes out as [a private report on GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately), or by email if the project has that off or asks for email. A person sends those emails, because the server gets no mailbox: a stolen server could read the replies. A private answer without a finding goes the same way, and we delete its content once it is sent.
 - It stays open until its test passes on the newest code, or the maintainer calls it wrong or intended. The runner tries it each day until a stop, and if it can't, a person decides. "Useful", silence or a stop don't close it, or a second report of the bug could become public.
-- Each person can have two unanswered in a project: one that they marked private themselves, and one that skipped Verify for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts. A critical one doesn't wait for `max_reports_per_week`.
+- Each person can have two unanswered in a project: one that they marked private themselves, and one that skipped Verify for another reason. The next one of the same kind waits, also if it is critical. After 30 days without an answer, a finding no longer counts. `max_reports_per_week` doesn't apply to private findings.
 - After a stop, one that is waiting is still sent once, without a new test. One that the limit for each person holds back is sent only if the project turns triage on again.
 - The text, patches and output are encrypted. The key is not in the database or its backups, which are kept for seven days. Once it is closed, we delete the content and keep the row.
 - What is left: someone who takes over the running server can read the open ones, and every private report that its account has sent on GitHub.

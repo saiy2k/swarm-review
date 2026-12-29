@@ -63,7 +63,7 @@ flowchart TD
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
-    P -- "a finding, approved, and under weekly limits" --> T
+    P -- "a finding, approved, and under weekly limits or about a security problem" --> T
     T -- "FAILS_AS_CLAIMED, or COULDNT_RUN" ---> C
 
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
@@ -77,7 +77,7 @@ flowchart TD
     E -- "a new try, with a new finder" --> F
     E -- "after three failed tries, or if too few people are left" --> P
     P -- "no answer left, approved, and under weekly limits" --> C
-    P -- "no answer left, approved, under weekly limits, and a security problem" --> M2
+    P -- "no answer left, approved, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "DOESNT_FAIL" --> X
     T -- "FAILS_AS_CLAIMED, or COULDNT_RUN, for a security problem" ---> M2
@@ -119,4 +119,4 @@ Disprover:
 - `STANDS`: the answer couldn't be proved wrong.
 - `DISPROVED`: the answer was proved wrong, so we drop it.
 
-A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
+A serious security problem can go to the maintainers from any step, without waiting for the others. The weekly limit doesn't apply to any security problem. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
