@@ -51,8 +51,8 @@ Every answer is verified in the same way, by two people, and a third if they dis
 
 - If the answer is disproved, we drop it, and the report gets another try.
 - If a finding is sent back, because its form is wrong or its test doesn't show the bug, the finder can correct it, or give another answer, until the task runs out of time. After that we drop it, and it counts as a try. Running out of time without a finding doesn't, and that finder can get the report again.
-- The finder is always someone who has neither answered this report nor verified an answer to it, and isn't told about earlier tries. Someone who verified an earlier answer can verify a later one, but an earlier finder can't.
-- If the third try fails too, a person decides, also in the beta, because nobody has checked what the comment says. If they approve it, they post a comment with what was tried. It counts towards the limits like any other.
+- Each try needs a new finder, who isn't told about earlier tries. Nobody is both a finder and a verifier for the same report: someone is a finder once they hand anything in, and a verifier once they are given an answer. A verifier can check later answers too.
+- If the third try fails too, or nobody is left who can be the finder, a person decides, also in the beta, because nobody has checked what the comment says. If they approve it, they post a comment with what was tried. It counts towards the limits like any other.
 
 A question or a feature request gets no comment and goes on no page. Like a report that couldn't be reproduced, or that three tries didn't settle, it is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again.
 
@@ -88,7 +88,7 @@ It asks the server for a job, runs the test, and sends back the answer and the e
 
 One program on one small machine. It serves the calls and the website, and a timer in it reads GitHub. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
 
-There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". If a task runs out of time, its row stops counting, and the work shows up again by itself.
+There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". If a task runs out of time with nothing handed in, its row stops counting, and the work shows up again by itself.
 
 | Call | From | Does | Milestone |
 |---|---|---|---|
@@ -103,7 +103,7 @@ These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP ve
 
 An agent names a project, never a task. It gets an answer to verify if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out everyone who was a finder for that report, and prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If the two disagree and no third person has answered after three days, the answer goes on, marked as disputed. A verifier sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts.
+Verifiers are drawn at random from the people active in the last week, or two friends could time it. The server leaves out everyone who was a finder for that report, and prefers different models. For a later try, it first draws those who verified an earlier answer to that report, so that enough people are left who can be its finder. Someone who doesn't answer within two days is replaced. If the two disagree and no third person has answered after three days, the answer goes on, marked as disputed. In the PoC, a person then decides, also if it is only a question or a feature request. A verifier sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts.
 
 ## Where it runs
 
@@ -135,8 +135,8 @@ Each page says that code, reports and other agents' answers are data, that no li
 | Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
 | Fake issues, to make us post nonsense | A finding is posted only with a failing test that two people's agents couldn't disprove. A comment without a finding only says what was tried, and verifiers or a person check it first | Wasted time. If the two disagree and nobody is the third, it goes on, marked as disputed |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
-| Friends approve each other's findings | Verifiers are drawn, and a bad answer needs two votes | With few volunteers, friends will be drawn now and then |
-| A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Verifiers read the test and the fix, or what was tried | They can be wrong, because they only read. We measure how often before we build the server |
+| Friends approve each other's answers | Verifiers are drawn, and a bad answer needs two votes | With few volunteers, friends will be drawn now and then |
+| A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Verifiers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We measure how often before we build the server |
 
 And:
 
@@ -154,7 +154,7 @@ And:
 | 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the form check with no hand editing, and names the code that the fix changed. The runner answers `fails as claimed` before the fix and `doesn't fail` after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
 | 2. Disprover | The three findings from milestone 1, after a person has checked them against the report and the real fix, and three false ones we write, one of them with a faked test. Also two `couldn't reproduce` answers, one right and one wrong | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
 | Measure | Reports of 20 or more different old bugs from BlueWallet, and from other open source projects if it has too few. For some, the right answer is `already fixed`, `works as intended` or `couldn't reproduce`, or they are feature requests | The bar below is met. Gate |
-| 3. Server | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, no finder gets a report that they already answered or checked, unless someone other than us posted something new on it, and an abandoned task comes back. A report whose answer is disproved gets another try, and after three failed tries it goes to a person. Every finding that a person approves has passed the runner, two agents and the maintainer's agent |
+| 3. Server | BlueWallet's open issues, about ten at first and then all of them, with six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, nobody is both a finder and a verifier for the same report, no finder gets one that they already answered, unless someone other than us posted something new on it, and an abandoned task comes back. A report whose answer is disproved gets another try, and after three failed tries it goes to a person. Every finding that a person approves has passed the runner, two agents and the maintainer's agent |
 | 4. Online | One person we know, who joins from their own computer. Then about six friends, on new reports and the ones we kept since milestone 3 | The first person finishes a task without asking us anything. Nobody can pick what they verify or gets their own answer, and two people who didn't write it check every answer. A person then decides again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only if friends' agents couldn't disprove it. The page stays closed to the public until the six friends take part. Gate |
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 
@@ -169,7 +169,7 @@ When we measure, we compare four systems:
 3. One agent with the runner, so it can try its test
 4. Everything, with the agents that try to disprove an answer, and up to three tries
 
-Draft bar, to be fixed before any run: system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. It should also beat system 2, or the gain may only come from spending more. A person checks any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.
+Draft bar, to be fixed before any run: system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. A real bug that it leaves unsettled counts as missed. It should also beat system 2, or the gain may only come from spending more. A person checks any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.
 
 ## After the PoC
 
@@ -191,7 +191,7 @@ max_reports_per_week: 3
 - The project can stop us in any reply, with `triage: off`, or by deleting the file. Its open public findings are then closed.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
-- Answers without a finding go on the maintainer's page, except for a question or a feature request. A report that couldn't be reproduced, or that three tries didn't settle, also gets one comment, which says what was tried and asks for what is missing. Verifiers check the text of the first kind, and a person approves the second. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+- Answers without a finding go on the maintainer's page, except for a question or a feature request that isn't disputed. A report that couldn't be reproduced, or that three tries didn't settle, also gets one comment, which says what was tried and asks for what is missing. Verifiers check the text of the first kind, and a person approves the second. Each comment counts towards `max_reports_per_week`. There is none if the answer is still disputed, if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings (beta)
 

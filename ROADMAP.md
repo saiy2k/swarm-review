@@ -20,7 +20,7 @@ Until milestone 3, we use old bugs that are already fixed, so we know the right 
 Milestone 3 is the biggest, so we build it in this order:
 
 1. The server and its database, with about ten open issues
-2. The maintainer's agent, and a way for us to approve or reject a finding
+2. The maintainer's agent, and a way for us to approve or reject an answer
 3. Our fork of BlueWallet, which the server keeps in sync. Until then, we use the main repository's code, which is the same. `JOIN.md` stays in this repository, so that the fork is an exact copy
 4. All of BlueWallet's open issues, and new ones as users file them
 

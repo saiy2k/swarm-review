@@ -65,9 +65,9 @@ flowchart TD
     F -- "a finding not corrected in time" --> E
     V -- "disproved" --> E
     E -- "a new try, with a new finder" --> F
-    E -- "after three tries" --> P
-    P -- "three tries, approved, and room in the limits" --> C
-    P -- "three tries, approved, room in the limits, and a security problem" --> M2
+    E -- "after three failed tries, or if nobody is left to try" --> P
+    P -- "three failed tries, approved, and room in the limits" --> C
+    P -- "three failed tries, approved, room in the limits, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "no longer fails" --> X
     T -- "still fails, or can't run, for a security problem" --> M2
@@ -75,7 +75,7 @@ flowchart TD
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
 ```
 
-A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count. In both charts, an answer without a finding that is still disputed goes the same way as one that stands.
+A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count. In both charts, an answer without a finding that is still disputed goes the same way as one that stands, but a person always decides first.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
 
@@ -106,7 +106,7 @@ stateDiagram-v2
     Verifying --> Dropped: disproved
     Looked --> Dropped: a finding not corrected in time
     Dropped --> Looked: a new finder takes it
-    Dropped --> Waiting: after three tries
+    Dropped --> Waiting: after three failed tries, or if nobody is left to try
     Waiting --> Private: approved, room in the limits, and a security problem
     Waiting --> Closed: rejected, or no longer fails
 

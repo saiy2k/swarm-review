@@ -21,7 +21,7 @@ The server hands out the work. The runner runs the tests.
 7. The maintainer's own agent checks the findings that are left. It looks at each one once, and matters most for security and critical ones. It only gives advice.
 8. A person reads it and decides. If they approve it, they post it by hand as a triage comment on the user's original report, with the evidence and the steps to reproduce the bug. The comment says that AI was used.
 
-Steps 4 to 6 are one try. If its answer stops there, we drop it, and the report gets another try. The new finder has neither answered this report nor checked an answer to it, and isn't told about the earlier try. Those who check can be the same. If the third try stops there too, the report goes straight to step 8, and the comment says what was tried.
+Steps 4 to 6 are one try. If its answer stops there, we drop it, and the report gets another try. The new finder has neither answered this report nor seen an answer to it, and isn't told about the earlier try. Those who check can be the same. If the third try stops there too, the report goes straight to step 8, and the comment says what was tried.
 
 Sometimes there is nothing new to fix, for example because the bug is already fixed. If nobody proves that answer wrong, and a person approves it, it goes on a page on our site, not on GitHub.
 
