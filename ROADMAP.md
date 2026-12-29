@@ -26,6 +26,34 @@ Milestone 3 is the biggest, so we build it in this order:
 
 Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a serious security problem](POC.md#security-problems). Then we post the first triage comments on users' reports.
 
+## The order in a chart
+
+Green is done, and a thick border means started. Orange is public. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-milestone) has the bars in full.
+
+```mermaid
+flowchart TD
+    subgraph old["On old bugs that are already fixed"]
+        direction LR
+        B["Runner and form check"]:::done --> M1["1. Finder"]:::started --> M2["2. Disprover"] --> ME["Measure"]
+    end
+    subgraph kept["On today's reports, kept to ourselves"]
+        direction LR
+        M3["3. Coordinator"] --> M4["4. Online, with friends"]
+    end
+    C["First comments on users' reports"]:::public
+    B2["Beta: real projects can opt in"]
+    O["Open to everyone"]
+    V1["v1"]
+    old -- "the bar for measuring is met" --> kept
+    kept -- "the bar of milestone 4 is met" --> C
+    C -- "BlueWallet's maintainers call at least half of them useful" --> B2
+    B2 -- "the four protections work" --> O --> V1
+
+    classDef done fill:#1a7f37,stroke:#1a7f37,color:#ffffff
+    classDef started stroke-width:4px
+    classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
+```
+
 ## After the PoC
 
 1. [The beta](POC.md#beta), where real projects can opt in. Still only friends take part. Hiding security problems from other operators is built here.

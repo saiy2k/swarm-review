@@ -1,6 +1,6 @@
 # Swarm Review: architecture
 
-The whole PoC on one page. [TECH-DESIGN.md](TECH-DESIGN.md) has the details. For now, this architecture is only for triage.
+The whole PoC on one page. [SPEC.md](SPEC.md) has the rules, and [TECH-DESIGN.md](TECH-DESIGN.md) says how we build it. For now, this architecture is only for triage.
 
 ```mermaid
 flowchart LR
