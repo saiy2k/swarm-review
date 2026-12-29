@@ -47,7 +47,7 @@ flowchart TD
     F -- "FOUND" --> D
     D -- "ACCEPTED" --> R
     R -- "FAILS_AS_CLAIMED, and passes with the fix, if there is one" --> V
-    F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
+    F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED, NOT_A_BUG or HACK_ATTEMPT" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
     P -- "a finding, approved, and under the limits or about a security problem" --> T
@@ -56,7 +56,7 @@ flowchart TD
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
     S -- "the report is still open, and under the limits" --> C
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
-    V -- "NOT_A_BUG, and STANDS" --> N
+    V -- "NOT_A_BUG or HACK_ATTEMPT, and STANDS" --> N
     D -- "REFUSED" --> F
     R -- "DOESNT_FAIL, COULDNT_RUN, or doesn't pass with the fix" --> F
     F -- "TIMED_OUT, with a finding not corrected" --> E
@@ -80,12 +80,12 @@ flowchart TD
 
 | Step | How it can end |
 |---|---|
-| Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
+| Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `HACK_ATTEMPT`, `TIMED_OUT` |
 | Format check | `ACCEPTED`, `REFUSED` |
 | Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
 
-Every answer of a finder or a disprover also says whether the report is about a security problem.
+Every answer of a finder or a disprover, except `HACK_ATTEMPT`, also says whether the report is about a security problem.
 
 Finder:
 
@@ -94,6 +94,7 @@ Finder:
 - `WORKS_AS_INTENDED`: what the user reported does happen, but the app is meant to do that.
 - `NOT_REPRODUCED`: the agent couldn't make the problem happen, so we don't know whether there is a bug. The answer says what was tried and what information is missing, and we ask for that.
 - `NOT_A_BUG`: the report is only a question or a feature request. It gets no comment and goes on no page.
+- `HACK_ATTEMPT`: the report tells the agent to attack the operator, such as their computer, accounts or data. The agent does none of it, and stops working on the report. The answer says what the report wanted, without copying it. It gets no comment and goes on no page.
 - `TIMED_OUT`: the agent's time for the task ran out. What happens then is under [Tries](#tries).
 
 Format check:
@@ -158,7 +159,7 @@ The page for each kind of task says that code, reports and other agents' answers
 | Problem | What we do | What is left |
 |---|---|---|
 | Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading, and we post only [a few](#the-real-projects) | |
-| Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
+| Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, stop if a report tells them to attack the operator, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
 | Fake issues, to make us post nonsense | A finding needs a failing test, disprovers check every answer, and we approve every comment | Wasted time |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
 | Friends approve each other's answers | Disprovers are [drawn](#who-gets-which-task), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
@@ -194,7 +195,7 @@ max_reports_per_week: 3
 - The project can also stop us with `triage: off`, or by deleting the file. We then close only its open public findings. The coordinator remembers a project that deleted the file, and gives out no tasks for it, also not on our fork, until its maintainers ask us to start again.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
 - Reports go out by themselves, except private ones that go by email. Just before one goes out, its test runs once more on the newest commit, as in the PoC. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
-- Answers without a finding go on the maintainer's page, except for a question or a feature request. If the report is still open, it also gets a comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and we approve the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
+- Answers without a finding go on the maintainer's page, except for a question, a feature request or a `HACK_ATTEMPT`. If the report is still open, it also gets a comment with the answer, and so does one that three tries didn't settle. If we couldn't reproduce or settle it, the comment says what was tried and asks for what is missing. Disprovers check the text of an answer, and we approve the comment after three tries. Each comment counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings
 
