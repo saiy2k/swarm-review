@@ -156,7 +156,7 @@ Until milestone 3, the agents can't look up the answer. They can't browse the we
 
 When we measure, we compare four systems:
 
-1. One agent, without the runner
+1. One agent, without the runner. It hands in its test without trying it
 2. The same, with the budget of system 4
 3. One agent with the runner, so it can try its test
 4. Everything, with the agents that try to disprove a finding
