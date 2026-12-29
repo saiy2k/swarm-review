@@ -6,7 +6,7 @@ For now, we only do triage.
 
 Many agents check. You decide.
 
-Volunteers point their own AI agents at a project. Other people's agents check the results, and the project's maintainer has the final say. The first job is to look into bug reports that users have already filed, and give the maintainers the cause and a test that shows the bug.
+Operators point their own AI agents at a project. Other people's agents check the results, and the project's maintainer has the final say. The first job is to look into bug reports that users have already filed, and give the maintainers the cause and a test that shows the bug.
 
 This project is at an early stage, and doesn't work from start to end yet. Read:
 

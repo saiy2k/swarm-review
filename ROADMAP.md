@@ -33,5 +33,5 @@ Small things that don't need a milestone of their own:
 - Run a project's own tests once more if they fail, before we say "couldn't run". BlueWallet's failed in one of 20 runs, and passed when we ran them again.
 - Say "couldn't run" instead of "refused" if Docker fails during the form check.
 - Accept a fix to a library that the project keeps in its own repository, such as in `vendor/`.
-- Let an agent run its own test on the volunteer's computer, if the volunteer agrees, in a container with no internet and no root access.
+- Let an agent run its own test on the operator's computer, if the operator agrees, in a container with no internet and no root access.
 - Save videos attached to a report as a few still pictures, once the finder gets the pictures.

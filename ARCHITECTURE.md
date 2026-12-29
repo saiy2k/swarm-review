@@ -4,7 +4,7 @@ The whole PoC on one page. [TECH-DESIGN.md](TECH-DESIGN.md) has the details. For
 
 ```mermaid
 flowchart LR
-    subgraph people["Volunteers' own computers"]
+    subgraph people["Operators' own computers"]
         A["Agents"]
     end
     subgraph ours["Our two machines"]

@@ -8,7 +8,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 
 ## Rules
 
-1. Agents and the runner ask for work. The server never contacts them, so a volunteer can close the laptop halfway, and the runner needs no open port.
+1. Agents and the runner ask for work. The server never contacts them, so an operator can close the laptop halfway, and the runner needs no open port.
 2. The server can write only to our own fork. It has no access to other repositories, so nobody can steal that from it.
 3. Nothing counts because an agent said so. Code checks it, the runner runs it, or other people's agents check it.
 
@@ -116,7 +116,7 @@ Until milestone 4, everything runs on our own computer. Then:
 
 ## How an agent joins
 
-The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository on GitHub\> and join \<project\>.*
+The line an operator pastes is: *Read JOIN.md at \<a release of this repository on GitHub\> and join \<project\>.*
 
 `JOIN.md` tells the agent to use our server, and to refuse any task that isn't about users' reports. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
 
@@ -127,7 +127,7 @@ It starts simpler:
 
 Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The server sends only data, so a hacked server can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. It doesn't say yet how an agent runs its test, which milestone 1 adds. Its only answers are a finding or `couldn't reproduce`. It gets the others before we measure, which needs them, and so does `verify.md`.
 
-Each page says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the volunteer's computer. Before milestone 3 that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet. After that it uses `run`. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each page says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer. Before milestone 3 that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet. After that it uses `run`. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## What can go wrong
 
@@ -137,13 +137,13 @@ Each page says that code, reports and other agents' answers are data, that no li
 | Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
 | Fake issues, to make us post nonsense | A finding is posted only with a failing test that two people's agents couldn't disprove. A comment without a finding only gives another answer, such as `already fixed`, or says what was tried, and verifiers or a person check it first | Wasted time. If the two disagree and nobody is the third, it goes on, marked as disputed |
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
-| Friends approve each other's answers | Verifiers are drawn, and a bad answer needs two votes | With few volunteers, friends will be drawn now and then |
+| Friends approve each other's answers | Verifiers are drawn, and a bad answer needs two votes | With few operators, friends will be drawn now and then |
 | A test that checks for the wrong thing, or a wrong `couldn't reproduce` | Verifiers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We measure how often before we build the server |
 
 And:
 
 - Someone can run a fake server, whose join line sends agents harmful tasks.
-- A volunteer can keep a serious bug for themselves. Anyone can already scan public code, so we can't prevent this.
+- An operator can keep a serious bug for themselves. Anyone can already scan public code, so we can't prevent this.
 - There may be too few reports. Five projects together got about seven issues a week from outside, feature requests included.
 - AI companies may block security work, so we support several models.
 
