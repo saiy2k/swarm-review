@@ -18,8 +18,11 @@
 - **Minor:** `fetch` also says `SAVED` if curl is missing, or if the internet goes down after it read the report. It prints why each picture wasn't saved, and `report.md` says so too.
 - **Minor:** `fetch` keeps an edit that the reporter made after a fix was linked or the issue was closed, if nobody else had edited or commented by then. It can give the answer away.
 - **Minor:** GitHub doesn't say when a deleted comment was written, so `fetch` can't tell whether the reporter edited the report after it. It only warns, because that edit can give the answer away.
-- **Minor:** if a link's address has a picture's address inside it, `fetch` replaces that part too.
-- **Minor:** `fetch` doesn't say why it left out a picture that is in Markdown's reference style and isn't attached on GitHub.
+- **Minor:** if a link's address has a picture's address inside it, `fetch` replaces that part too. If `.png` follows a picture's address, the file name in `report.md` ends in `.png.png`.
+- **Minor:** `fetch` doesn't say why it left out a picture that is in Markdown's reference style and isn't attached on GitHub, or one whose address is in the title.
+- **Minor:** `fetch` accepts a file with only the start of a picture, if it was uploaded like that.
+- **Minor:** if a file is over the size limit, curl prints a write error before `fetch` gives the right reason.
+- **Minor:** if GitHub's query fails, the last line of `fetch` is the error from `gh`, and not one of the answers in the help. `check` and `reproduce` do the same if Docker fails.
 - **Minor, to decide:** if disprovers disagree about a private finding, SPEC.md says that it goes on marked as disputed. For any other answer, a third disprover decides. Should they decide here too?
 - **Minor, to decide:** we don't allow new GitHub accounts with no activity, but nothing says how new is too new, or how much activity is enough.
 - **Minor, to decide:** SPEC.md says that a critical private finding waits for the limit for each operator. Should a critical one skip it?
