@@ -10,6 +10,7 @@ This project is at an early stage, and doesn't work from start to end yet. Read:
 
 - [VISION.md](VISION.md): where this is going
 - [POC.md](POC.md): what we build first, and the steps to v1
+- [FLOW.md](FLOW.md): the PoC in three charts
 - [ROADMAP.md](ROADMAP.md): the order we build it in
 - [ARCHITECTURE.md](ARCHITECTURE.md): the PoC on one page
 - [TECH-DESIGN.md](TECH-DESIGN.md): the details
