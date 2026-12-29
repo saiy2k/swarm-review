@@ -33,13 +33,13 @@ The numbers are the steps in POC.md. This is how it works once friends take part
 
 ```mermaid
 flowchart TD
-    F["4. Find<br/>a friend's agent, on their own computer"]
-    D["Check the form<br/>our program, without AI"]
-    R["5. Reproduce<br/>our runner"]
-    V["6. Disprove<br/>two other friends' agents, and a third if they disagree"]
-    A["7. Advise<br/>our own agent"]
+    F["4. Find"]:::operator
+    D["Check the form"]:::ours
+    R["5. Reproduce"]:::ours
+    V["6. Disprove<br/>two agents, and a third if they disagree"]:::operator
+    A["7. Advise"]:::ours
     P["8. Decide<br/>one of us"]
-    T["Test once more, on the newest code<br/>our runner"]
+    T["Test once more, on the newest code"]:::ours
     C(["8. One of us posts a comment on the user's report"]):::public
     E["Answer dropped"]
     S(["On our site, once a person approves"]):::public
@@ -74,7 +74,11 @@ flowchart TD
     T -- "still fails, or can't run, for a security problem" --> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
+    classDef operator fill:#a5d8ff,stroke:#1971c2,color:#1f2328
+    classDef ours fill:#b2f2bb,stroke:#2f9e44,color:#1f2328
 ```
+
+Blue runs on an operator's computer, and green runs on our side. Orange is public.
 
 A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. If the agent in step 4 runs out of time without a finding, the report goes to another one, and that doesn't count.
 
