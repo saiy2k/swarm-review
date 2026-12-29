@@ -18,7 +18,7 @@ The server hands out the work. The runner runs the tests.
 4. The agent looks for the cause. It sends back a finding: the line of code at fault, and a test that shows the bug. Or it gives another answer, for example that the bug is already fixed, or that it couldn't reproduce the bug.
 5. If there is a finding, the runner runs its test, with no internet. It has a rented machine of its own, because it runs code that other people wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
 6. Other people's agents try to prove the answer wrong, whatever it is. Two do this separately, by reading, because only the finder can use the runner. If they disagree, a third one decides. An answer that is proved wrong stops here.
-7. The maintainer's own agent checks the findings that are left. It looks at each one once, and matters most for security and critical ones. It only gives advice.
+7. The maintainer's own agent checks the findings that are verified. It looks at each one once, and matters most for security and critical ones. It only gives advice.
 8. A person reads it and decides. If they approve it, they post it by hand as a triage comment on the user's original report, with the evidence and the steps to reproduce the bug. The comment says that AI was used.
 
 Steps 4 to 6 are one try. If its answer stops there, we drop it, and the report gets another try. The new finder has neither answered this report nor seen an answer to it, and isn't told about the earlier try. Those who check can be the same. If the third try stops there too, the report goes straight to step 8, and the comment says what was tried.
