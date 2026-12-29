@@ -168,6 +168,7 @@ fn findings_that_are_refused() {
     )
     .unwrap();
 
+    const NOT_TEXT: &str = r#"value does not match "^[^\u0000]*[^\s\u0000][^\u0000]*$""#;
     let code = "words = mnemonic.strip().split()";
     for (field, value, reason) in [
         (
@@ -178,7 +179,7 @@ fn findings_that_are_refused() {
         ("file", json!("src/embit"), "there is no file src/embit"),
         (
             "line",
-            json!(14.0),
+            json!(14),
             &format!("line 14 of src/embit/bip39.py doesn't say: {code}"),
         ),
         (
@@ -188,15 +189,20 @@ fn findings_that_are_refused() {
         ),
         (
             "line",
+            json!(13.0),
+            "line and reports must be whole numbers, without a decimal point",
+        ),
+        (
+            "line",
             json!("13"),
-            "line is missing, or isn't a line number",
+            "line: value is not of type \"integer\"",
         ),
         (
             "code",
             json!("x\nfails as claimed"),
             "line 13 of src/embit/bip39.py doesn't say: x fails as claimed",
         ),
-        ("failure", json!("\0 "), "failure is missing, or isn't text"),
+        ("failure", json!("\0 "), &format!("failure: {NOT_TEXT}")),
         (
             "commit",
             json!("9c305f1bb77491bd91f66f89cabe64f720b7ef45"),
@@ -204,35 +210,25 @@ fn findings_that_are_refused() {
         ),
         (
             "reports",
-            json!([]),
-            "reports isn't a list of issue numbers",
-        ),
-        (
-            "reports",
-            json!(["9042"]),
-            "reports isn't a list of issue numbers",
-        ),
-        (
-            "reports",
             json!([9042]),
-            "environment is missing, or isn't text",
+            "\"environment\" is a required property",
         ),
         (
             "security",
             json!("yes"),
-            "security is missing, or isn't true or false",
+            "security: value is not of type \"boolean\"",
         ),
         (
             "security",
             json!(true),
-            "severity is missing, or isn't text",
+            "\"severity\" is a required property",
         ),
         (
             "severity",
             json!("urgent"),
-            "severity isn't low, medium, high or critical",
+            "severity: value is not one of \"low\", \"medium\" or 2 other candidates",
         ),
-        ("upstream", json!(""), "upstream is missing, or isn't text"),
+        ("upstream", json!(""), &format!("upstream: {NOT_TEXT}")),
     ] {
         let mut json = good.clone();
         json[field] = value;
@@ -241,16 +237,41 @@ fn findings_that_are_refused() {
     let mut json = good.clone();
     json["reports"] = json!([9042]);
     json["environment"] = json!("iPhone 15, iOS 26.6.1");
+    check(&json.to_string(), "\"security\" is a required property");
+    json["security"] = json!(false);
+    for (reports, reason) in [
+        (json!([]), "reports: value has less than 1 item"),
+        (
+            json!(["9042"]),
+            "reports/0: value is not of type \"integer\"",
+        ),
+        (
+            json!([9042.0]),
+            "line and reports must be whole numbers, without a decimal point",
+        ),
+        (
+            json!([1e30]),
+            "reports/0: value is greater than or equal to the maximum of 1000000000",
+        ),
+    ] {
+        let mut json = json.clone();
+        json["reports"] = reports;
+        check(&json.to_string(), reason);
+    }
+    json["severity"] = json!("low");
     check(
         &json.to_string(),
-        "security is missing, or isn't true or false",
+        "severity: False schema does not allow value",
     );
-    json["security"] = json!(false);
-    json["severity"] = json!("none");
-    check(&json.to_string(), "severity is only for a security problem");
+    let mut json = good.clone();
+    json["severity"] = json!("low");
+    check(
+        &json.to_string(),
+        "severity: False schema does not allow value",
+    );
     let mut json = good.clone();
     json.as_object_mut().unwrap().remove("failure");
-    check(&json.to_string(), "failure is missing, or isn't text");
+    check(&json.to_string(), "\"failure\" is a required property");
     // The file isn't text, and U+FFFD often stands in for bytes that can't be shown.
     let file = "src/embit/util/prebuilt/libsecp256k1_darwin_arm64.dylib";
     let mut json = good.clone();
@@ -263,7 +284,7 @@ fn findings_that_are_refused() {
     );
     check(
         &good.to_string().replace(":13,", ":13.000000000000001,"),
-        "line is missing, or isn't a line number",
+        "line: value is not of type \"integer\"",
     );
     check(
         "\"no finding\"",
@@ -272,6 +293,22 @@ fn findings_that_are_refused() {
     check(
         &format!("{{}} {good}"),
         "finding.json is missing, or isn't one JSON object",
+    );
+}
+
+/// The example in finding.schema.json passes the form check, which then asks for the patch.
+#[test]
+fn example_in_schema() {
+    let schema: Value = serde_json::from_slice(&fs::read("finding.schema.json").unwrap()).unwrap();
+    let folder = folder("example");
+    fs::write(
+        folder.0.join("finding.json"),
+        schema["examples"][0].to_string(),
+    )
+    .unwrap();
+    assert_eq!(
+        answer(&["check", "no-such-image", folder.0.to_str().unwrap()]),
+        "refused: the patch isn't a file, or is empty"
     );
 }
 

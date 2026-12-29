@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "finding.json",
+  "type": "object",
+  "properties": {
+    "commit": {
+      "description": "The full hash of the commit that the finding is about.",
+      "$ref": "#/$defs/text"
+    },
+    "file": {
+      "description": "Where the cause is, from the project's top folder.",
+      "$ref": "#/$defs/text"
+    },
+    "line": {
+      "description": "The number of the line at fault in that file, without a decimal point.",
+      "type": "integer",
+      "minimum": 1,
+      "exclusiveMaximum": 1000000000
+    },
+    "code": {
+      "description": "Text copied from that line, to show that the number is right.",
+      "$ref": "#/$defs/text"
+    },
+    "problem": {
+      "description": "What goes wrong and why, in two or three plain sentences for the maintainer.",
+      "$ref": "#/$defs/text"
+    },
+    "command": {
+      "description": "Runs your test and no other.",
+      "$ref": "#/$defs/text"
+    },
+    "failure": {
+      "description": "Text that the test prints when it fails because of this bug, and not when it fails for another reason. It must not be in test.patch, because a test that crashes can print its own source. The test tool's own words about the wrong result often work.",
+      "$ref": "#/$defs/text"
+    },
+    "reports": {
+      "description": "A list with the number of each user's report that has this cause, without a decimal point. Leave it out only if no user reported the bug.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "integer", "minimum": 1, "exclusiveMaximum": 1000000000 }
+    },
+    "environment": {
+      "description": "The device, system and version. Say so if the report doesn't give them. Needed with reports.",
+      "$ref": "#/$defs/text"
+    },
+    "security": {
+      "description": "True if the project's security policy, often in SECURITY.md, counts the bug as a security problem, or if someone could use it to harm a user, such as taking money or learning a secret. Otherwise false. Needed with reports.",
+      "type": "boolean"
+    },
+    "severity": {
+      "description": "Only if security is true, and then needed.",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "upstream": {
+      "description": "Only if the cause is in another repository: its address. file and line are then where the project calls it.",
+      "$ref": "#/$defs/text"
+    }
+  },
+  "required": ["commit", "file", "line", "code", "problem", "command", "failure"],
+  "dependentRequired": { "reports": ["environment", "security"] },
+  "allOf": [
+    {
+      "if": { "properties": { "security": { "const": true } }, "required": ["security"] },
+      "then": { "required": ["severity"] },
+      "else": { "properties": { "severity": false } }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "description": "Not empty, and with no NUL character.",
+      "type": "string",
+      "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$"
+    }
+  },
+  "examples": [
+    {
+      "commit": "3f09c992b9ce08f7630454360737a43088811705",
+      "file": "src/embit/bip39.py",
+      "line": 13,
+      "code": "words = mnemonic.strip().split()",
+      "problem": "A recovery phrase with an extra space passes the check, but the seed is made from the text as typed. The user gets a different, empty wallet and no error.",
+      "command": "pytest -q --no-cov tests/tests/test_extra_space.py",
+      "failure": "!= '5eb00bbd'",
+      "reports": [123],
+      "environment": "MacBook Air, macOS 26.1, embit 0.8.0",
+      "security": false
+    }
+  ]
+}

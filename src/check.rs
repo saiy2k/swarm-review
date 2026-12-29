@@ -1,20 +1,5 @@
-//! A finding is a folder with test.patch, which adds the test, and finding.json:
-//!
-//! - `commit`: the full hash of the commit it is about, which the image must have checked out
-//! - `file`: where the bug is, from the project's top folder
-//! - `line`: the line number in that file
-//! - `code`: text from that line, to show that the number is right
-//! - `problem`: what goes wrong, for a person to read
-//! - `command`: runs the test
-//! - `failure`: text that the test prints when it fails because of the bug
-//!
-//! It can also have fix.patch, which adds at most three lines and removes at most three so that the test passes, and in finding.json:
-//!
-//! - `upstream`: the other repository, if the cause is there. `file` and `line` then point to where the project calls it
-//! - `reports`: the numbers of the users' reports with this cause. `environment` and `security` are then needed too
-//! - `environment`: the device, system and version
-//! - `security`: whether it is a security problem. If it is, `severity` is needed too
-//! - `severity`: low, medium, high or critical
+//! A finding is a folder with finding.json, test.patch and sometimes fix.patch.
+//! finding.schema.json describes finding.json, and the check uses it.
 
 use crate::reproduce::{Result, check_patch, contains, refused, reproduce, run};
 use serde_json::{Map, Value};
@@ -30,22 +15,36 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     let json = json.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&json);
     let json: Map<String, Value> = serde_json::from_slice(json)
         .map_err(|_| refused("finding.json is missing, or isn't one JSON object"))?;
-    let commit = text(&json, "commit")?;
-    let file = text(&json, "file")?;
-    let code = text(&json, "code")?;
-    text(&json, "problem")?;
-    let command = text(&json, "command")?;
-    let failure = text(&json, "failure")?;
-    let line = json
-        .get("line")
-        .and_then(Value::as_f64)
-        .filter(|line| *line >= 1.0 && line.fract() == 0.0 && *line < 1e9)
-        .ok_or_else(|| refused("line is missing, or isn't a line number"))? as usize;
-    let upstream = json.contains_key("upstream");
-    if upstream {
-        text(&json, "upstream")?;
+    let json = Value::Object(json);
+    let schema = serde_json::from_str(include_str!("../finding.schema.json"))?;
+    jsonschema::validator_for(&schema)?
+        .validate(&json)
+        .map_err(|error| {
+            let field = error.instance_path().as_str().trim_start_matches('/');
+            // Without the value, which can be long.
+            let reason = error.masked();
+            refused(format!("{field}: {reason}").trim_start_matches(": "))
+        })?;
+    // To JSON Schema, 9042.0 is an integer too.
+    let reports = json["reports"].as_array().into_iter().flatten();
+    if reports
+        .chain([&json["line"]])
+        .any(|number| !number.is_u64())
+    {
+        return Err(refused(
+            "line and reports must be whole numbers, without a decimal point",
+        ));
     }
-    check_report(&json)?;
+    let text = |field: &str| {
+        json[field]
+            .as_str()
+            .unwrap_or_default()
+            .trim_end_matches('\n')
+    };
+    let (commit, file, code) = (text("commit"), text("file"), text("code"));
+    let (command, failure) = (text("command"), text("failure"));
+    let line = json["line"].as_u64().unwrap_or_default() as usize;
+    let upstream = json.get("upstream").is_some();
     let patch = finding.join("test.patch");
     check_patch(&patch)?;
     let fix = finding.join("fix.patch");
@@ -75,35 +74,6 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     }
 
     reproduce(image, &patch, command, failure, fix)
-}
-
-/// The fields that say which reports a finding explains, and whether it must stay private.
-fn check_report(json: &Map<String, Value>) -> Result<()> {
-    let reports = json.get("reports");
-    if let Some(reports) = reports {
-        let number = |report: &Value| report.as_u64().is_some_and(|number| number > 0);
-        if !reports
-            .as_array()
-            .is_some_and(|list| !list.is_empty() && list.iter().all(number))
-        {
-            return Err(refused("reports isn't a list of issue numbers"));
-        }
-        text(json, "environment")?;
-    }
-    let security = match json.get("security") {
-        Some(Value::Bool(security)) => *security,
-        None if reports.is_none() => false,
-        _ => return Err(refused("security is missing, or isn't true or false")),
-    };
-    if reports.is_some() && !security && json.contains_key("severity") {
-        return Err(refused("severity is only for a security problem"));
-    }
-    if (security || json.contains_key("severity"))
-        && !["low", "medium", "high", "critical"].contains(&text(json, "severity")?)
-    {
-        return Err(refused("severity isn't low, medium, high or critical"));
-    }
-    Ok(())
 }
 
 /// The fix may add three lines and remove three, all in the blamed file. If the cause is in another repository,
@@ -154,14 +124,6 @@ fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -
         }
     }
     Ok(())
-}
-
-fn text<'a>(json: &'a Map<String, Value>, field: &str) -> Result<&'a str> {
-    json.get(field)
-        .and_then(Value::as_str)
-        .filter(|text| !text.trim().is_empty() && !text.contains('\0'))
-        .map(|text| text.trim_end_matches('\n'))
-        .ok_or_else(|| refused(&format!("{field} is missing, or isn't text")))
 }
 
 fn git(image: &str, args: &[&str], input: Stdio) -> Result<Vec<u8>> {
