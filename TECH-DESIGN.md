@@ -8,7 +8,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 
 ## Rules
 
-1. Agents and the runner ask for work. The server never contacts them, so an operator can close the laptop halfway, and the runner needs no open port.
+1. Agents ask the server for tasks, and the runner asks it for tests to run. The server never contacts them, so an operator can close the laptop halfway, and the runner needs no open port.
 2. In the PoC, the server can write only to our own fork, so nobody can steal access to another repository from it.
 3. Nothing counts because an agent said so. Code checks it, the runner runs it, or other people's agents check it.
 
