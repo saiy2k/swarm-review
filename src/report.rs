@@ -6,8 +6,8 @@ use regex::Regex;
 use serde_json::Value;
 use std::{
     collections::HashMap,
-    fs::{self, File},
-    io::{Read, Write},
+    fs,
+    io::Read,
     path::Path,
     process::{Command, Stdio},
 };
@@ -37,10 +37,6 @@ pub fn fetch(repository: &str, issue: &str, folder: &Path) -> Result<&'static st
     let number: u32 = issue
         .parse()
         .map_err(|_| refused("the issue isn't a number"))?;
-    // Its pictures would stay next to the new report.
-    if folder.join("report.md").exists() {
-        return Err(refused("the folder already has a report.md"));
-    }
     let output = Command::new("gh")
         .args(["api", "graphql", "-f", &format!("query={QUERY}")])
         .args(["-f", &format!("owner={owner}")])
@@ -54,7 +50,8 @@ pub fn fetch(repository: &str, issue: &str, folder: &Path) -> Result<&'static st
     let answer: Value = serde_json::from_slice(&output.stdout)?;
     let (title, text) = own_version(&answer["data"]["repository"]["issue"])
         .ok_or_else(|| refused("GitHub has no version that is surely the reporter's own"))?;
-    fs::create_dir_all(folder)?;
+    // A new one, so that the files of two reports can't mix.
+    fs::create_dir(folder).map_err(|error| refused(&format!("{}: {error}", folder.display())))?;
     let text = save_pictures(text, folder, download)?;
     fs::write(folder.join("report.md"), format!("# {title}\n\n{text}\n"))?;
     Ok("SAVED")
@@ -86,8 +83,8 @@ fn own_version(issue: &Value) -> Option<(&str, &str)> {
         0 => &issue["body"],
         // These are the oldest 100, so the reporter's last one can be missing.
         100 => return None,
-        // The newest comes first. One that was deleted from the history has no text.
-        _ => &list("edits").find(|edit| own(edit) && !edit["diff"].is_null())?["diff"],
+        // The newest comes first. If it was deleted from the history, it has no text, and the report is refused.
+        _ => &list("edits").find(own)?["diff"],
     };
     Some((title.as_str()?, text.as_str()?))
 }
@@ -125,9 +122,7 @@ fn save_pictures(
             let place = match load(address).and_then(|content| Ok((kind(&content)?, content))) {
                 Ok((kind, content)) => {
                     let file = format!("picture-{number}.{kind}");
-                    File::create_new(folder.join(&file))
-                        .and_then(|mut picture| picture.write_all(&content))
-                        .map_err(|error| format!("{file}: {error}"))?;
+                    fs::write(folder.join(&file), content)?;
                     file
                 }
                 Err(reason) => {
@@ -245,7 +240,7 @@ mod tests {
 
         let mut deleted = edits.clone();
         deleted[0]["diff"] = Value::Null;
-        assert_eq!(text(&deleted, &[], &[]), is("second"));
+        assert_eq!(text(&deleted, &[], &[]), None);
 
         let mut gone = issue(&edits, &[], &[]);
         gone["author"] = Value::Null;
@@ -290,7 +285,6 @@ mod tests {
         });
         let png = fs::read(folder.join("picture-1.png"));
         let jpg = fs::read(folder.join("picture-2.jpg"));
-        let again = save_pictures(&text, &folder, |_| Ok(PNG.into()));
         // One that links to itself, ten that aren't attached, and ten more that are.
         let many = format!("[![x]({a})]({a})")
             + &"![](a.png)".repeat(10)
@@ -308,7 +302,6 @@ mod tests {
         );
         assert_eq!(png.unwrap(), PNG);
         assert_eq!(jpg.unwrap(), b"\xff\xd8\xff\xe0");
-        assert!(again.is_err());
         let many = many.unwrap();
         assert!(many.starts_with("[![x](picture-1.gif)](picture-1.gif)![](a.png [not saved: "));
         let end = format!(
