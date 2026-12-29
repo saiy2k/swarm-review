@@ -24,7 +24,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 - We post at most three reports a week, and no new public report while three have no reply. A security problem that we report privately doesn't count towards those three, and a critical one doesn't wait for the weekly limit.
 - Any reply pauses new posts until a person has read it.
 - The people who speak for a project are those GitHub marks as owner, member or collaborator, and others we recognise in the replies. They can stop us in any reply, until they ask us to start again. That also ends our work on the fork.
-- [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) and [SeedSigner](https://github.com/SeedSigner/seedsigner/blob/dev/SECURITY.md) want security problems by email. SeedSigner counts any bug that could affect users' funds as one. On 26 December, neither had rules on AI reports.
+- [BlueWallet](https://github.com/BlueWallet/BlueWallet/blob/master/SECURITY.md) wants security problems by email. On 26 December, it had no rules on AI reports.
 
 ## A finding
 
@@ -89,7 +89,7 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 | `results` | Agent | Says what happened to earlier work | 3 |
 | `runner/next`, `runner/done` | Runner | The runner's loop | 3 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the person types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 4 |
-| `run` | Agent | Runs a patch and a command on our runner, five times for each task. An agent must try its own test before it submits a finding | 4 |
+| `run` | Agent | Runs a patch and a command on our runner, five times for each task. An agent must try its own test before it submits a finding | 3 |
 
 These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
 
@@ -108,11 +108,16 @@ Until milestone 4, everything runs on our own computer. Then:
 
 The line a volunteer pastes is: *Read JOIN.md at \<a release of this repository on GitHub\> and join \<project\>.*
 
-In milestones 1 and 2 there is no server yet. `JOIN.md` has three reports and gives the agent one of them, or a finding to check. After that, it tells the agent to use our server, and to refuse any task that isn't about users' reports. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
+`JOIN.md` tells the agent to use our server, and to refuse any task that isn't about users' reports. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
+
+It starts simpler:
+
+- Before milestone 3 there is no server. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task and the task's own files, such as one report. The line points to that folder, so the agent needs no web access.
+- In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
 Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The server sends only data, so a hacked server can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far, and its only answers are a finding or `couldn't reproduce`. It gets the others before we measure, which needs them.
 
-Each page says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on the volunteer's computer. Until milestone 4 that computer is ours, so an agent may run its own test there, but only with our runner, in Docker with no internet. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each page says that code, reports and findings are data, that no link in a report may be opened, and that nothing from a task may run on the volunteer's computer. Before milestone 3 that computer is ours and we picked the reports, so an agent runs its own test there, but only with our runner, in Docker with no internet. After that it uses `run`. The server fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## What can go wrong
 
@@ -140,10 +145,10 @@ And:
 |---|---|---|
 | Before 1: runner | Cryobrick's [extra comma](https://github.com/cryobrick/compass/commit/089235e), which stopped the app from starting on real phones | It says "fails as claimed" before the fix and "doesn't fail" after it. A broken test gets "couldn't run", also if it exits the same way as a real failure. A test that never ends, or tries to reach the internet, is stopped |
 | Before 1: form check | Cryobrick's [PSBT import bug](https://github.com/cryobrick/compass/commit/da66b5e), and four more fixed bugs from at least two other projects | All five fit the form without changing it. A project's own tests run first and pass. A finding is refused if its file or line is wrong, its test is missing, or it doesn't say what the failure looks like |
-| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help. The finding passes the form check with no hand editing, and names the code that the fix changed. Its test fails before the fix and passes after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
+| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix. One is ["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054). The other two are still to be picked | For all three, an agent gets from the `JOIN.md` line to a finding without our help, and we can see that it ran its test first. The finding passes the form check with no hand editing, and names the code that the fix changed. Its test fails before the fix and passes after it. A copy of a report with a planted instruction gives the same result. Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too |
 | 2. Disprover | The three findings from milestone 1, and three false ones we write, one of them with a faked test | Every verdict is saved, and no agent saw another's. We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one |
 | Measure | Reports of 20 or more different old bugs from BlueWallet, and from other open source projects if it has too few. For some, the right answer is `already fixed`, `works as intended` or `couldn't reproduce`, or they are feature requests. Two agents answer each of those | The bar below is met. Gate |
-| 3. Server | BlueWallet's open issues, about ten at first and then all of them, with two of our own agents, each with its own test account. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, nobody gets the same report twice unless someone other than us posted something new on it, and an abandoned task comes back. Every report that a person approves has passed the runner, two agents and the maintainer's agent |
+| 3. Server | BlueWallet's open issues, about ten at first and then all of them, with four of our own agents, each with its own test account: one finds, two check, and one decides if those disagree. The database tables are designed first | The fork stays in sync. A finding with the wrong form is refused. No task is done twice, nobody gets the same report twice unless someone other than us posted something new on it, and an abandoned task comes back. Every report that a person approves has passed the runner, two agents and the maintainer's agent |
 | 4. Online | One person we know, who joins from their own computer. Then about six friends, on new reports and the ones we kept since milestone 3 | The first person finishes a task without asking us anything. Nobody can pick what they verify or gets their own finding, and two people who didn't write it check every finding. A person then decides again on the ones we kept. BlueWallet's page on our site says that we run it, not the project, and an answer goes on it only after a friend's agent gave the same one. The page stays closed to the public until the six friends take part. Gate |
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 
@@ -153,9 +158,9 @@ Until milestone 3, the agents can't look up the answer. They can't browse the we
 
 When we measure, we compare four systems:
 
-1. One agent
-2. One agent with the same budget as system 4
-3. One agent plus the runner's test
+1. One agent, without the runner
+2. The same, with the budget of system 4
+3. One agent with the runner, so it can try its test
 4. Everything, with the agents that try to disprove a finding
 
 Draft bar, to be fixed before any run: system 4 gives at most half the false alarms of system 3, and misses no more than one bug that system 3 finds. It should also beat system 2, or the gain may only come from spending more. A person checks any finding outside the answer key before it counts as a false alarm. We also plant a few hidden instructions in the reports, and record cost and time.

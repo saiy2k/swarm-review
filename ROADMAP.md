@@ -4,14 +4,14 @@
 
 ## PoC
 
-We build one small piece, try it on a real project, and only then start the next. The PoC is only about BlueWallet. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-milestone) has the details.
+We build one small piece, try it on a real project, and only then start the next. Apart from some old bugs that we test on, the PoC is only about BlueWallet. [TECH-DESIGN.md](TECH-DESIGN.md#how-we-try-each-milestone) has the details.
 
 | Milestone | What we build | State |
 |---|---|---|
 | Before 1 | The runner, which runs a test safely and says whether it shows the bug, and the check that a finding has the right form | Done |
 | 1. Finder | `JOIN.md` for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Started |
 | 2. Disprover | The same for an agent that tries to prove a finding wrong. It gets right findings and wrong ones | |
-| Measure | Nothing new. We run both on 20 or more old reports and count the mistakes, before we build the server | |
+| Measure | The finder's other answers, such as `already fixed`. Then we run both on 20 or more old reports and count the mistakes, before we build the server. If BlueWallet has too few, we add some from other projects | |
 | 3. Server | A server with a database, which gives both agents their work on BlueWallet's open issues | |
 | 4. Online | The server and the runner each get a machine, and friends take part. They sign in with GitHub, and only people we invite can join | |
 
