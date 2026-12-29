@@ -1,6 +1,6 @@
 ---
 name: second-opinion
-description: Have Gemini 4 Neon, Fable and GPT-6.3 Astra, or the models the user names, review an open pull request. Claude settles each finding with the model that found it, fixes the major ones, notes the minor ones in ISSUE.md, and leaves the critical ones, and any they can't agree on, to the user. Use right after opening a pull request, without being asked, and for "/second-opinion 15", "/second-opinion 15 gemini gpt", "/second-opinion 15 with 2 models", or "get a second opinion on this pull request".
+description: Have Gemini 4 Neon, Fable and GPT-6.3 Astra, or the models the user names, review an open pull request. Claude settles each finding with the model that found it, fixes the major ones, notes the minor ones in docs/ISSUE.md, and leaves the critical ones, and any they can't agree on, to the user. Use right after opening a pull request, without being asked, and for "/second-opinion 15", "/second-opinion 15 gemini gpt", "/second-opinion 15 with 2 models", or "get a second opinion on this pull request".
 ---
 
 # Second opinion
@@ -33,10 +33,10 @@ Start each command in the background, and change nothing until it ends. When it 
 ## Finish
 
 1. This must print nothing: `grep -E '\| (fix|open) \|' var/second-opinion/<PR>/answers/verdicts.md var/second-opinion/<PR>/private.md`. If a reviewer failed, make the verdict of every `open` row `asked`, and its state `not discussed`.
-2. Add the `noted` rows of `verdicts.md` to `ISSUE.md`, under `## Review notes`, and push. Leave the numbers out, here and in the comment, because a gap shows that something is private.
+2. Add the `noted` rows of `verdicts.md` to `docs/ISSUE.md`, under `## Review notes`, and push. Leave the numbers out, here and in the comment, because a gap shows that something is private.
 3. Run `check`. If the last commit was not reviewed, tell the user, and say what changed since the reviewed one.
 4. Ask the user before you comment on the pull request with `verdicts.md`. Report what was fixed, what waits for them, and everything in `private.md`. Do not merge.
 
 ## Private findings
 
-This repository is public. A critical finding, a leaked secret, or a live bug in any project goes in `var/second-opinion/<PR>/private.md`, not in `verdicts.md`, and its verdict is `asked` if it is real, never `fix`. Every other report of the same defect goes there too, with the same verdict, whatever its severity. Tell the user at once, and let them decide. Put nothing about it, not even that there is one, in a commit, `ISSUE.md`, or the pull request.
+This repository is public. A critical finding, a leaked secret, or a live bug in any project goes in `var/second-opinion/<PR>/private.md`, not in `verdicts.md`, and its verdict is `asked` if it is real, never `fix`. Every other report of the same defect goes there too, with the same verdict, whatever its severity. Tell the user at once, and let them decide. Put nothing about it, not even that there is one, in a commit, `docs/ISSUE.md`, or the pull request.

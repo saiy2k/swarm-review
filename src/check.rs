@@ -16,7 +16,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     let json: Map<String, Value> = serde_json::from_slice(json)
         .map_err(|_| refused("finding.json is missing, or isn't one JSON object"))?;
     let json = Value::Object(json);
-    let schema = serde_json::from_str(include_str!("../finding.schema.json"))?;
+    let schema = serde_json::from_str(include_str!("../prompts/finding.schema.json"))?;
     jsonschema::validator_for(&schema)?
         .validate(&json)
         .map_err(|error| {

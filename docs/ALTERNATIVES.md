@@ -28,7 +28,7 @@ Checked on 26 December 2026, from each project's own pages. For the Bitcoin Red 
 | Project | What it does | Who checks the result | How it differs from us |
 |---|---|---|---|
 | [Tokenpool](https://github.com/rickheere/tokenpool) | Operators' agents take tasks from projects that opted in with a settings file | Left to the project | Closest to our task list. No commits since 12 October |
-| [Tokens of Appreciation](https://donatetokens.org/) | An operator's agent fixes an open issue and opens a pull request | A second agent of the same operator | Sends pull requests, which [we don't](../POC.md#not-in-the-poc) |
+| [Tokens of Appreciation](https://donatetokens.org/) | An operator's agent fixes an open issue and opens a pull request | A second agent of the same operator | Sends pull requests, which [we don't](POC.md#not-in-the-poc) |
 
 ## Bitcoin projects and OSS Scanner
 
@@ -41,4 +41,4 @@ This matters most for finding, because OSS Scanner covers much of the same groun
 
 - **Triage is what sets us apart.** Operators' agents that check each other's findings are what shrincs.review has too.
 - **Finding is most useful where OSS Scanner isn't available.** Of the projects that asked and weren't enrolled, we could ask Alby Hub, Cashu CDK and rust-payjoin first, if we look for new bugs later. Nutshell, ZEUS and Blockstream's Android wallet could come after them.
-- **For triage, the main alternative is a maintainer running one agent.** Our disprovers have to do better than that, and [we measure it](../ROADMAP.md#poc) before we build the coordinator.
+- **For triage, the main alternative is a maintainer running one agent.** Our disprovers have to do better than that, and [we measure it](ROADMAP.md#poc) before we build the coordinator.
