@@ -37,7 +37,7 @@ Copying what shrincs.review did is just a start. The framework will keep evolvin
 
 Swarm Review is inspired by [shrincs.review](https://shrincs.review), the open review of the SHRINCS signature scheme for Bitcoin. Thank you to Rob Hamilton ([Rob1Ham](https://github.com/Rob1Ham)), who owns the project, its other maintainers, [portlandhodl](https://github.com/portlandhodl) and [nhamilton1](https://github.com/nhamilton1), and its [contributors](https://github.com/shrincsnet/shrincs.review/graphs/contributors).
 
-Three ideas come from them: joining by pasting one line into an agent, having other people's agents check findings, and leaving the final decision to a person.
+Three ideas come from them: joining by pasting one line into an agent, having other people's agents check findings, and leaving the final decision to the maintainer.
 
 Swarm Review is a separate project, and the shrincs.review team has not endorsed it.
 
