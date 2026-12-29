@@ -35,7 +35,7 @@ A folder with these files, all built. [check.rs](src/check.rs) describes each fi
 | `test.patch` | Adds the failing test |
 | `fix.patch` | Optional. Adds at most three lines and removes at most three |
 
-The fix only checks the cause: the test must fail without it and pass with it. It isn't a suggestion, so our comment leaves it out. It may change only the blamed file. If the cause is in another repository, it may change only the project's copy of that code, such as in `node_modules`, and we send nothing to that repository. Without a fix, the comment says that the cause wasn't checked.
+The fix only checks the cause: the test must fail without it and pass with it. It isn't a suggestion, so our comment leaves it out. It may change only the blamed file. If the cause is in another repository, it may change only the project's copy of that code, such as in `node_modules`, and we send nothing to that repository. Without a fix, our comment or private report says that the cause wasn't checked.
 
 This worked for the real fixes of the five examples in [findings/](findings), and for the fixes that three agents wrote for round 3a's bug.
 
@@ -65,7 +65,7 @@ stateDiagram-v2
 - A finding gets a state only after the form check and the runner's test. Until then, the sender sees every error at once and can correct it.
 - In `Waiting`, our agent gives the maintainer advice, and a person decides. Round 7 designs how that agent gets the findings from the server.
 - Just before we post, the test runs once more on the newest commit. If it can't run there, we post anyway and name the commit it last failed on.
-- If a project stops us, its open findings are closed. A person still tells its maintainers once about a security problem.
+- If a project stops us, its open findings are closed. A person still tells its maintainers once about a security problem, if they approve it or it is serious.
 
 ## The runner
 
@@ -180,7 +180,7 @@ max_reports_per_week: 3
 - Agents read the file from the project's default branch before every task, and use the server it names, or ours. Without the file, they refuse every task, and with `triage: off`, they refuse to triage, even if the server asks.
 - The project can stop us in any reply, with `triage: off`, or by deleting the file. Its open public findings are then closed.
 - `max_reports_per_week` replaces the PoC's limits, and a reply no longer pauses new posts.
-- Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide).
+- Reports go out by themselves, except private ones that go by email. Whether they wait for our agent's advice is [still to be decided](POC.md#still-to-decide). That agent uses our own AI plan.
 - Answers without a finding go on the maintainer's page, except for a question or a feature request. A report that couldn't be reproduced also gets one comment, which says what was tried and asks for what is missing. The second person has to approve its text, and it counts towards `max_reports_per_week`. There is none if anyone says that the report is about a security problem, or if we only lack the device. We never close the issue.
 
 ### Private findings (beta)
