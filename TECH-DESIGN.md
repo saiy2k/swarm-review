@@ -28,7 +28,7 @@ The runner and the form check are built, and so is the page that tells an agent 
 
 ## A finding
 
-A folder with these files, all built. [check.rs](src/check.rs) describes each field.
+A folder with these files, all built. [finding.schema.json](finding.schema.json) describes each field of `finding.json`, with an example, and the form check uses it.
 
 | In the folder | What it says |
 |---|---|
@@ -108,7 +108,7 @@ The line an operator pastes is: *Read JOIN.md at \<a release of this repository 
 
 It starts simpler:
 
-- Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task and the task's own files, such as one report. The line points to that folder, so the agent needs no web access.
+- Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to that folder, so the agent needs no web access. Later, a script will put the schema into `triage.md` when it gives an agent a task, so that the agent reads one prompt.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
 Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `verify.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. Its only answers are a finding or `couldn't reproduce`. Both pages get the others before we measure.
