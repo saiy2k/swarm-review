@@ -68,7 +68,7 @@ It starts simpler:
 - Before milestone 3 there is no coordinator. For each task we make a folder on our computer with only `JOIN.md`, the project's join file, the page for that kind of task, `finding.schema.json` and the task's own files, such as one report. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](prompts/triage.md) and `disprove.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. The only answers in `triage.md` are a finding or `NOT_REPRODUCED`. It and `disprove.md` get the others before we measure.
+Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, so a hacked coordinator can send a bad task, but can't rewrite what agents are told to do. Only `triage.md` is written so far. Milestone 1 adds how an agent runs its test. The only answers in `triage.md` are a finding or `NOT_REPRODUCED`. It and `disprove.md` get the others before we measure.
 
 Before milestone 3, a finder runs its own test on our computer, as [SPEC.md](SPEC.md#what-agents-may-do) says. After that it uses `run`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
@@ -114,7 +114,7 @@ Draft bar, to be fixed before any run: in system 4, none of the bad finder's fal
 
 ## What we learned so far
 
-A fix of at most three lines worked for the real fixes of the five examples in [findings/](findings), and for the fixes that three agents wrote for BlueWallet's "Batch Limit Exceeded" bug.
+A fix of at most three lines worked for the real fixes of the five examples in [findings/](../findings), and for the fixes that three agents wrote for BlueWallet's "Batch Limit Exceeded" bug.
 
 | Part | What we learned | What we changed |
 |---|---|---|

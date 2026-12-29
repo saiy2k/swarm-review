@@ -6,7 +6,7 @@ Read `AGENTS.md`, and these files in the folder named below:
 
 Open nothing else in that folder. Do not report your own earlier findings, listed below, again, unless one was `fixed` and is back.
 
-Judge the change against `VISION.md`, `ARCHITECTURE.md`, `POC.md` and `ROADMAP.md`. Give each finding one severity:
+Judge the change against `VISION.md`, `ARCHITECTURE.md`, `POC.md` and `ROADMAP.md` in `docs/`. Give each finding one severity:
 
 - **critical**: a private finding, a secret, or private data gets out, or a stranger's code or text gets control of an agent, a server, or a repository.
 - **major**: the change breaks something `VISION.md`, `ARCHITECTURE.md`, `POC.md` or `ROADMAP.md` decides, or someone who uses it as written gets a wrong result.
