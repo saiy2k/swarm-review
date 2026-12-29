@@ -114,7 +114,7 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 
 ## A finding
 
-A folder with these files. [finding.schema.json](../finding.schema.json) describes each field of `finding.json`, with an example, and the format check uses it.
+A folder with these files. [finding.schema.json](../prompts/finding.schema.json) describes each field of `finding.json`, with an example, and the format check uses it.
 
 | In the folder | What it says |
 |---|---|

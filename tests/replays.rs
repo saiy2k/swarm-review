@@ -299,7 +299,8 @@ fn findings_that_are_refused() {
 /// The example in finding.schema.json passes the format check, which then asks for the patch.
 #[test]
 fn example_in_schema() {
-    let schema: Value = serde_json::from_slice(&fs::read("finding.schema.json").unwrap()).unwrap();
+    let schema: Value =
+        serde_json::from_slice(&fs::read("prompts/finding.schema.json").unwrap()).unwrap();
     let folder = folder("example");
     fs::write(
         folder.0.join("finding.json"),
