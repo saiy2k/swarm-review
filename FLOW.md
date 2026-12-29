@@ -75,7 +75,7 @@ flowchart TD
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
 ```
 
-A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it or give up. If the agent in step 4 runs out of time, the report goes to another one, and that doesn't count as a try.
+A finding that is refused, or whose test doesn't show the bug, goes back to its finder, who can correct it or give up. If the agent in step 4 runs out of time, the report goes to another one, and that doesn't count as a try. In both charts, an answer without a finding that is still disputed goes the same way as one that stands.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
 
