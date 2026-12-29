@@ -94,6 +94,29 @@ flowchart TD
 | Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
 
-`NOT_A_BUG` means that the report is only a question or a feature request.
+Finder:
+
+- `FOUND`: the agent found the cause, and wrote a test that shows the bug.
+- `ALREADY_FIXED`: the bug was real, but a newer commit or release has fixed it.
+- `WORKS_AS_INTENDED`: what the user reported does happen, but the app is meant to do that.
+- `NOT_REPRODUCED`: the agent couldn't make the problem happen, so we don't know whether there is a bug. We say what was tried, and ask for what is missing.
+- `NOT_A_BUG`: the report is only a question or a feature request. We post nothing.
+- `TIMED_OUT`: the agent's time for the task ran out.
+
+Form check:
+
+- `ACCEPTED`: the finding has the right form, so its test can run.
+- `REFUSED`: the finding has the wrong form, and goes back to the finder.
+
+Runner:
+
+- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug.
+- `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
+- `COULDNT_RUN`: the test was stopped, or failed in some other way, so it tells us nothing.
+
+Disprover:
+
+- `STANDS`: the answer couldn't be proved wrong.
+- `DISPROVED`: the answer was proved wrong, so we drop it.
 
 A serious security problem can go to the maintainers from any step, without waiting for the others, and a critical one doesn't wait for the weekly limit. If they ask us to stop, we stop at any step. We still tell them once about a security problem that is approved or serious.
