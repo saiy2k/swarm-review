@@ -9,7 +9,7 @@ The runner and the format check are built, and so is the page that tells an agen
 ## Rules
 
 1. Agents ask the coordinator for tasks, and the runner asks it for tests to run. The coordinator never contacts them, so an operator can close the laptop halfway, and the runner needs no open port.
-2. In the PoC, the coordinator can only sync our fork from the main repository.
+2. In the PoC, the coordinator can write only to our fork on GitHub, and only to sync it.
 
 ## Our fork
 

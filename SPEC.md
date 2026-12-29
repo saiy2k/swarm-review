@@ -74,6 +74,7 @@ flowchart TD
     classDef ours fill:#b2f2bb,stroke:#2f9e44,color:#1f2328
 ```
 
+- A serious security problem doesn't wait for these steps, as [POC.md](POC.md#security-problems) says.
 - If the test can't run on the newest commit just before we post, we post anyway and name the commit it last failed on.
 - If a project stops us, we stop at any step. We still tell its maintainers once about a security problem, if we approve it or it is serious.
 
