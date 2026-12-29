@@ -2,7 +2,7 @@
 
 The PoC in two charts. [POC.md](POC.md) explains the steps, and where a chart disagrees with it, POC.md is right.
 
-Orange is public. Nothing gets there before a person approves it, and nothing about a security problem ever does.
+Orange is public. Nothing gets there before we approve it, and nothing about a security problem ever does.
 
 ## What we build, in order
 
@@ -33,33 +33,42 @@ The numbers are the steps in POC.md. This is how it works once friends take part
 
 ```mermaid
 flowchart TD
+    subgraph Legend
+        direction LR
+        L1["Operator's agent"]:::operator
+        L2["Our server and system"]:::ours
+        L3(["Public"]):::public
+        L1 ~~~ L2 ~~~ L3
+    end
+    Legend ~~~ F
+
     F["4. Find"]:::operator
     D["Check the form"]:::ours
     R["5. Reproduce"]:::ours
     V["6. Disprove<br/>two agents, and a third if they disagree"]:::operator
     A["7. Advise"]:::ours
-    P["8. Decide<br/>one of us"]
+    P["8. Decide<br/>we decide"]
     T["Test once more, on the newest code"]:::ours
-    C(["8. One of us posts a comment on the user's report"]):::public
+    C(["8. We post a comment on the user's report"]):::public
     E["Answer dropped"]
-    S(["On our site, once a person approves"]):::public
+    S(["On our site, once we approve"]):::public
     N(["Nothing is posted"])
-    M1(["One of us approves it and tells the maintainers privately"])
-    M2(["A person tells the maintainers privately"])
+    M1(["We approve it and tell the maintainers privately"])
+    M2(["We tell the maintainers privately"])
     X(["Closed"])
 
     F -- "FOUND" --> D
     D -- "ACCEPTED" --> R
     R -- "FAILS_AS_CLAIMED" --> V
-    F -- "any other answer" --> V
+    F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
     P -- "a finding, approved, and under weekly limits" --> T
-    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN" --> C
+    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN" ---> C
 
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
     S -- "the report is still open, and under weekly limits" --> C
-    V -- "no finding, but a security problem, and STANDS" --> M1
+    V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED" --> F
     R -- "DOESNT_FAIL, or COULDNT_RUN" --> F
@@ -71,14 +80,12 @@ flowchart TD
     P -- "no answer left, approved, under weekly limits, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "DOESNT_FAIL" --> X
-    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN, for a security problem" --> M2
+    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN, for a security problem" ---> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
     classDef operator fill:#a5d8ff,stroke:#1971c2,color:#1f2328
     classDef ours fill:#b2f2bb,stroke:#2f9e44,color:#1f2328
 ```
-
-Blue runs on an operator's computer, and green runs on our side. Orange is public.
 
 | Step | How it can end |
 |---|---|
