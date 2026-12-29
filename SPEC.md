@@ -2,7 +2,7 @@
 
 Draft, 29 December 2026.
 
-What the system does, and its rules. [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [POC.md](POC.md) decide. This page adds the rules they leave out, and where it disagrees, they are right. [TECH-DESIGN.md](TECH-DESIGN.md) says how we build it.
+What the system does, and its rules. [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [POC.md](POC.md) decide. This page adds the rules they leave out, and where it disagrees, they are right. [TECH-DESIGN.md](TECH-DESIGN.md) says how we build it. Most of it isn't built yet: [ROADMAP.md](ROADMAP.md) says what is.
 
 Nothing counts because an agent said so. Code checks it, the runner runs it, or other operators' agents check it.
 
