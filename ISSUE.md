@@ -13,3 +13,6 @@
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
 - **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
+- **Minor, to decide:** if people disagree about a private finding, TECH-DESIGN.md says that it goes on marked as disputed. For any other answer, a third person decides. Should they decide here too?
+- **Minor, to decide:** we don't allow new GitHub accounts with no activity, but nothing says how new is too new, or how much activity is enough.
+- **Minor, to decide:** TECH-DESIGN.md says that a critical private finding waits for the limit for each person. Should a critical one skip it?
