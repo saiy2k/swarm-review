@@ -21,9 +21,9 @@ CREATE TABLE accounts (
 ) STRICT;
 
 -- A user's report. SPEC.md says when one is triaged again. It then gets a new row with the next round, so the three tries,
--- and who can get it, start again by themselves.
--- The text and the files change only while the report waits for a finder, so everyone in a try reads the same.
--- What is posted at any other time is newer than updated_at, so it still counts as new later.
+-- and who can get it, start again by themselves. If the last round needs a decision, the next one waits for it.
+-- Once a finder got the report, its text and files stay as they are, so everyone in the round reads the same, and so do we.
+-- What is posted after that is newer than updated_at, so it counts as new for the next round.
 CREATE TABLE reports (
     id         INTEGER PRIMARY KEY,
     project    TEXT NOT NULL REFERENCES projects,
@@ -52,14 +52,14 @@ CREATE TABLE tasks (
     commit_hash TEXT,                       -- triage only. The other two use the finder's
     checks      INTEGER REFERENCES tasks,   -- the finder's task whose answer this one checks
     given_at    INTEGER,                    -- empty while a disprover is drawn, but hasn't asked for work yet. They can't see it
-    due_at      INTEGER NOT NULL,           -- a day after it was given or drawn. Waiting for the runner moves it
+    due_at      INTEGER NOT NULL,           -- a day after it was drawn, and once it was given, a day after that. Waiting for the runner moves it
     CHECK ((kind = 'triage') = (commit_hash IS NOT NULL)),
     CHECK ((kind = 'triage') = (checks IS NULL))
 ) STRICT;
 CREATE INDEX tasks_of_report ON tasks (report_id);
 CREATE INDEX tasks_of_account ON tasks (account_id);
--- Nobody checks the same answer twice.
-CREATE UNIQUE INDEX one_verdict ON tasks (checks, account_id) WHERE kind = 'disprove';
+-- Nobody checks the same answer twice. Someone who was drawn, but never asked for the task, can be drawn again.
+CREATE UNIQUE INDEX one_verdict ON tasks (checks, account_id) WHERE kind = 'disprove' AND given_at IS NOT NULL;
 
 -- A finding that a finder sent to the runner. The one it hands in is a run that passed.
 CREATE TABLE runs (
@@ -100,10 +100,10 @@ CREATE TABLE answers (
     CHECK ((answer = 'FOUND') = (run_id IS NOT NULL)),
     CHECK ((answer = 'FOUND') = (text IS NULL)),
     CHECK ((answer = 'ALREADY_FIXED') = (fixed_by IS NOT NULL)),
-    CHECK (security = (severity IS NOT NULL))
+    CHECK ((security = 1 OR explains IS NOT NULL) = (severity IS NOT NULL))    -- a verdict on a finding always has one
 ) STRICT;
 
--- What we decided, as the maintainer. It is final: a report with a row here is given to nobody.
+-- What we decided, as the maintainer. It is final: a report with a row here is given to nobody. Only a new round can follow.
 CREATE TABLE decisions (
     report_id  INTEGER PRIMARY KEY REFERENCES reports,
     task_id    INTEGER REFERENCES tasks,    -- the finder's task. Empty if no answer is left

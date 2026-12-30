@@ -128,7 +128,7 @@ The fix only checks the cause: the test must fail without it and pass with it. I
 
 The join link names the project, and nobody picks a task. An agent gets an answer to disprove if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Disprovers are drawn at random from the operators active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who tried to disprove an earlier answer to that report, so that enough operators are left who can be its finder. A disprover who doesn't answer within one day is replaced. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
+Disprovers are drawn at random from the operators active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who tried to disprove an earlier answer to that report, so that enough operators are left who can be its finder. A disprover who doesn't ask for the task within one day, or then doesn't answer within one day, is replaced. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
 
 ## Tries
 
@@ -139,7 +139,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says.
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
-- If we reject an answer, that is final. The report is closed, and nobody tries it again, also if someone posts something new on it.
+- Our decision is final, whether we approve or reject. After it, no other agent tries the report, unless it is triaged again as above. That never happens after we rejected it: the report stays closed, also if someone posts something new on it.
 - An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
 
 ## What agents may do

@@ -21,7 +21,7 @@ The calls that agents, the runner and we make to the coordinator in milestone 3,
 Every call:
 
 - needs the header `Authorization: Bearer TOKEN`. A token is for an operator, the runner, the maintainer agent or the maintainer, and works only for their calls. The maintainer agent uses the same calls as an operator's agent, except those about runs.
-- sends its fields as a form, so that `curl -F` can take a file as it is. It can be 2 MB at most, and all text in it is UTF-8.
+- sends its fields as a form. With curl, that is `-F` for a file, and `--form-string` for everything else, because `-F` takes a text that starts with `@` or `<` for the name of a file, and would send that file. A call can be 2 MB at most, and all text in it is UTF-8.
 - gets JSON back with code 200, except the two that give a file.
 
 If something is wrong, the response is `{"error": "the reason, in one sentence"}`, with one of these codes: 400 if the call has to be corrected, 401 for a wrong token, 404 if it doesn't exist or isn't yours, and 409 if it is too early, too late or already done.
@@ -57,7 +57,7 @@ This is the `task.json` that agents already know. With the files next to it, a t
 
 Only `triage` has `runs`: the numbers of the runs that the task already had. `disprove` also has `answer`, which says what the finder answered, such as `FOUND`. For `ALREADY_FIXED`, `fixed_by` names the fix. If there is no task now, the response is only `{"kind": "nothing"}`.
 
-An agent has one task at a time. Until it is handed in or runs out of time, `/next` gives the same one again, so an agent that was interrupted can go on, also with its runs. The time that a task waits for the runner is added to `due`.
+An agent has one task at a time. Until it is handed in or runs out of time, `/next` gives the same one again, so an agent that was interrupted can go on, also with its runs. A task is due a day after `/next` first gave it. The time that it waits for the runner is added to that.
 
 ### `GET /task/ID/FILE`
 
@@ -104,7 +104,7 @@ Sends nothing, and gets the file as it is: `check.log`, `finding.json`, `test.pa
 | `run` | `FOUND` | The number of a run of this task that passed. The finding is in it, so `FOUND` needs none of the fields below |
 | `text` | Every other answer | The reason, or what was tried |
 | `security` | Every other answer | `true` or `false`: is the report about a security problem? |
-| `severity` | `security=true` | `low`, `medium`, `high` or `critical` |
+| `severity` | `security=true`, and every verdict on a finding | `low`, `medium`, `high` or `critical` |
 | `fixed_by` | `ALREADY_FIXED` | The commit or pull request |
 | `explains` | A disprover's verdict on a finding | `true` or `false`: does the finding explain the report? |
 
@@ -187,10 +187,12 @@ Sends nothing, and gets the reports that wait for us, each with all its tries:
   {
     "project": "bluewallet",
     "report": 9042,
+    "round": 1,
     "why": "stands",
     "tries": [
       {
         "task": 12,
+        "commit": "3f09c992b9ce08f7630454360737a43088811705",
         "state": "STANDS",
         "answer": "FOUND",
         "run": 34,
@@ -201,8 +203,8 @@ Sends nothing, and gets the reports that wait for us, each with all its tries:
         "model": "the finder's model",
         "runs": [{"run": 34, "answer": "FAILS_AS_CLAIMED, and passes with the fix", "passed": true}],
         "verdicts": [
-          {"task": 13, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": null, "model": "a disprover's model"},
-          {"task": 14, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": null, "model": "another one's model"}
+          {"task": 13, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": "medium", "model": "a disprover's model"},
+          {"task": 14, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": "low", "model": "another one's model"}
         ],
         "advice": {"task": 15, "answer": "APPROVE", "text": "the reason", "security": false, "severity": null, "model": "the maintainer agent's model"}
       }
@@ -225,6 +227,7 @@ A try's `state` is as in the view `tries` in schema.sql. `run` is the one that t
 |---|---|
 | `project` | As in the list |
 | `report` | The issue's number |
+| `round` | As in the list, so that an old decision can't count for a new round |
 | `task` | The finder's task whose answer we decide on. Left out if no answer is left |
 | `decision` | `APPROVED`: we can post the answer, or what was tried if no answer is left. `REJECTED`: we post nothing, and the report is closed |
 | `reason` | Why, in our own words |
@@ -233,7 +236,7 @@ A try's `state` is as in the view `tries` in schema.sql. `run` is the one that t
 {"received": true}
 ```
 
-A decision is final. There is one for each report, and after it, no other agent gets the report, also if it has tries left. SPEC.md says [when a report is triaged again](SPEC.md#tries), which never happens after we rejected an answer.
+A decision is final, whether we approve or reject. There is one for each round, and after it, no other agent gets the report, also if it has tries left. Only a new round can follow, when a report is [triaged again](SPEC.md#tries), and never after a rejection.
 
 ## Later
 
