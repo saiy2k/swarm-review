@@ -88,7 +88,7 @@ Before milestone 3, a finder runs its own test on our computer, as [SPEC.md](SPE
 
 A replay runs on the code from just before a public bug was fixed. A replay of a real bug counts only if the test fails before the fix and passes after it. Other reports are scored against their right answer. For an `ALREADY_FIXED` one, the code is from after the fix. In Measure, and from then on, the code of every report comes with its Git history up to the commit that the agent works on, so that it can name the commit that fixed a bug. `triage.md` will say so once it has `ALREADY_FIXED`. If a replay finds something new that may still be in today's code, we stop, keep it out of this repository, and decide what to do.
 
-Until milestone 3, the agents can't look up the answer. They can't browse the web or see later Git history, and they get each report, with its pictures, as the reporter last left it before anyone else edited or commented. The very first version can have pictures that no longer load. The bug must have been fixed after the model's training ended, so some replays may need an older model.
+Until milestone 3, the agents can't look up the answer. They can't browse the web or see later Git history, and they get the latest version of each report, with its pictures. For old, fixed bugs, we read it first, and delete any hint to the answer by hand. The bug must have been fixed after the model's training ended, so some replays may need an older model.
 
 When we measure, we compare four systems:
 
