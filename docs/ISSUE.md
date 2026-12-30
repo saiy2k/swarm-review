@@ -5,6 +5,7 @@
 - **Minor:** in the beta, two reports about the same bug can each get a comment, and nobody approves them first. Each counts towards the project's weekly limit.
 - **Minor:** a fix can make the test pass without touching the cause. It can switch the test off, end it early or, with `upstream`, change another dependency, such as the test tool. The runner can't tell, so the agents that try to disprove a finding must read the fix too.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
+- **Minor:** if a signal stops only `review.sh`, the reviewers it started keep running, and the answers and `private.md` are unlocked while they do.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
