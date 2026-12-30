@@ -1,4 +1,4 @@
-# Edge cases
+# Known limitations
 
 Problems that can happen, but that we leave on purpose, and why.
 
