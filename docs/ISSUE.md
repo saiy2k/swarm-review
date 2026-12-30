@@ -15,6 +15,9 @@
 - **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
 - **Minor:** the format check accepts a text in `finding.json` that is only the rare line break U+0085.
 - **Minor:** in the beta, an `ALREADY_FIXED` comment can wait for the weekly limit. If the project undoes the fix in the meantime, the comment is wrong.
+- **Minor:** `fetch` also says `SAVED` if the internet goes down after it read the report. It prints why each picture wasn't saved, and `report.md` says so too.
+- **Minor:** `fetch` doesn't say why it left out a picture that is in Markdown's reference style and isn't attached on GitHub, or one whose address is in the title.
+- **Minor:** if GitHub's query fails, the last line of `fetch` is the error from `gh`, and not one of the answers in the help. `check` and `reproduce` do the same if Docker fails.
 - **Minor, to decide:** if disprovers disagree about a private finding, SPEC.md says that it goes on marked as disputed. For any other answer, a third disprover decides. Should they decide here too?
 - **Minor, to decide:** we don't allow new GitHub accounts with no activity, but nothing says how new is too new, or how much activity is enough.
 - **Minor, to decide:** SPEC.md says that a critical private finding waits for the limit for each operator. Should a critical one skip it?
