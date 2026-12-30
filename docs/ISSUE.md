@@ -15,7 +15,7 @@
 - **Minor:** `review.sh check` says that the last commit was reviewed, also if one of the reviewers failed twice on it.
 - **Minor:** the format check accepts a text in `finding.json` that is only the rare line break U+0085.
 - **Minor:** in the beta, an `ALREADY_FIXED` comment can wait for the weekly limit. If the project undoes the fix in the meantime, the comment is wrong.
-- **Minor:** `fetch` also says `SAVED` if curl is missing, or if the internet goes down after it read the report. It prints why each picture wasn't saved, and `report.md` says so too.
+- **Minor:** `fetch` also says `SAVED` if the internet goes down after it read the report. It prints why each picture wasn't saved, and `report.md` says so too.
 - **Minor:** if a link's address has a picture's address inside it, `fetch` replaces that part too. If `.png` follows a picture's address, the file name in `report.md` ends in `.png.png`.
 - **Minor:** `fetch` doesn't say why it left out a picture that is in Markdown's reference style and isn't attached on GitHub, or one whose address is in the title.
 - **Minor:** `fetch` accepts a file with only the start of a picture, if it was uploaded like that.
