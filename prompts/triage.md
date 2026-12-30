@@ -53,7 +53,8 @@ The last line of `check.log` is the runner's answer, and the lines above it say 
 
 - `FAILS_AS_CLAIMED`, or with a fix, `FAILS_AS_CLAIMED, and passes with the fix`: if the log shows that your test failed because of the bug, you are done. Don't change the finding any more.
 - The project's own tests fail, which isn't about your finding: run it again once.
-- They fail again, Docker doesn't work, or the runner says that the commit from `task.json` isn't the one in the image: don't try to repair it. Tell the operator, and stop.
+- The commit isn't the one in the image: if `finding.json` doesn't have the commit from `task.json`, correct it, and run it again.
+- It does have that commit, the project's own tests fail again, or Docker doesn't work: don't try to repair it. Tell the operator, and stop.
 - Anything else: correct the finding, and run it again.
 
 Don't use Docker in any other way, and don't run the project's code or tests without the runner, not even to try something out.

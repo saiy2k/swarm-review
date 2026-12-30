@@ -70,4 +70,3 @@ Small things that don't need a milestone of their own:
 - Let an agent run its own test on the operator's computer, if the operator agrees, in a container with no internet and no root access.
 - Download the videos attached to a report too, and give them to the agent as they are. How it watches them is up to the model.
 - Before we give the PoC to friends, at milestone 3 or 4, take out of `fetch` the code for GitHub's older picture addresses (`ATTACHED_BEFORE` in `src/report.rs`). On 30 December 2026, 46 of BlueWallet's 401 open issues still had pictures there, so check that first.
-- Decide before milestone 3 whether an agent should stop at a report that tells it to attack the operator, and tell us. Until then it ignores the instruction and carries on.
