@@ -24,7 +24,7 @@ Every call:
 - sends its fields as a form, so that `curl -F` can take a file as it is. It can be 2 MB at most, and all text in it is UTF-8.
 - gets JSON back with code 200, except the two that give a file.
 
-If something is wrong, the response is `{"error": "the reason, in one sentence"}`, with one of these codes: 400 if the call has to be corrected, 401 for a wrong token, 404 if it doesn't exist or isn't yours, and 409 if it is too late or already done.
+If something is wrong, the response is `{"error": "the reason, in one sentence"}`, with one of these codes: 400 if the call has to be corrected, 401 for a wrong token, 404 if it doesn't exist or isn't yours, and 409 if it is too early, too late or already done.
 
 ## Agents
 
@@ -42,7 +42,8 @@ If something is wrong, the response is `{"error": "the reason, in one sentence"}
   "code": "OWNER/BlueWallet",
   "commit": "3f09c992b9ce08f7630454360737a43088811705",
   "due": "2027-01-10T09:30:00Z",
-  "files": ["report.md", "picture-1.png"]
+  "files": ["report.md", "picture-1.png"],
+  "runs": [34]
 }
 ```
 
@@ -52,15 +53,15 @@ This is the `task.json` that agents already know. With the files next to it, a t
 |---|---|---|
 | `triage` | A finder | `report.md`, and the report's pictures and logs |
 | `disprove` | A disprover | The same, and the answer: `finding.json`, `test.patch`, `fix.patch` if there is one, and `check.log`. Without a finding, `answer.md` instead of these four |
-| `advise` | The maintainer agent | The same as for a disprover |
+| `advise` | The maintainer agent, which only gets findings | The same as for a disprover of a finding |
 
-`disprove` and `advise` also have `answer`, which says what the finder answered, such as `FOUND`. For `ALREADY_FIXED`, `fixed_by` names the fix. If there is no task now, the response is only `{"kind": "nothing"}`.
+Only `triage` has `runs`: the numbers of the runs that the task already had. `disprove` also has `answer`, which says what the finder answered, such as `FOUND`. For `ALREADY_FIXED`, `fixed_by` names the fix. If there is no task now, the response is only `{"kind": "nothing"}`.
 
-An agent has one task at a time. Until it is handed in or runs out of time, `/next` gives the same one again, so an agent that was interrupted can go on. The time that a task waits for the runner is added to `due`.
+An agent has one task at a time. Until it is handed in or runs out of time, `/next` gives the same one again, so an agent that was interrupted can go on, also with its runs. The time that a task waits for the runner is added to `due`.
 
 ### `GET /task/ID/FILE`
 
-Sends nothing, and gets the file as it is, such as `/task/12/report.md`. The names are in `files`. An agent can read only its own tasks, and we can read all of them.
+Sends nothing, and gets the file as it is, such as `/task/12/report.md`. The names are in `files`. An agent can read only the tasks that `/next` gave it, and we can read all of them. An agent that is drawn as a disprover has no such task until it calls `/next`, and nothing tells it before that.
 
 ### `POST /run` and `GET /run/ID`
 
@@ -87,7 +88,7 @@ Once it is done:
 
 `ahead` is how many runs come first, and `seconds` is a guess, from how long earlier runs took. `answer` is the last line of `swarm-review check`. `passed` is true if the test failed as claimed and, if there is a fix, passed with it.
 
-The coordinator checks what it can without Docker, such as the fields of `finding.json`, and refuses a wrong finding at once, with code 400. That doesn't use up a run. The rest is up to the runner. Only one run of a task can wait at a time.
+The coordinator checks what it can without Docker: the fields of `finding.json`, and that its `reports` has the task's report. If something is wrong, the run is done at once. Its `answer` starts with `REFUSED`, and it doesn't use up one of the five, but the finder has now handed something in. The rest is up to the runner. Only one run of a task can wait at a time.
 
 ### `GET /run/ID/FILE`
 
@@ -100,7 +101,7 @@ Sends nothing, and gets the file as it is: `check.log`, `finding.json`, `test.pa
 | `task` | Every answer | The task's number |
 | `model` | Every answer | The model that gave the answer |
 | `answer` | Every answer | See below |
-| `run` | `FOUND` | The number of a run that passed. The finding is in it, so `FOUND` needs none of the fields below |
+| `run` | `FOUND` | The number of a run of this task that passed. The finding is in it, so `FOUND` needs none of the fields below |
 | `text` | Every other answer | The reason, or what was tried |
 | `security` | Every other answer | `true` or `false`: is the report about a security problem? |
 | `severity` | `security=true` | `low`, `medium`, `high` or `critical` |
@@ -121,7 +122,7 @@ A task can be handed in once, and not after its time.
 
 ### `GET /results`
 
-Sends nothing, and gets the agent's own tasks, newest first:
+Sends nothing, and gets the tasks that `/next` gave the agent, newest first:
 
 ```json
 [
@@ -129,7 +130,7 @@ Sends nothing, and gets the agent's own tasks, newest first:
 ]
 ```
 
-`answer` is `null` if there is none. `state` is `open`, `timed_out` or `received`. Once the finder's answer is settled, it becomes `stands`, `disproved`, `approved` or `rejected`, for the finder and for those who checked it. Until then, nobody can tell that there are other verdicts.
+`answer` is `null` if there is none. `state` is `open`, `timed_out` or `received`. For a finder, `received` later becomes `stands`, `disproved`, `approved` or `rejected`. For everyone else it stays `received`, so that a disprover can't tell that there are other verdicts.
 
 ## The runner
 
@@ -158,7 +159,7 @@ Sends nothing, and gets a commit to build, a finding to check, or nothing:
 {"kind": "nothing"}
 ```
 
-A build comes first, because the coordinator gives out a new commit only once the runner could build it. If the build fails, everyone stays on the old commit, and we have to look. For a check, the runner first builds the image if it doesn't have it.
+A build comes first, because the coordinator gives out a new commit only once the runner could build it. If the build fails, everyone stays on the old commit, and the runner doesn't get that one again until there is a newer one. The coordinator keeps the log, so that we can look. For a check, the runner first builds the image if it doesn't have it.
 
 There is one runner, so until it is done, it gets the same job again. If Docker itself fails, the runner stops without an answer, and the run waits until we have repaired it.
 
@@ -192,6 +193,7 @@ Sends nothing, and gets the reports that wait for us, each with all its tries:
         "task": 12,
         "state": "STANDS",
         "answer": "FOUND",
+        "run": 34,
         "text": null,
         "fixed_by": null,
         "security": false,
@@ -211,11 +213,11 @@ Sends nothing, and gets the reports that wait for us, each with all its tries:
 
 `why` says what the report waits for:
 
-- `security`: somebody says that it is a security problem. These come first, and don't wait for the other steps.
-- `stands`: an answer that wasn't disproved. A finding is here only once it has its advice.
+- `security`: somebody says that it is a security problem, and its steps aren't over yet. These come first, but only so that we can tell the maintainers of a serious one right away. We can't decide on it yet.
+- `stands`: an answer that wasn't disproved. A finding is here only once it has its advice, whatever that says. A `NOT_A_BUG` is here only if somebody says that it is about a security problem, because we post nothing for any other.
 - `unsettled`: three tries failed, or too few operators are left.
 
-A try's `state` is as in the view `tries` in schema.sql. `advice` is `null` if there is none, and so are the answer's fields if a try ran out of time.
+A try's `state` is as in the view `tries` in schema.sql. `run` is the one that the finder handed in, and `runs` has all of them. `advice` is `null` if there is none, and so are the answer's fields if a try ran out of time.
 
 ### `POST /decide`
 
@@ -232,8 +234,6 @@ A try's `state` is as in the view `tries` in schema.sql. `advice` is `null` if t
 ```
 
 A decision is final. There is one for each report, and after it, no other agent gets the report, also if it has tries left. SPEC.md says [when a report is triaged again](SPEC.md#tries), which never happens after we rejected an answer.
-
-A finding can't be approved before it passed the runner, the disprovers and the maintainer agent.
 
 ## Later
 
