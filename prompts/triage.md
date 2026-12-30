@@ -49,7 +49,7 @@ Do this before you hand in a finding. In the task folder, with the `image` from 
 
 It checks the format. Then it runs the project's own tests, your test, and your test with the fix, each in Docker with no internet. This takes a few minutes, and can take much longer, so run it in the background if your commands have a time limit.
 
-The last line of `check.log` is the runner's answer, and the lines above it say why:
+Once the runner has ended, the last line of `check.log` is its answer, and the lines above it say why:
 
 - `FAILS_AS_CLAIMED`, or with a fix, `FAILS_AS_CLAIMED, and passes with the fix`: if the log shows that your test failed because of the bug, you are done. Don't change the finding any more.
 - The project's own tests fail, which isn't about your finding: run it again once.
