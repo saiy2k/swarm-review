@@ -12,8 +12,10 @@ use std::{
     process::{Command, Stdio},
 };
 
-/// The only address that pictures are loaded from. Anyone can open these, without signing in.
+/// Where GitHub keeps attached pictures. Anyone can open these, without signing in.
 const ATTACHED: &str = "https://github.com/user-attachments/assets/";
+/// Where it kept them until 2024. ROADMAP.md says when to take this out.
+const ATTACHED_BEFORE: &str = r"^https://(user-images\.githubusercontent\.com/[0-9]+/[0-9]+-[0-9a-f-]{36}\.[A-Za-z]+|github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/assets/[0-9]+/[0-9a-f-]{36})$";
 /// GitHub's own limit for a picture.
 const MAX_SIZE: usize = 10 << 20;
 const MAX_PICTURES: usize = 10;
@@ -77,7 +79,7 @@ fn save_pictures(
         let address = address.as_str();
         let not_saved = |reason: &str| format!("{address} [not saved: {reason}]");
         if !is_attached(address) {
-            saved += &not_saved(&format!("it isn't at {ATTACHED}"));
+            saved += &not_saved("it isn't attached on GitHub");
         } else if let Some(place) = places.get(address) {
             saved += place;
         } else if places.len() == MAX_PICTURES {
@@ -106,6 +108,7 @@ fn is_attached(address: &str) -> bool {
     address
         .strip_prefix(ATTACHED)
         .is_some_and(|id| id.len() == 36 && id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-'))
+        || Regex::new(ATTACHED_BEFORE).is_ok_and(|before| before.is_match(address))
 }
 
 /// A picture's type, from its content.
@@ -182,7 +185,7 @@ mod tests {
             format!(
                 "One\n<img width=\"590\" alt=\"Image\" src=\"picture-1.png\" />\n![Two](picture-2.jpg)\n\
                 {c} [not saved: it didn't load]\nSee {d} [not saved: it isn't a PNG, JPEG, GIF or WebP picture].\n\
-                `<img src=\"a.png [not saved: it isn't at {ATTACHED}]\">` {a}?b [not saved: it isn't at {ATTACHED}] \
+                `<img src=\"a.png [not saved: it isn't attached on GitHub]\">` {a}?b [not saved: it isn't attached on GitHub] \
                 [log](https://github.com/user-attachments/files/1/log.txt)"
             )
         );
@@ -218,7 +221,17 @@ mod tests {
                 "{wrong}"
             );
         }
+        let id = "94a2f9ad-3c30-49cb-a1d1-3a82ed9955bd";
+        let before = [
+            format!("https://user-images.githubusercontent.com/1/2-{id}.png"),
+            format!("https://github.com/BlueWallet/BlueWallet/assets/1/{id}"),
+        ];
+        for address in &before {
+            assert!(is_attached(address), "{address}");
+        }
         for address in [
+            &before[0].replace(".com", ".com.example.com"),
+            &format!("{}/../../c.png", before[1]),
             "https://example.com/a.png",
             "../code/logo.png",
             ATTACHED,
