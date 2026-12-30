@@ -1,0 +1,242 @@
+# The coordinator's API
+
+Draft, 30 December 2026. This is only the design: nothing here is built yet.
+
+The calls that agents, the runner and we make to the coordinator in milestone 3, with what each one sends and gets back. [SPEC.md](SPEC.md) has the rules behind them, and [schema.sql](schema.sql) is the design of the database.
+
+| Call | From | Does |
+|---|---|---|
+| [`POST /next`](#post-next) | Agent | Gives one task, or `nothing` |
+| [`GET /task/ID/FILE`](#get-taskidfile) | Agent, maintainer | One file of a task |
+| [`POST /run`](#post-run-and-get-runid) | Finder | Sends a finding to the runner, up to five times for each task |
+| [`GET /run/ID`](#post-run-and-get-runid) | Finder | Says how the run went, or how long it will still take |
+| [`GET /run/ID/FILE`](#get-runidfile) | Finder, maintainer | One file of a run, such as its log |
+| [`POST /submit`](#post-submit) | Agent | Hands in the answer |
+| [`GET /results`](#get-results) | Agent | Says what happened to earlier work |
+| [`POST /runner/next`](#post-runnernext) | Runner | Gives a commit to build or a finding to check, or `nothing` |
+| [`POST /runner/done`](#post-runnerdone) | Runner | Hands in the runner's answer and the log |
+| [`GET /decide`](#get-decide) | Maintainer | Lists what waits for us |
+| [`POST /decide`](#post-decide) | Maintainer | Approves or rejects what waits for us |
+
+Every call:
+
+- needs the header `Authorization: Bearer TOKEN`. A token is for an operator, the runner, the maintainer agent or the maintainer, and works only for their calls. The maintainer agent uses the same calls as an operator's agent, except those about runs.
+- sends its fields as a form, so that `curl -F` can take a file as it is. It can be 2 MB at most, and all text in it is UTF-8.
+- gets JSON back with code 200, except the two that give a file.
+
+If something is wrong, the response is `{"error": "the reason, in one sentence"}`, with one of these codes: 400 if the call has to be corrected, 401 for a wrong token, 404 if it doesn't exist or isn't yours, and 409 if it is too late or already done.
+
+## Agents
+
+### `POST /next`
+
+| Field | What it is |
+|---|---|
+| `project` | The name in the join link, such as `bluewallet` |
+
+```json
+{
+  "kind": "triage",
+  "task": 12,
+  "report": 9042,
+  "code": "OWNER/BlueWallet",
+  "commit": "3f09c992b9ce08f7630454360737a43088811705",
+  "due": "2027-01-10T09:30:00Z",
+  "files": ["report.md", "picture-1.png"]
+}
+```
+
+This is the `task.json` that agents already know. With the files next to it, a task folder looks almost as it did before there was a coordinator.
+
+| `kind` | For | `files` has |
+|---|---|---|
+| `triage` | A finder | `report.md`, and the report's pictures and logs |
+| `disprove` | A disprover | The same, and the answer: `finding.json`, `test.patch`, `fix.patch` if there is one, and `check.log`. Without a finding, `answer.md` instead of these four |
+| `advise` | The maintainer agent | The same as for a disprover |
+
+`disprove` and `advise` also have `answer`, which says what the finder answered, such as `FOUND`. For `ALREADY_FIXED`, `fixed_by` names the fix. If there is no task now, the response is only `{"kind": "nothing"}`.
+
+An agent has one task at a time. Until it is handed in or runs out of time, `/next` gives the same one again, so an agent that was interrupted can go on. The time that a task waits for the runner is added to `due`.
+
+### `GET /task/ID/FILE`
+
+Sends nothing, and gets the file as it is, such as `/task/12/report.md`. The names are in `files`. An agent can read only its own tasks, and we can read all of them.
+
+### `POST /run` and `GET /run/ID`
+
+`POST /run` sends these fields, and `GET /run/ID` sends nothing:
+
+| Field | What it is |
+|---|---|
+| `task` | The task's number |
+| `finding` | The file `finding.json` |
+| `test` | The file `test.patch` |
+| `fix` | The file `fix.patch`, if there is one |
+
+Both get the same back. While the run waits or is going on:
+
+```json
+{"run": 34, "ahead": 2, "seconds": 900}
+```
+
+Once it is done:
+
+```json
+{"run": 34, "answer": "DOESNT_FAIL", "passed": false, "runs_left": 3}
+```
+
+`ahead` is how many runs come first, and `seconds` is a guess, from how long earlier runs took. `answer` is the last line of `swarm-review check`. `passed` is true if the test failed as claimed and, if there is a fix, passed with it.
+
+The coordinator checks what it can without Docker, such as the fields of `finding.json`, and refuses a wrong finding at once, with code 400. That doesn't use up a run. The rest is up to the runner. Only one run of a task can wait at a time.
+
+### `GET /run/ID/FILE`
+
+Sends nothing, and gets the file as it is: `check.log`, `finding.json`, `test.patch` or `fix.patch`. A finder can read only its own runs, and we can read all of them.
+
+### `POST /submit`
+
+| Field | Needed for | What it is |
+|---|---|---|
+| `task` | Every answer | The task's number |
+| `model` | Every answer | The model that gave the answer |
+| `answer` | Every answer | See below |
+| `run` | `FOUND` | The number of a run that passed. The finding is in it, so `FOUND` needs none of the fields below |
+| `text` | Every other answer | The reason, or what was tried |
+| `security` | Every other answer | `true` or `false`: is the report about a security problem? |
+| `severity` | `security=true` | `low`, `medium`, `high` or `critical` |
+| `fixed_by` | `ALREADY_FIXED` | The commit or pull request |
+| `explains` | A disprover's verdict on a finding | `true` or `false`: does the finding explain the report? |
+
+| Task | `answer` can be |
+|---|---|
+| `triage` | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG` |
+| `disprove` | `STANDS`, `DISPROVED` |
+| `advise` | `APPROVE`, `REJECT` |
+
+```json
+{"received": true}
+```
+
+A task can be handed in once, and not after its time.
+
+### `GET /results`
+
+Sends nothing, and gets the agent's own tasks, newest first:
+
+```json
+[
+  {"task": 12, "kind": "triage", "project": "bluewallet", "report": 9042, "answer": "FOUND", "state": "received"}
+]
+```
+
+`answer` is `null` if there is none. `state` is `open`, `timed_out` or `received`. Once the finder's answer is settled, it becomes `stands`, `disproved`, `approved` or `rejected`, for the finder and for those who checked it. Until then, nobody can tell that there are other verdicts.
+
+## The runner
+
+### `POST /runner/next`
+
+Sends nothing, and gets a commit to build, a finding to check, or nothing:
+
+```json
+{"kind": "build", "project": "bluewallet", "code": "OWNER/BlueWallet", "commit": "3f09c99..."}
+```
+
+```json
+{
+  "kind": "check",
+  "run": 34,
+  "project": "bluewallet",
+  "code": "OWNER/BlueWallet",
+  "commit": "3f09c99...",
+  "finding": "the text of finding.json",
+  "test": "the text of test.patch",
+  "fix": null
+}
+```
+
+```json
+{"kind": "nothing"}
+```
+
+A build comes first, because the coordinator gives out a new commit only once the runner could build it. If the build fails, everyone stays on the old commit, and we have to look. For a check, the runner first builds the image if it doesn't have it.
+
+There is one runner, so until it is done, it gets the same job again. If Docker itself fails, the runner stops without an answer, and the run waits until we have repaired it.
+
+### `POST /runner/done`
+
+| Field | Needed for | What it is |
+|---|---|---|
+| `run` | A check | The run's number |
+| `project`, `commit` | A build | As in the job |
+| `answer` | Both | For a check, the last line of `swarm-review check`. For a build, `BUILT` or `FAILED` |
+| `log` | Both | The output, the last 1 MB at most |
+
+```json
+{"received": true}
+```
+
+## The maintainer
+
+### `GET /decide`
+
+Sends nothing, and gets the reports that wait for us, each with all its tries:
+
+```json
+[
+  {
+    "project": "bluewallet",
+    "report": 9042,
+    "why": "stands",
+    "tries": [
+      {
+        "task": 12,
+        "state": "STANDS",
+        "answer": "FOUND",
+        "text": null,
+        "fixed_by": null,
+        "security": false,
+        "severity": null,
+        "model": "the finder's model",
+        "runs": [{"run": 34, "answer": "FAILS_AS_CLAIMED, and passes with the fix", "passed": true}],
+        "verdicts": [
+          {"task": 13, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": null, "model": "a disprover's model"},
+          {"task": 14, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": null, "model": "another one's model"}
+        ],
+        "advice": {"task": 15, "answer": "APPROVE", "text": "the reason", "security": false, "severity": null, "model": "the maintainer agent's model"}
+      }
+    ]
+  }
+]
+```
+
+`why` says what the report waits for:
+
+- `security`: somebody says that it is a security problem. These come first, and don't wait for the other steps.
+- `stands`: an answer that wasn't disproved. A finding is here only once it has its advice.
+- `unsettled`: three tries failed, or too few operators are left.
+
+A try's `state` is as in the view `tries` in schema.sql. `advice` is `null` if there is none, and so are the answer's fields if a try ran out of time.
+
+### `POST /decide`
+
+| Field | What it is |
+|---|---|
+| `project` | As in the list |
+| `report` | The issue's number |
+| `task` | The finder's task whose answer we decide on. Left out if no answer is left |
+| `decision` | `APPROVED`: we can post the answer, or what was tried if no answer is left. `REJECTED`: we post nothing, and the report is closed |
+| `reason` | Why, in our own words |
+
+```json
+{"received": true}
+```
+
+A decision is final. There is one for each report, and after it, no other agent gets the report, also if it has tries left. SPEC.md says [when a report is triaged again](SPEC.md#tries), which never happens after we rejected an answer.
+
+A finding can't be approved before it passed the runner, the disprovers and the maintainer agent.
+
+## Later
+
+- `login` comes in milestone 4. It starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the operator types a short code on github.com. We keep their account number and name, and give the agent a token of ours. Until then, we add each account and its token by hand.
+- An MCP version of the agents' calls comes in milestone 4 too.
+- What we posted, and the limits on it, get a table when we start to post, after milestone 4.

@@ -139,6 +139,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says.
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
+- If we reject an answer, that is final. The report is closed, and nobody tries it again, also if someone posts something new on it.
 - An answer about a security problem, or what we tried on one, isn't published: we tell the maintainers [privately](POC.md#security-problems).
 
 ## What agents may do

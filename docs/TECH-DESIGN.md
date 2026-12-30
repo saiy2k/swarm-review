@@ -29,24 +29,13 @@ When an agent sends a test, the coordinator answers at once: a number for the ru
 
 ## The coordinator
 
-One program on one small machine. It serves the calls and the website, and a timer in it reads GitHub. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
+One program on one small machine. It serves [the calls](API.md) and the website, and a timer in it reads GitHub. Everything it knows is in one SQLite file, with the tables in [schema.sql](schema.sql).
 
-There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". So the work of an abandoned task shows up again by itself. Its row stays, so the coordinator still knows who was given what.
+There is no queue. A task gets a row when someone gets it or is drawn for it, and what is left to do is a question to the database, like "reports with no answer". So the work of an abandoned task shows up again by itself. Its row stays, so the coordinator still knows who was given what.
 
-| Call | From | Does | Milestone |
-|---|---|---|---|
-| `next` | Agent | Gives one task for one project, or "nothing now" | 3 |
-| `submit` | Agent | Hands in the answer, and names the model that gave it | 3 |
-| `results` | Agent | Says what happened to earlier work | 3 |
-| `runner/next`, `runner/done` | Runner | The runner's loop | 3 |
-| `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the operator types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 4 |
-| `run` | Finder | Runs a patch and a command on our runner, five times for each task. A finder must try its own test before it submits a finding | 3 |
-
-These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
+The runner does the format check too, because that needs Docker and the project's code. A finding that a finder hands in is a run that passed, so no test runs twice.
 
 In the beta, the text, patches and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
-
-Milestone 3 designs how our agent that gives advice gets the findings from the coordinator.
 
 ## Where it runs
 
