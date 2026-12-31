@@ -82,7 +82,6 @@ flowchart TD
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
 | Format check | `ACCEPTED`, `REFUSED` |
-| Runner | `FAILS_AS_CLAIMED`, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -101,13 +100,7 @@ Format check:
 - `ACCEPTED`: the finding has the right format, so its test can run.
 - `REFUSED`: the finding has the wrong format, and goes back to the finder.
 
-Runner:
-
-- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. The finding has no fix, or the test couldn't run with it. Then the runner deletes the fix, and the finding goes on without one.
-- `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: the same, and the test passes with the finding's fix.
-- `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`: the test shows the bug, but also fails with the fix. The finding goes back to the finder.
-- `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
-- `COULDNT_RUN`: the test was stopped, or failed in some other way, so it tells us nothing.
+Runner: the help text in [main.rs](../src/main.rs) lists its answers, and [reproduce.rs](../src/reproduce.rs) says when it gives each one.
 
 Disprover, who also gives the reason, and for a finding the severity and whether it explains the report:
 
@@ -116,7 +109,7 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 
 ## A finding
 
-A folder with `finding.json`, `test.patch` and, if there is a fix, `fix.patch`. [triage.md](../prompts/triage.md) says what goes in them and what a fix may change, and [finding.schema.json](../prompts/finding.schema.json) describes each field of `finding.json`. The format check uses that schema.
+[triage.md](../prompts/triage.md) says which files a finding has, what goes in them and what a fix may change, and [finding.schema.json](../prompts/finding.schema.json) describes each field of `finding.json`.
 
 The fix only checks the cause. It isn't a suggestion, so our comment leaves it out. If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository. Without a fix, our comment or private report says that the cause wasn't checked.
 
