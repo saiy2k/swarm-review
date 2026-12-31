@@ -626,17 +626,26 @@ fn docker_stops() {
         assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
     }
 
-    // The finding's test runs, and Docker is off when it should run with the fix.
-    let second = "[ -e \"$0.ran\" ] && { echo off; exit 1; }; touch \"$0.ran\"";
-    let json = finding(name);
-    let text = |field: &str| json[field].as_str().unwrap();
-    let (patch, fix) = (format!("{path}/test.patch"), format!("{path}/fix.patch"));
-    let (command, failure) = (text("command"), text("failure"));
-    let args = ["reproduce", image, &patch, command, failure, &fix];
-    let output = run("git apply", second, &args);
-    let left_out = "[swarm-review] The finding's test with the fix\noff\n\nExit code: 125\nThe test couldn't run with the fix, so the fix is left out.\nFAILS_AS_CLAIMED\n";
-    let text = String::from_utf8_lossy(&output.stdout);
-    assert!(text.ends_with(left_out), "{text}");
+    // The finding's test runs, and then Docker fails, before or during the run with the fix.
+    let copy = folder.0.join("finding");
+    fs::create_dir(&copy).unwrap();
+    for file in ["finding.json", "test.patch", "fix.patch"] {
+        fs::copy(format!("{path}/{file}"), copy.join(file)).unwrap();
+    }
+    let second = |code: i32| {
+        format!("[ -e \"$0.{code}\" ] && {{ echo off; exit {code}; }}; touch \"$0.{code}\"")
+    };
+    for (how, error) in [
+        (second(1), "off\n"),
+        (second(125), "off\n"),
+        (gone.0.into(), gone.1.trim_end()),
+    ] {
+        let output = run("log=", &how, &["check", image, copy.to_str().unwrap()]);
+        let text = String::from_utf8_lossy(&output.stdout);
+        let end = format!("the fix\n{error}\nExit code: 125\nCOULDNT_RUN\n");
+        assert!(text.ends_with(&end), "{how}\n{text}");
+        assert!(copy.join("fix.patch").exists(), "{how}");
+    }
 }
 
 #[test]

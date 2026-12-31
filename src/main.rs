@@ -6,7 +6,7 @@ use std::{env, path::Path, process::ExitCode};
 
 const USAGE: &str = "\
 swarm-review check IMAGE [FINDING]
-    Run the project's own tests in a container with no internet. With a finding, first check that it has the right format, and then also reproduce it. Deletes the fix if the test can't run with it.
+    Run the project's own tests in a container with no internet. With a finding, first check that it has the right format, and then also reproduce it. Deletes the fix if the test can't run with it, unless Docker failed.
 swarm-review reproduce IMAGE PATCH COMMAND FAILURE [FIX]
     Run one finding's test in a container with no internet, and say whether it fails as claimed.
     If it does, run it once more with the patch FIX, and say whether it passes.

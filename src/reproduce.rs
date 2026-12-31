@@ -18,6 +18,9 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 /// Only this much of the end of a test's output is kept.
 const KEPT: usize = 1_000_000;
 
+/// Docker's own code for most of its failures. `run` returns it for all of them, and never for a script's own code.
+const DOCKER_FAILED: i32 = 125;
+
 /// The reason can quote the finding, so it is kept on one line.
 pub fn refused(reason: &str) -> Box<dyn Error> {
     format!("REFUSED: {}", reason.replace(char::is_control, " ")).into()
@@ -32,7 +35,7 @@ pub fn check_patch(patch: &Path) -> Result<()> {
 
 /// The patch adds the test, `command` runs it, and `failure` is text its output must show, but the patch must not.
 /// If the test fails as claimed, it runs once more with the fix, if there is one, and must then pass.
-/// If it can't run with the fix, the answer is the same as without one.
+/// If it can't run with the fix, the answer is the same as without one, unless that is because Docker failed.
 pub fn reproduce(
     image: &str,
     patch: &Path,
@@ -64,7 +67,7 @@ pub fn reproduce(
 
     // Git's warnings are left out.
     let script =
-        r#"log=$(git apply - 2>&1) || { echo "$log"; exit 125; }; exec sh -c "$1" </dev/null 2>&1"#;
+        r#"log=$(git apply - 2>&1) || { echo "$log"; exit 126; }; exec sh -c "$1" </dev/null 2>&1"#;
     let (code, output) = run(image, memory, patch.clone(), script, command)?;
     heading("The finding's test", &test_name, code);
     io::stdout().write_all(&output)?;
@@ -86,6 +89,9 @@ pub fn reproduce(
     heading("The finding's test with the fix", &names, code);
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
+    if code == DOCKER_FAILED {
+        return Ok("COULDNT_RUN");
+    }
     if stopped(code) {
         println!("The test couldn't run with the fix, so the fix is left out.");
         return Ok(answer);
@@ -122,19 +128,19 @@ fn memory(labels: &Value) -> &str {
 }
 
 /// Printed outside the container's output, so it can't count as the failure text.
-/// After 125, 137 and 143 we don't know whether the patches were applied, so it doesn't say so.
+/// After these codes we don't know whether the patches were applied, so it doesn't say so.
 fn heading(part: &str, patches: &str, code: i32) {
-    if matches!(code, 125 | 137 | 143) {
+    if matches!(code, DOCKER_FAILED | 126 | 137 | 143) {
         println!("\n[swarm-review] {part}");
     } else {
         println!("\n[swarm-review] {part}, {patches} applied");
     }
 }
 
-/// 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.
+/// 126: the patch didn't apply. 126 and 127: no such command.
 /// 137: killed, by the time limit or for memory. 143: stopped from outside.
 pub fn stopped(code: i32) -> bool {
-    matches!(code, 125 | 126 | 127 | 137 | 143)
+    matches!(code, DOCKER_FAILED | 126 | 127 | 137 | 143)
 }
 
 pub fn contains(text: &[u8], part: &[u8]) -> bool {
@@ -161,7 +167,8 @@ fn labels(image: &str) -> Result<Value> {
 /// Run a shell script in a new container, with the patches as its input and `command` as `$1`.
 /// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
 /// That is why there is no --init.
-/// `docker run` ends with 1 if Docker is off, so a script that ends with 1 ends with 99 in the container.
+/// `docker run` ends with 1 if Docker is off, and with 125 if it fails in another way.
+/// So in the container, a script's own 1 becomes 99, and its own 125 becomes 126.
 pub fn run(
     image: &str,
     memory: &str,
@@ -171,10 +178,10 @@ pub fn run(
 ) -> Result<(i32, Vec<u8>)> {
     let limit = env::var("TIMEOUT").unwrap_or_default();
     let limit = if limit.is_empty() { "300" } else { &limit };
-    let outer = r#"sh -c "$1" sh "$2"; code=$?; [ $code = 1 ] && exit 99; exit $code"#;
+    let outer = r#"sh -c "$1" sh "$2"; code=$?; case $code in 1) exit 99 ;; 125) exit 126 ;; esac; exit $code"#;
     let (mut reader, writer) = io::pipe()?;
     // The command is dropped here, and its ends of the pipe with it, or the reading below would never end.
-    let mut docker = Command::new("docker")
+    let docker = Command::new("docker")
         .args([
             "run",
             "--rm",
@@ -200,7 +207,11 @@ pub fn run(
         .stdin(Stdio::piped())
         .stdout(writer.try_clone()?)
         .stderr(writer)
-        .spawn()?;
+        .spawn();
+    let mut docker = match docker {
+        Ok(docker) => docker,
+        Err(error) => return Ok((DOCKER_FAILED, format!("docker: {error}").into())),
+    };
     // On its own thread, because a long patch fills the pipe. It fails if the container ends early, which is fine.
     let mut input = docker.stdin.take().unwrap();
     thread::spawn(move || input.write_all(&patches));
@@ -219,7 +230,7 @@ pub fn run(
     }
     output.drain(..output.len().saturating_sub(KEPT));
     let code = match docker.wait()?.code() {
-        Some(1) => 125,
+        Some(1) => DOCKER_FAILED,
         Some(99) => 1,
         Some(code) => code,
         // Docker itself was killed.

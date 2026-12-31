@@ -154,9 +154,7 @@ fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -
         let script = r#"git apply - 2>/dev/null && cksum <"$1""#;
         let mut results = Vec::new();
         for patches in [[&fix[..], b"\n", &test], [&test, b"\n", &fix]] {
-            // 125 is Docker's own code for its failures.
-            let (code, output) = run(image, "1g", patches.concat(), script, path)
-                .unwrap_or_else(|error| (125, format!("docker: {error}").into()));
+            let (code, output) = run(image, "1g", patches.concat(), script, path)?;
             if stopped(code) {
                 eprintln!("{}", String::from_utf8_lossy(&output).trim_end());
                 return Ok(false);
