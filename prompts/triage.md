@@ -51,7 +51,7 @@ It checks the format. Then it runs the project's own tests, your test, and your 
 
 Once the runner has ended, the last line of `check.log` is its answer, and the lines above it say why:
 
-- `FAILS_AS_CLAIMED`, or with a fix, `FAILS_AS_CLAIMED, and passes with the fix`: if the log shows that your test failed because of the bug, you are done. Don't change the finding any more.
+- `FAILS_AS_CLAIMED`, or with a fix, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: if the log shows that your test failed because of the bug, you are done. Don't change the finding any more.
 - The project's own tests fail, which isn't about your finding: run it again once.
 - The commit isn't the one in the image: if `finding.json` doesn't have the commit from `task.json`, correct it, and run it again.
 - It does have that commit, the project's own tests fail again, or Docker doesn't work: don't try to repair it. Tell the operator, and stop.

@@ -95,9 +95,9 @@ pub fn reproduce(
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     Ok(match code {
-        0 => "FAILS_AS_CLAIMED, and passes with the fix",
-        _ if stopped(code) => "FAILS_AS_CLAIMED, but couldn't run with the fix",
-        _ => "FAILS_AS_CLAIMED, but doesn't pass with the fix",
+        0 => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
+        _ if stopped(code) => "FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX",
+        _ => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
     })
 }
 

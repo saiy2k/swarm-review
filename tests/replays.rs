@@ -120,7 +120,7 @@ fn findings_before_and_after_their_fix() {
         build(&before, project, text("commit"));
         build(&after, project, fix);
         let expected = if name == "embit-extra-space" {
-            "FAILS_AS_CLAIMED, and passes with the fix"
+            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
         } else {
             "FAILS_AS_CLAIMED"
         };
@@ -362,11 +362,11 @@ fn fixes() {
         ),
         (
             good.replace("split(\" \")", "split( )"),
-            "FAILS_AS_CLAIMED, but doesn't pass with the fix".into(),
+            "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX".into(),
         ),
         (
             good.clone(),
-            "FAILS_AS_CLAIMED, and passes with the fix".into(),
+            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX".into(),
         ),
     ] {
         write("fix.patch", &fix);
@@ -380,10 +380,7 @@ fn fixes() {
     let (command, failure) = (text("command"), text("failure"));
     let reproduce = || answer(&["reproduce", image, &patch, command, failure, &fix]);
     write("fix.patch", &good.replace("Jimmy", "Another"));
-    assert_eq!(
-        reproduce(),
-        "FAILS_AS_CLAIMED, but couldn't run with the fix"
-    );
+    assert_eq!(reproduce(), "FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX");
     write("fix.patch", "");
     assert_eq!(reproduce(), "REFUSED: the patch isn't a file, or is empty");
 
@@ -405,7 +402,7 @@ fn fixes() {
     let command = "pytest -q --no-cov add.py";
     assert_eq!(
         answer(&["reproduce", inline, &patch, command, "assert 3 == 4", &fix]),
-        "FAILS_AS_CLAIMED, but doesn't pass with the fix"
+        "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX"
     );
     json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
     write("finding.json", &json.to_string());
@@ -446,7 +443,7 @@ fn fixes() {
     write("fix.patch", &good.replace("src/", "copy/"));
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
-        "FAILS_AS_CLAIMED, and passes with the fix"
+        "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
     );
 }
 
@@ -515,7 +512,7 @@ fn steps_of_check() {
     for step in ["\nExit code: 1\n", "\nWith the fix:\n", "\nExit code: 0\n"] {
         rest = rest.split_once(step).unwrap().1;
     }
-    assert_eq!(rest, "FAILS_AS_CLAIMED, and passes with the fix\n");
+    assert_eq!(rest, "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n");
 
     // The finding's test doesn't fail as claimed, so it doesn't run with the fix.
     for (command, end) in [
@@ -554,7 +551,7 @@ fn empty_settings_count_as_not_set() {
     assert!(
         output
             .stdout
-            .ends_with(b"FAILS_AS_CLAIMED, and passes with the fix\n")
+            .ends_with(b"FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n")
     );
 }
 

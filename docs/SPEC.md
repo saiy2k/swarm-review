@@ -46,19 +46,19 @@ flowchart TD
 
     F -- "FOUND" --> D
     D -- "ACCEPTED" --> R
-    R -- "FAILS_AS_CLAIMED, and passes with the fix, if there is one" --> V
+    R -- "FAILS_AS_CLAIMED, or with a fix, FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX" --> V
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
     P -- "a finding, approved, and under the limits or about a security problem" --> T
-    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN" ---> C
+    T -- "COULDNT_RUN, or any answer with FAILS_AS_CLAIMED" ---> C
 
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
     S -- "the report is still open, and under the limits" --> C
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED" --> F
-    R -- "DOESNT_FAIL, COULDNT_RUN, or doesn't pass with the fix" --> F
+    R -- "DOESNT_FAIL, COULDNT_RUN, FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX or FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX" --> F
     F -- "TIMED_OUT with a finding not corrected, or the fifth one failed on our runner" --> E
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
@@ -67,7 +67,7 @@ flowchart TD
     P -- "no answer left, approved, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "DOESNT_FAIL" --> X
-    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN, for a security problem" ---> M2
+    T -- "COULDNT_RUN, or any answer with FAILS_AS_CLAIMED, for a security problem" ---> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
     classDef operator fill:#a5d8ff,stroke:#1971c2,color:#1f2328
@@ -82,7 +82,7 @@ flowchart TD
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
 | Format check | `ACCEPTED`, `REFUSED` |
-| Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN` |
+| Runner | `FAILS_AS_CLAIMED`, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -103,7 +103,9 @@ Format check:
 
 Runner:
 
-- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. If the finding has a fix and the test doesn't pass with it, the finding goes back to the finder.
+- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. The finding has no fix.
+- `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: the same, and the test passes with the finding's fix.
+- `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX` and `FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX`: the test shows the bug, but doesn't pass with the fix, or couldn't run with it. The finding goes back to the finder.
 - `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
 - `COULDNT_RUN`: the test was stopped, or failed in some other way, so it tells us nothing.
 
