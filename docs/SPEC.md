@@ -59,7 +59,7 @@ flowchart TD
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED" --> F
     R -- "DOESNT_FAIL, COULDNT_RUN, or doesn't pass with the fix" --> F
-    F -- "TIMED_OUT, with a finding not corrected" --> E
+    F -- "TIMED_OUT with a finding not corrected, or the fifth one failed on our runner" --> E
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
     E -- "after three failed tries, or if too few operators are left" --> P
@@ -135,7 +135,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
 - Until a finding passes the format check and the test, the finder sees every error at once and can correct it.
-- A finder has one day for a task. If their finding is sent back, they can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and the same finder or a different one can get that report again.
+- A finder has one day for a task, and our runner tests up to five findings from them in that time, the first one included. If their finding is sent back, they can correct it, or give another answer, until the task runs out of time or the fifth one fails. After that, it counts as a try. Running out of time without a finding doesn't, and the same finder or a different one can get that report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says.
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
