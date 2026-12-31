@@ -40,7 +40,7 @@ Wait for their reply, and keep to the way they choose. If they want neither, sto
 Give the operator the way for their system:
 
 - macOS, with [Homebrew](https://brew.sh): `brew install colima docker`, then `colima start --memory 4`. This is [Colima](https://github.com/abiosoft/colima), which is smaller than Docker Desktop.
-- Linux: `curl -fsSL https://get.docker.com -o get-docker.sh`, then `sudo sh get-docker.sh`. This is [Docker's own script](https://docs.docker.com/engine/install/), and they should read it first.
+- Linux: `curl -fsSL https://get.docker.com -o get-docker.sh`, then `sudo sh get-docker.sh`. This is [Docker's own script](https://docs.docker.com/engine/install/), and they should read it first. Then they follow [Docker's steps for after the install](https://docs.docker.com/engine/install/linux-postinstall/), so that Docker works without `sudo`.
 - Windows: [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
 
 ## Rules
