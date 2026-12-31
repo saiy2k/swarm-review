@@ -632,12 +632,13 @@ fn docker_stops() {
     for file in ["finding.json", "test.patch", "fix.patch"] {
         fs::copy(format!("{path}/{file}"), copy.join(file)).unwrap();
     }
-    let second = |code: i32| {
-        format!("[ -e \"$0.{code}\" ] && {{ echo off; exit {code}; }}; touch \"$0.{code}\"")
+    let second = |end: &str| {
+        format!("[ -e \"$0\"'.{end}' ] && {{ echo off; {end}; }}; touch \"$0\"'.{end}'")
     };
     for (how, error) in [
-        (second(1), "off\n"),
-        (second(125), "off\n"),
+        (second("exit 1"), "off\n"),
+        (second("exit 125"), "off\n"),
+        (second("kill -9 $$"), "off\n"),
         (gone.0.into(), gone.1.trim_end()),
     ] {
         let output = run("log=", &how, &["check", image, copy.to_str().unwrap()]);

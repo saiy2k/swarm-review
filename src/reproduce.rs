@@ -230,11 +230,10 @@ pub fn run(
     }
     output.drain(..output.len().saturating_sub(KEPT));
     let code = match docker.wait()?.code() {
-        Some(1) => DOCKER_FAILED,
+        // Without a code, the docker command itself was killed.
+        Some(1) | None => DOCKER_FAILED,
         Some(99) => 1,
         Some(code) => code,
-        // Docker itself was killed.
-        None => 137,
     };
     Ok((code, output))
 }
