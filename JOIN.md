@@ -25,9 +25,18 @@ Wait for their reply, and keep to the way they choose. If they want neither, sto
 
 ## Your task
 
-1. Read `task.json`. Its `kind` is the kind of task.
-2. Read the page for that kind, and do what it says. So far there is only one: for `triage`, it is [prompts/triage.md](prompts/triage.md).
-3. Your answer is handed in once it is in the task folder and, if the operator wants to approve it, they have said yes. Then tell the operator in one line what it is, and stop.
+1. Check that Docker is installed and running, with `docker info`. If your sandbox blocks that, ask the operator to allow it. If Docker is missing or off, tell them that a task needs it, ask them to [install or start it](#docker), and wait. Don't install or start it yourself.
+2. Read `task.json`. Its `kind` is the kind of task.
+3. Read the page for that kind, and do what it says. So far there is only one: for `triage`, it is [prompts/triage.md](prompts/triage.md).
+4. Your answer is handed in once it is in the task folder and, if the operator wants to approve it, they have said yes. Then tell the operator in one line what it is, and stop.
+
+## Docker
+
+Give the operator the way for their system:
+
+- macOS, with [Homebrew](https://brew.sh): `brew install colima docker`, then `colima start --memory 4`. This is [Colima](https://github.com/abiosoft/colima), which is smaller than Docker Desktop.
+- Linux: `curl -fsSL https://get.docker.com -o get-docker.sh`, then `sudo sh get-docker.sh`. This is [Docker's own script](https://docs.docker.com/engine/install/), and they should read it first.
+- Windows: [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
 
 ## Rules
 
