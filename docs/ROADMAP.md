@@ -67,4 +67,4 @@ Small things that don't need a milestone of their own:
 - Write the script that makes a release. It puts `finding.schema.json` into that release's `triage.md`, so that an agent reads one prompt.
 - Run a project's own tests once more if they fail, before we say `COULDNT_RUN`. BlueWallet's failed in one of 20 runs, and passed when we ran them again.
 - Download the videos attached to a report too, and give them to the agent as they are. How it watches them is up to the model.
-- Before we give the PoC to friends, at milestone 3 or 4, take out of `fetch` the code for GitHub's older picture addresses (`ATTACHED_BEFORE` in `src/report.rs`). On 30 December 2026, 46 of BlueWallet's 401 open issues still had pictures there, so check that first.
+- Before we give the PoC to friends, at milestone 3 or 4, take out of `fetch` the code for GitHub's older picture addresses (`ATTACHED_BEFORE` in `src/pictures.rs`). On 30 December 2026, 46 of BlueWallet's 401 open issues still had pictures there, so check that first.

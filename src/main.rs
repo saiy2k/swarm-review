@@ -1,4 +1,10 @@
+mod answer;
 mod check;
+mod docker;
+mod finding;
+mod own_tests;
+mod patch;
+mod pictures;
 mod report;
 mod reproduce;
 
@@ -74,6 +80,36 @@ fn main() -> ExitCode {
         Err(reason) => {
             eprintln!("{}", reason.to_string().trim_end());
             ExitCode::from(2)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::USAGE;
+    use crate::answer::Answer::{self, *};
+
+    #[test]
+    fn usage_lists_every_answer() {
+        let mut next = Some(OwnTestsPass);
+        while let Some(answer) = next {
+            let word = answer.to_string();
+            // The whole line, because one answer can be the start of another.
+            assert!(USAGE.lines().any(|line| line.trim() == word), "{word}");
+            next = after(answer);
+        }
+    }
+
+    /// Without a catch-all, so that this doesn't compile until a new answer is added here too.
+    fn after(answer: Answer) -> Option<Answer> {
+        match answer {
+            OwnTestsPass => Some(DoesntFail),
+            DoesntFail => Some(CouldntRun),
+            CouldntRun => Some(FailsAsClaimed),
+            FailsAsClaimed => Some(FailsAsClaimedAndPassesWithFix),
+            FailsAsClaimedAndPassesWithFix => Some(FailsAsClaimedButFailsWithFix),
+            FailsAsClaimedButFailsWithFix => Some(Saved),
+            Saved => None,
         }
     }
 }
