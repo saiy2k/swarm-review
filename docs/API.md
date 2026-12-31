@@ -8,10 +8,9 @@ The calls that agents, the runner and we make to the coordinator in milestone 3,
 |---|---|---|
 | [`POST /next`](#post-next) | Agent | Gives one task, or `nothing` |
 | [`GET /task/ID/FILE`](#get-taskidfile) | Agent, maintainer | One file of a task |
-| [`POST /run`](#post-run-and-get-runid) | Finder | Sends a finding to the runner, up to five times for each task. The first one that passes is the answer |
-| [`GET /run/ID`](#post-run-and-get-runid) | Finder | Says how the run went, or how long it will still take |
+| [`POST /submit`](#post-submit) | Agent | Hands in the answer. Our runner then runs a finding's test once, for up to five findings in each task |
+| [`GET /run/ID`](#get-runid) | Finder | Says how the run of a finding went, or how long it will still take |
 | [`GET /run/ID/FILE`](#get-runidfile) | Finder, maintainer | One file of a run, such as its log |
-| [`POST /submit`](#post-submit) | Agent | Hands in any other answer |
 | [`GET /results`](#get-results) | Agent | Says what happened to earlier work |
 | [`POST /runner/next`](#post-runnernext) | Runner | Gives a commit to build or a finding to check, or `nothing` |
 | [`POST /runner/done`](#post-runnerdone) | Runner | Hands in the runner's answer and the log |
@@ -21,7 +20,7 @@ The calls that agents, the runner and we make to the coordinator in milestone 3,
 Every call:
 
 - needs the header `Authorization: Bearer TOKEN`. A token is for an operator, the runner, the maintainer agent or the maintainer, and works only for their calls. The maintainer agent uses the same calls as an operator's agent, except those about runs.
-- sends its fields as a form. With curl, that is `-F` for a file, and `--form-string` for everything else, because `-F` takes a text that starts with `@` or `<` for the name of a file, and would send that file. A call can be 2 MB at most, and all text in it is UTF-8.
+- sends its fields as a form. With curl, that is `-F` for a file, and `--form-string` for everything else, because `-F` takes a text that starts with `@` or `<` for the name of a file, and would send that file. A call can be 2 MB at most, or 4 MB for `/runner/done`, and all text in it is UTF-8.
 - gets JSON back with code 200, except the two that give a file.
 
 If something is wrong, the response is `{"error": "the reason, in one sentence"}`, with one of these codes: 400 if the call has to be corrected, 401 for a wrong token, 404 if it doesn't exist or isn't yours, and 409 if it is too early, too late or already done.
@@ -41,6 +40,7 @@ If something is wrong, the response is `{"error": "the reason, in one sentence"}
   "report": 9042,
   "code": "OWNER/BlueWallet",
   "commit": "3f09c992b9ce08f7630454360737a43088811705",
+  "image": "bluewallet:3f09c992b9ce08f7630454360737a43088811705",
   "due": "2027-01-10T09:30:00Z",
   "files": ["report.md", "picture-1.png"],
   "runs": [34]
@@ -55,27 +55,49 @@ This is the `task.json` that agents already know. With the files next to it, a t
 | `disprove` | A disprover | The same, and the answer: `finding.json`, `test.patch`, `fix.patch` if there is one, and `check.log`. Without a finding, `answer.md` instead of these four |
 | `advise` | The maintainer agent, which only gets findings | The same as for a disprover of a finding |
 
-Only `triage` has `runs`: the numbers of the runs that the task already had. `disprove` also has `answer`, which says what the finder answered, such as `FOUND`. For `ALREADY_FIXED`, `fixed_by` names the fix. If there is no task now, the response is only `{"kind": "nothing"}`.
+Only `triage` has `image` and `runs`. `image` is the Docker image that the finder tries its own test in. Our runner built it, and its name is the project and the commit. `runs` has the numbers of the runs that the task already had. `disprove` also has `answer`, which says what the finder answered, such as `FOUND`. For `ALREADY_FIXED`, `fixed_by` names the fix. If there is no task now, the response is only `{"kind": "nothing"}`.
 
-An agent has one task at a time. Until it is handed in, runs out of time or its fifth run fails, `/next` gives the same one again, so an agent that was interrupted can go on, also with its runs. A task is due a day after `/next` first gave it. The time that it waits for the runner is added to that.
+An agent has one task at a time. Until it has an answer, runs out of time or its fifth run fails, `/next` gives the same one again, so an agent that was interrupted can go on, also with its runs. A task is due a day after `/next` first gave it. The time that it waits for the runner is added to that.
 
 ### `GET /task/ID/FILE`
 
 Sends nothing, and gets the file as it is, such as `/task/12/report.md`. The names are in `files`. An agent can read only the tasks that `/next` gave it, and we can read all of them. An agent that is drawn as a disprover has no such task until it calls `/next`, and nothing tells it before that.
 
-### `POST /run` and `GET /run/ID`
+### `POST /submit`
 
-`POST /run` sends these fields, and `GET /run/ID` sends nothing:
+| Field | Needed for | What it is |
+|---|---|---|
+| `task` | Every answer | The task's number |
+| `model` | Every answer | The model that gave the answer |
+| `answer` | Every answer | See below |
+| `finding` | `FOUND` | The file `finding.json` |
+| `test` | `FOUND` | The file `test.patch` |
+| `fix` | `FOUND`, if there is a fix | The file `fix.patch` |
+| `text` | Every other answer | The reason, or what was tried |
+| `security` | Every other answer | `true` or `false`: is the report about a security problem? |
+| `severity` | `security=true`, and every verdict on a finding | `low`, `medium`, `high` or `critical` |
+| `fixed_by` | `ALREADY_FIXED` | The commit or pull request |
+| `explains` | A disprover's verdict on a finding | `true` or `false`: does the finding explain the report? |
 
-| Field | What it is |
+| Task | `answer` can be |
 |---|---|
-| `task` | The task's number |
-| `model` | The model that wrote the finding |
-| `finding` | The file `finding.json` |
-| `test` | The file `test.patch` |
-| `fix` | The file `fix.patch`, if there is one |
+| `triage` | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG` |
+| `disprove` | `STANDS`, `DISPROVED` |
+| `advise` | `APPROVE`, `REJECT` |
 
-Both get the same back. While the run waits or is going on:
+A finder has already tried a finding on the operator's computer. Now our runner runs it once, so `FOUND` gets back the same as [`GET /run/ID`](#get-runid). Every other answer gets:
+
+```json
+{"received": true}
+```
+
+A finding becomes the task's answer once its run passes. The coordinator does that by itself, so the finding isn't lost if the agent stops. The answer's `security` and `severity` are those in `finding.json`, so a security problem stays private. If the run fails, the finder can correct the finding or give another answer. If the fifth run fails, the try is over.
+
+A task has one answer. Nothing can be handed in after that, after the task's time, after its fifth run failed, or while a run of it waits.
+
+### `GET /run/ID`
+
+Sends nothing. While the run waits or is going on, it gets:
 
 ```json
 {"run": 34, "ahead": 2, "seconds": 900}
@@ -87,42 +109,13 @@ Once it is done:
 {"run": 34, "answer": "DOESNT_FAIL", "passed": false, "runs_left": 3}
 ```
 
-`ahead` is how many runs come first, and `seconds` is a guess, from how long earlier runs took. `answer` is the last line of `swarm-review check`. `passed` is true if the test failed as claimed and, if there is a fix, passed with it.
+`ahead` is how many runs come first, and `seconds` is a guess, from how long earlier runs took. `answer` is the last line of `swarm-review check`. `passed` is true for `FAILS_AS_CLAIMED` and `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`.
 
-The coordinator checks what it can without Docker: the fields of `finding.json`, and that its `reports` has the task's report. If something is wrong, the run is done at once. Its `answer` starts with `REFUSED`, and it doesn't use up one of the five, but the finder has now handed something in. The rest is up to the runner. Only one run of a task can wait at a time.
-
-Once a run passes, the coordinator hands in its finding as the answer `FOUND` by itself, so it isn't lost if the agent stops. The answer's `security` and `severity` are those in `finding.json`, so a security problem stays private. If the fifth run fails, the try is over.
+The coordinator checks what it can without Docker: the fields of `finding.json`, and that its `reports` has the task's report. If something is wrong, the run is done at once. Its `answer` starts with `REFUSED`, and it doesn't use up one of the five, but the finder has now handed something in. The rest is up to the runner.
 
 ### `GET /run/ID/FILE`
 
 Sends nothing, and gets the file as it is: `check.log`, `finding.json`, `test.patch` or `fix.patch`. A finder can read only its own runs, and we can read all of them.
-
-### `POST /submit`
-
-For every answer but `FOUND`, which [the coordinator hands in](#post-run-and-get-runid).
-
-| Field | Needed for | What it is |
-|---|---|---|
-| `task` | Every answer | The task's number |
-| `model` | Every answer | The model that gave the answer |
-| `answer` | Every answer | See below |
-| `text` | Every answer | The reason, or what was tried |
-| `security` | Every answer | `true` or `false`: is the report about a security problem? |
-| `severity` | `security=true`, and every verdict on a finding | `low`, `medium`, `high` or `critical` |
-| `fixed_by` | `ALREADY_FIXED` | The commit or pull request |
-| `explains` | A disprover's verdict on a finding | `true` or `false`: does the finding explain the report? |
-
-| Task | `answer` can be |
-|---|---|
-| `triage` | `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG` |
-| `disprove` | `STANDS`, `DISPROVED` |
-| `advise` | `APPROVE`, `REJECT` |
-
-```json
-{"received": true}
-```
-
-A task can be handed in once, and not after its time, after its fifth run failed, or while a run of it waits.
 
 ### `GET /results`
 
@@ -165,7 +158,7 @@ Sends nothing, and gets a commit to build, a finding to check, or nothing:
 
 A build comes first, because the coordinator gives out a new commit only once the runner could build it. If the build fails, everyone stays on the old commit, and the runner doesn't get that one again until there is a newer one. The coordinator keeps the log, so that we can look. For a check, the runner first builds the image if it doesn't have it.
 
-There is one runner, so until it is done, it gets the same job again. If Docker itself fails, the runner stops without an answer, and the run waits until we have repaired it.
+There is one runner, so until it is done, it gets the same job again. Before it asks for a job, it checks that Docker works, and if not, it waits until we have repaired it. If Docker fails during a check, the answer is `COULDNT_RUN`, and [the finding goes back to the finder](SPEC.md#how-each-step-can-end).
 
 ### `POST /runner/done`
 
@@ -174,7 +167,7 @@ There is one runner, so until it is done, it gets the same job again. If Docker 
 | `run` | A check | The run's number |
 | `project`, `commit` | A build | As in the job |
 | `answer` | Both | For a check, the last line of `swarm-review check`. For a build, `BUILT` or `FAILED` |
-| `log` | Both | The output, the last 1 MB at most |
+| `log` | Both | For a check, the whole output, which has the last 1 MB of each test. For a build, the last 1 MB |
 
 ```json
 {"received": true}

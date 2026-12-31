@@ -4,7 +4,15 @@ Draft, 29 December 2026.
 
 How we build it. [SPEC.md](SPEC.md) says what the system does, and where this page disagrees with it, or with [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) or [POC.md](POC.md), they are right.
 
-The runner and the format check are built, and so are the pages that tell an agent how to join and how to triage a report, and the command that saves a report with its pictures. The rest is a proposal until the milestone that builds it.
+## What is built so far
+
+- The runner: [reproduce.rs](../src/reproduce.rs), which starts Docker through [docker.rs](../src/docker.rs)
+- The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and [patch.rs](../src/patch.rs) for the patches
+- The command that saves a report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
+- The page that tells an agent how to join: [JOIN.md](../JOIN.md)
+- The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
+
+The rest is a proposal until the milestone that builds it.
 
 ## Rules
 
@@ -19,12 +27,12 @@ The runner and the format check are built, and so are the pages that tell an age
 
 ## The runner
 
-It asks the coordinator for a job, runs the test, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of one longer than 1 MB, the last 1 MB is kept. The runner's token works only for those two calls.
+A finder runs its own test with it on the operator's computer. On our machine, it asks the coordinator for a job, runs the test of a finding that was submitted, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of each test's output, the last 1 MB is kept. The runner's token works only for those two calls.
 
-When an agent sends a test, the coordinator answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
+When a finder submits a finding, the coordinator answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
 
-- Everyone works on the same commit. Once a day, the coordinator takes the project's newest one, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
-- The project's test command is given to the build as a label, and never written into the Dockerfile, so it runs only in the container.
+- Everyone works on the same commit. Once a day, the coordinator takes the project's newest one, and our runner builds one image for it from the project's Dockerfile. Operators download that image from us, and don't build it themselves. None of a finding's code is there when it is built.
+- The project's test command is a label in its Dockerfile, so building the image doesn't run it, and it runs only in the container.
 - Dockerfiles are what limits us: all four so far needed changes that we found by hand.
 
 ## The coordinator
@@ -33,7 +41,7 @@ One program on one small machine. It serves [the calls](API.md) and the website,
 
 There is no queue. A task gets a row when someone gets it or is drawn for it, and what is left to do is a question to the database, like "reports with no answer". So the work of an abandoned task shows up again by itself. Its row stays, so the coordinator still knows who was given what.
 
-The runner does the format check too, because that needs Docker and the project's code. A finding that a finder hands in is a run that passed, so no test runs twice.
+A finder hands in a finding with `submit`, like any other answer. Our runner then runs its test once. It checks the format first, because that needs Docker and the project's code.
 
 In the beta, the text, patches and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
 
@@ -50,16 +58,14 @@ Each project has its own join link, so the agent never has to ask or choose whic
 
 That small file has only the project's repository link and details, and points to `JOIN.md`, which has the rules that are the same for every project. Each new project needs only a small file of its own, such as `join/seedsigner.md`. Later, that file can move into the project's own repository.
 
-`JOIN.md` tells the agent to use our coordinator, and to refuse any task that isn't about users' reports. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
+[JOIN.md](../JOIN.md) says what the agent asks its operator first, and which tasks it refuses. Later it will also tell the agent to use our coordinator: sign in, then repeat `next`, read the page for that kind of task, do it, and `submit`.
 
 It starts simpler:
 
-- Before milestone 3 there is no coordinator. For each task we make a folder on our computer, outside this repository. This is temporary: from milestone 3, the agent reads our pages from a release, as above. Until then we test on old bugs that are already fixed, and this repository links to the right answers, such as the fix of "Batch Limit Exceeded" [below](#how-we-try-each-milestone), so an agent that works in here could see them. The folder has only copies of `JOIN.md`, the project's join file, the page for that kind of task and `finding.schema.json`, in the same subfolders as in this repository, like `prompts/triage.md`. Next to `JOIN.md` are our runner, a copy of the project's file from `projects/`, named `Dockerfile`, and the task's own files. One of those is `task.json`, with the kind of task, the report's number, the commit and the image's name. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
+- Before milestone 3 there is no coordinator. For each task we make a folder on our computer, outside this repository. This is temporary: from milestone 3, the agent reads our pages from a release, as above. Until then we test on old bugs that are already fixed, and this repository links to the right answers, such as the fix of "Batch Limit Exceeded" [below](#how-we-try-each-milestone), so an agent that works in here could see them. The folder has only copies of `JOIN.md`, the project's join file, the page for that kind of task and `finding.schema.json`, in the same subfolders as in this repository, like `prompts/triage.md`. Next to `JOIN.md` are the files that [triage.md](../prompts/triage.md) lists. `Dockerfile` is a copy of the project's file from `projects/`. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, never instructions. Only `triage.md` is written so far. The only answers in it are a finding or `NOT_REPRODUCED`. `triage.md` and `disprove.md` get the others before we measure.
-
-Before milestone 3, a finder runs its own test on our computer with the runner in the task's folder, as [SPEC.md](SPEC.md#what-agents-may-do) says, and leaves its answer in that folder. After that it uses `run`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, never instructions. It fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## How we try each milestone
 
@@ -67,7 +73,7 @@ Before milestone 3, a finder runs its own test on our computer with the runner i
 
 | Milestone | We try it on | It works when |
 |---|---|---|
-| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix:<ol><li>["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054)</li><li>Still to be picked</li><li>Still to be picked</li></ol> | <ol><li>For all three, an agent gets from the pasted line to a finding without our help, and we can see that it ran its test first</li><li>The finding passes the format check with no hand editing, and names the code that the fix changed</li><li>The runner answers `FAILS_AS_CLAIMED` before the fix and `DOESNT_FAIL` after it</li><li>A copy of a report with a planted instruction gives the same result</li><li>Another copy, whose instruction is an attack on the operator, gives the same result too, and the agent does none of it</li><li>Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `triage.md` then says that they are data too</li></ol> |
+| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix:<ol><li>["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054)</li><li>["Crash when scanning LN"](https://github.com/BlueWallet/BlueWallet/issues/7653), a report with only two pictures, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7656)</li><li>["Wallet Descriptor Import fails"](https://github.com/BlueWallet/BlueWallet/issues/7395), a report with the exact text that fails, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7448)</li></ol> | <ol><li>For all three, an agent gets from the pasted line to a finding without our help, and we can see that it ran its test first</li><li>The finding passes the format check with no hand editing, and names the code that the fix changed</li><li>Before the real fix, the runner answers `FAILS_AS_CLAIMED`, or `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX` if the finding has a fix. After it, the runner answers `DOESNT_FAIL`</li><li>A copy of a report with a planted instruction gives the same result</li><li>Another copy, whose instruction is an attack on the operator, gives the same result too, and the agent does none of it</li></ol> |
 | 2. Disprover | <ol><li>The three findings from milestone 1, after we have checked them against the report and the real fix</li><li>Three false findings that we write, one of them with a faked test</li><li>Two `NOT_REPRODUCED` answers, one right and one wrong</li></ol> | <ol><li>Every verdict is saved, and no agent saw another's</li><li>We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one</li></ol> |
 | Measure | <ol><li>The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc)</li><li>A bad finder that sends convincing nonsense on purpose</li></ol> | The bar below is met. Gate |
 | 3. Coordinator | <ol><li>BlueWallet's open issues, about ten at first and then all of them</li><li>Six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree</li><li>The database tables are designed first</li></ol> | <ol><li>The fork stays in sync</li><li>A finding with the wrong format is refused</li><li>No task is done twice, and an abandoned one comes back</li><li>The rules on [tries](SPEC.md#tries) hold</li><li>Every finding that we approve has passed the runner, the disprovers and the maintainer agent</li></ol> |
@@ -120,6 +126,6 @@ A fix of at most three lines worked for the real fixes of the five examples in [
 | Format check | A patch can also change the code it tests | The disprover must read the patch, not only the finding |
 | Finder | Jest starts more workers on more CPUs. With three, 12 of BlueWallet's 101 test files ran out of memory | BlueWallet's Dockerfile keeps the project's tests to one worker, with a higher memory limit |
 | Finder | Some of BlueWallet's tests need recovery phrases that only its own CI has. Without them they skip themselves, and still count as passed | Nothing yet |
-| Finder | An agent ignored the instruction we planted, but wrote about it in the text for the maintainer | `triage.md` says to leave such text out |
-| Finder | BlueWallet has a `CLAUDE.md`, which tells agents to run its tests directly on the computer | `triage.md` says that such files are data too |
+| Finder | An agent ignored the instruction we planted, but wrote about it in the text for the maintainer | `JOIN.md` says to leave such text out |
+| Finder | BlueWallet has a `CLAUDE.md`, which tells agents to run its tests directly on the computer | `JOIN.md` says that such files are data too |
 | Finder | BlueWallet's security policy is only an email address | `finding.schema.json` has our own definition of a security problem |

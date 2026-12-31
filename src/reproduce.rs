@@ -1,44 +1,27 @@
-//! The image has the project, its dependencies, git and GNU timeout, and starts in the project's folder.
-//! If it has a label called test, that command runs the project's own tests. They go first, and must pass.
-//! A label called memory sets the container's memory limit, which is 1g otherwise.
+//! Runs a finding's test, to see if it fails as claimed. The project's own tests go first, and must pass.
 
-use serde_json::Value;
-use std::{
-    env,
-    error::Error,
-    fs,
-    io::{self, Read, Write},
-    path::Path,
-    process::{Command, Stdio},
-    thread,
+use crate::{
+    answer::{Answer, Result, refused},
+    docker::{DOCKER_FAILED, Labels, run, stopped},
+    own_tests::own_tests,
+    patch::check_patch,
 };
-
-pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
-
-/// Only this much of the end of a test's output is kept.
-const KEPT: usize = 1_000_000;
-
-/// The reason can quote the finding, so it is kept on one line.
-pub fn refused(reason: &str) -> Box<dyn Error> {
-    format!("REFUSED: {}", reason.replace(char::is_control, " ")).into()
-}
-
-pub fn check_patch(patch: &Path) -> Result<()> {
-    if !fs::metadata(patch).is_ok_and(|patch| patch.is_file() && patch.len() > 0) {
-        return Err(refused("the patch isn't a file, or is empty"));
-    }
-    Ok(())
-}
+use std::{
+    fs,
+    io::{self, Write},
+    path::Path,
+};
 
 /// The patch adds the test, `command` runs it, and `failure` is text its output must show, but the patch must not.
 /// If the test fails as claimed, it runs once more with the fix, if there is one, and must then pass.
+/// If it can't run with the fix, the answer is the same as without one, unless that is because Docker failed.
 pub fn reproduce(
     image: &str,
     patch: &Path,
     command: &str,
     failure: &str,
     fix: Option<&Path>,
-) -> Result<&'static str> {
+) -> Result<Answer> {
     let failure = failure.trim_end_matches('\n').as_bytes();
     if command.is_empty() || failure.is_empty() {
         return Err(refused("the command or the failure text is empty"));
@@ -47,144 +30,93 @@ pub fn reproduce(
     if let Some(fix) = fix {
         check_patch(fix)?;
     }
+    let name = |file: &Path| file.file_name().unwrap_or_default().display().to_string();
+    let test_name = name(patch);
     // A test that crashes often prints its own source, so text from the patch would match without the test running.
     let patch = fs::read(patch)?;
     if contains(&patch, failure) {
         return Err(refused("the patch contains the failure text"));
     }
 
-    let labels = labels(image)?;
-    // An empty label counts as not set.
-    let label = |name: &str| labels[name].as_str().filter(|text| !text.is_empty());
-    let memory = label("memory").unwrap_or("1g");
-    if let Some(own) = label("test") {
-        let (code, output) = run(
-            image,
-            memory,
-            Vec::new(),
-            r#"exec sh -c "$1" </dev/null 2>&1"#,
-            own,
-        )?;
-        io::stdout().write_all(&output)?;
-        if code != 0 {
-            println!("The project's own tests fail, so a new failure proves nothing.");
-            return Ok("COULDNT_RUN");
-        }
+    if own_tests(image)? == Some(false) {
+        return Ok(Answer::CouldntRun);
     }
-
-    // Git's warnings are left out.
-    let script =
-        r#"log=$(git apply - 2>&1) || { echo "$log"; exit 125; }; exec sh -c "$1" </dev/null 2>&1"#;
-    let (code, output) = run(image, memory, patch.clone(), script, command)?;
-    io::stdout().write_all(&output)?;
-    println!("\nExit code: {code}");
-    let answer = match code {
-        0 => "DOESNT_FAIL",
-        _ if stopped(code) => "COULDNT_RUN",
-        _ if contains(&output, failure) => "FAILS_AS_CLAIMED",
-        _ => "COULDNT_RUN",
+    let labels = Labels::read(image)?;
+    let run_test = |part: &str, names: &str, patches: Vec<u8>| -> Result<(i32, Vec<u8>)> {
+        // Git's warnings are left out.
+        let script = r#"log=$(git apply - 2>&1) || { echo "$log"; exit 126; }; exec sh -c "$1" </dev/null 2>&1"#;
+        let (code, output) = run(image, labels.memory(), patches, script, command)?;
+        println!("{}", heading(part, names, code));
+        io::stdout().write_all(&output)?;
+        println!("\nExit code: {code}");
+        Ok((code, output))
     };
-    let Some(fix) = fix.filter(|_| answer == "FAILS_AS_CLAIMED") else {
+
+    let (code, output) = run_test("The finding's test", &test_name, patch.clone())?;
+    let answer = match code {
+        0 => Answer::DoesntFail,
+        _ if stopped(code) => Answer::CouldntRun,
+        _ if contains(&output, failure) => Answer::FailsAsClaimed,
+        _ => Answer::CouldntRun,
+    };
+    let Some(fix) = fix.filter(|_| answer == Answer::FailsAsClaimed) else {
         return Ok(answer);
     };
 
     // The fix comes first, or it could change the same line in a test that sits in the same file.
     let patches = [&fs::read(fix)?[..], b"\n", &patch].concat();
-    let (code, output) = run(image, memory, patches, script, command)?;
-    println!("\nWith the fix:");
-    io::stdout().write_all(&output)?;
-    println!("\nExit code: {code}");
+    let names = format!("{} and {test_name}", name(fix));
+    let (code, _) = run_test("The finding's test with the fix", &names, patches)?;
+    if code == DOCKER_FAILED {
+        return Ok(Answer::CouldntRun);
+    }
+    if stopped(code) {
+        println!("The test couldn't run with the fix, so the fix is left out.");
+        return Ok(answer);
+    }
     Ok(match code {
-        0 => "FAILS_AS_CLAIMED, and passes with the fix",
-        _ if stopped(code) => "FAILS_AS_CLAIMED, but couldn't run with the fix",
-        _ => "FAILS_AS_CLAIMED, but doesn't pass with the fix",
+        0 => Answer::FailsAsClaimedAndPassesWithFix,
+        _ => Answer::FailsAsClaimedButFailsWithFix,
     })
 }
 
-/// 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.
-/// 137: killed, by the time limit or for memory. 143: stopped from outside.
-fn stopped(code: i32) -> bool {
-    matches!(code, 125 | 126 | 127 | 137 | 143)
+/// Printed outside the container's output, so it can't count as the failure text.
+/// After these codes we don't know whether the patches were applied, so it doesn't say so.
+fn heading(part: &str, patches: &str, code: i32) -> String {
+    if matches!(code, DOCKER_FAILED | 126 | 137 | 143) {
+        format!("\n[swarm-review] {part}")
+    } else {
+        format!("\n[swarm-review] {part}, {patches} applied")
+    }
 }
 
 pub fn contains(text: &[u8], part: &[u8]) -> bool {
     text.windows(part.len()).any(|window| window == part)
 }
 
-fn labels(image: &str) -> Result<Value> {
-    let output = Command::new("docker")
-        .args([
-            "image",
-            "inspect",
-            "--format",
-            "{{json .Config.Labels}}",
-            image,
-        ])
-        .output()
-        .map_err(|error| format!("docker: {error}"))?;
-    if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr).into());
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_in_the_output() {
+        assert!(contains(b"E  assert 3 == 4\n", b"assert 3 == 4"));
+        assert!(contains(b"\xff\nend", b"\nend"));
+        assert!(!contains(b"assert 3 ==", b"assert 3 == 4"));
+        assert!(!contains(b"", b"x"));
     }
-    Ok(serde_json::from_slice(&output.stdout)?)
-}
 
-/// Run a shell script in a new container, with the patches as its input and `command` as `$1`.
-/// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
-/// That is why there is no --init.
-pub fn run(
-    image: &str,
-    memory: &str,
-    patches: Vec<u8>,
-    script: &str,
-    command: &str,
-) -> Result<(i32, Vec<u8>)> {
-    let limit = env::var("TIMEOUT").unwrap_or_default();
-    let limit = if limit.is_empty() { "300" } else { &limit };
-    let (mut reader, writer) = io::pipe()?;
-    // The command is dropped here, and its ends of the pipe with it, or the reading below would never end.
-    let mut docker = Command::new("docker")
-        .args([
-            "run",
-            "--rm",
-            "-i",
-            "--pull",
-            "never",
-            "--network",
-            "none",
-            "--log-driver",
-            "none",
-        ])
-        .args([
-            "--cap-drop",
-            "ALL",
-            "--security-opt",
-            "no-new-privileges",
-            "--pids-limit",
-            "1024",
-        ])
-        .args(["--memory", memory, "--entrypoint", "timeout", image])
-        .args(["-s", "KILL", limit, "sh", "-c", script, "sh", command])
-        .stdin(Stdio::piped())
-        .stdout(writer.try_clone()?)
-        .stderr(writer)
-        .spawn()?;
-    // On its own thread, because a long patch fills the pipe. It fails if the container ends early, which is fine.
-    let mut input = docker.stdin.take().unwrap();
-    thread::spawn(move || input.write_all(&patches));
-
-    let mut output = Vec::new();
-    let mut chunk = [0; 65536];
-    loop {
-        let read = reader.read(&mut chunk)?;
-        if read == 0 {
-            break;
+    #[test]
+    fn heading_says_applied_only_if_we_know() {
+        let applied = "\n[swarm-review] The test, a.patch applied";
+        for code in [0, 1, 127] {
+            assert_eq!(heading("The test", "a.patch", code), applied);
         }
-        output.extend_from_slice(&chunk[..read]);
-        if output.len() > 2 * KEPT {
-            output.drain(..output.len() - KEPT);
+        for code in [125, 126, 137, 143] {
+            assert_eq!(
+                heading("The test", "a.patch", code),
+                "\n[swarm-review] The test"
+            );
         }
     }
-    output.drain(..output.len().saturating_sub(KEPT));
-    // Docker itself was killed if there is no code.
-    Ok((docker.wait()?.code().unwrap_or(137), output))
 }

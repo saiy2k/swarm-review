@@ -65,8 +65,8 @@ CREATE INDEX tasks_of_account ON tasks (account_id);
 -- Nobody checks the same answer twice. Someone who was drawn, but never asked for the task, can be drawn again.
 CREATE UNIQUE INDEX one_verdict ON tasks (checks, account_id) WHERE kind = 'disprove' AND given_at IS NOT NULL;
 
--- A finding that a finder sent to the runner. When a run passes, the coordinator adds its answer FOUND in the same transaction,
--- so the finding isn't lost if the agent stops.
+-- A finding that a finder submitted, and its one run on our runner. When it passes, the coordinator adds the answer FOUND
+-- in the same transaction, so the finding isn't lost if the agent stops.
 CREATE TABLE runs (
     id         INTEGER PRIMARY KEY,
     task_id    INTEGER NOT NULL REFERENCES tasks,
@@ -78,7 +78,7 @@ CREATE TABLE runs (
     started_at INTEGER,         -- stays empty if the coordinator refused it at once. That doesn't count towards the five
     done_at    INTEGER,
     answer     TEXT,            -- the last line of swarm-review check
-    log        TEXT,            -- the last 1 MB
+    log        TEXT,            -- all of it, with the last 1 MB of each test
     passed     INTEGER NOT NULL AS (answer IS NOT NULL
         AND answer IN ('FAILS_AS_CLAIMED', 'FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX')),
     security   INTEGER NOT NULL AS (iif(json_valid(finding), finding ->> 'security' IS 1, 0)),  -- as in the finding
