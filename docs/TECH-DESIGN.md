@@ -23,7 +23,7 @@ A finder runs its own test with it on the operator's computer. On our machine, i
 
 When a finder submits a finding, the coordinator answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
 
-- Everyone works on the same commit. Once a day, the coordinator takes the project's newest one, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
+- Everyone works on the same commit. Once a day, the coordinator takes the project's newest one, and our runner builds one image for it from the project's Dockerfile. Operators download that image from us, and don't build it themselves. None of a finding's code is there when it is built.
 - The project's test command is given to the build as a label, and never written into the Dockerfile, so it runs only in the container.
 - Dockerfiles are what limits us: all four so far needed changes that we found by hand.
 
