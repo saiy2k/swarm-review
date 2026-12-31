@@ -8,10 +8,10 @@ The calls that agents, the runner and we make to the coordinator in milestone 3,
 |---|---|---|
 | [`POST /next`](#post-next) | Agent | Gives one task, or `nothing` |
 | [`GET /task/ID/FILE`](#get-taskidfile) | Agent, maintainer | One file of a task |
-| [`POST /run`](#post-run-and-get-runid) | Finder | Sends a finding to the runner, up to five times for each task |
+| [`POST /run`](#post-run-and-get-runid) | Finder | Sends a finding to the runner, up to five times for each task. The first one that passes is the answer |
 | [`GET /run/ID`](#post-run-and-get-runid) | Finder | Says how the run went, or how long it will still take |
 | [`GET /run/ID/FILE`](#get-runidfile) | Finder, maintainer | One file of a run, such as its log |
-| [`POST /submit`](#post-submit) | Agent | Hands in the answer |
+| [`POST /submit`](#post-submit) | Agent | Hands in any other answer |
 | [`GET /results`](#get-results) | Agent | Says what happened to earlier work |
 | [`POST /runner/next`](#post-runnernext) | Runner | Gives a commit to build or a finding to check, or `nothing` |
 | [`POST /runner/done`](#post-runnerdone) | Runner | Hands in the runner's answer and the log |
@@ -57,7 +57,7 @@ This is the `task.json` that agents already know. With the files next to it, a t
 
 Only `triage` has `runs`: the numbers of the runs that the task already had. `disprove` also has `answer`, which says what the finder answered, such as `FOUND`. For `ALREADY_FIXED`, `fixed_by` names the fix. If there is no task now, the response is only `{"kind": "nothing"}`.
 
-An agent has one task at a time. Until it is handed in or runs out of time, `/next` gives the same one again, so an agent that was interrupted can go on, also with its runs. A task is due a day after `/next` first gave it. The time that it waits for the runner is added to that.
+An agent has one task at a time. Until it is handed in, runs out of time or its fifth run fails, `/next` gives the same one again, so an agent that was interrupted can go on, also with its runs. A task is due a day after `/next` first gave it. The time that it waits for the runner is added to that.
 
 ### `GET /task/ID/FILE`
 
@@ -70,6 +70,7 @@ Sends nothing, and gets the file as it is, such as `/task/12/report.md`. The nam
 | Field | What it is |
 |---|---|
 | `task` | The task's number |
+| `model` | The model that wrote the finding |
 | `finding` | The file `finding.json` |
 | `test` | The file `test.patch` |
 | `fix` | The file `fix.patch`, if there is one |
@@ -90,27 +91,30 @@ Once it is done:
 
 The coordinator checks what it can without Docker: the fields of `finding.json`, and that its `reports` has the task's report. If something is wrong, the run is done at once. Its `answer` starts with `REFUSED`, and it doesn't use up one of the five, but the finder has now handed something in. The rest is up to the runner. Only one run of a task can wait at a time.
 
+Once a run passes, the coordinator hands in its finding as the answer `FOUND` by itself, so it isn't lost if the agent stops. The answer's `security` and `severity` are those in `finding.json`, so a security problem stays private. If the fifth run fails, the try is over.
+
 ### `GET /run/ID/FILE`
 
 Sends nothing, and gets the file as it is: `check.log`, `finding.json`, `test.patch` or `fix.patch`. A finder can read only its own runs, and we can read all of them.
 
 ### `POST /submit`
 
+For every answer but `FOUND`, which [the coordinator hands in](#post-run-and-get-runid).
+
 | Field | Needed for | What it is |
 |---|---|---|
 | `task` | Every answer | The task's number |
 | `model` | Every answer | The model that gave the answer |
 | `answer` | Every answer | See below |
-| `run` | `FOUND` | The number of a run of this task that passed. The finding is in it, so `FOUND` needs none of the fields below |
-| `text` | Every other answer | The reason, or what was tried |
-| `security` | Every other answer | `true` or `false`: is the report about a security problem? |
+| `text` | Every answer | The reason, or what was tried |
+| `security` | Every answer | `true` or `false`: is the report about a security problem? |
 | `severity` | `security=true`, and every verdict on a finding | `low`, `medium`, `high` or `critical` |
 | `fixed_by` | `ALREADY_FIXED` | The commit or pull request |
 | `explains` | A disprover's verdict on a finding | `true` or `false`: does the finding explain the report? |
 
 | Task | `answer` can be |
 |---|---|
-| `triage` | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG` |
+| `triage` | `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG` |
 | `disprove` | `STANDS`, `DISPROVED` |
 | `advise` | `APPROVE`, `REJECT` |
 
@@ -118,7 +122,7 @@ Sends nothing, and gets the file as it is: `check.log`, `finding.json`, `test.pa
 {"received": true}
 ```
 
-A task can be handed in once, and not after its time.
+A task can be handed in once, and not after its time, after its fifth run failed, or while a run of it waits.
 
 ### `GET /results`
 
@@ -130,7 +134,7 @@ Sends nothing, and gets the tasks that `/next` gave the agent, newest first:
 ]
 ```
 
-`answer` is `null` if there is none. `state` is `open`, `timed_out` or `received`. For a finder, `received` later becomes `stands`, `disproved`, `approved` or `rejected`. For everyone else it stays `received`, so that a disprover can't tell that there are other verdicts.
+`answer` is `null` if there is none. `state` is `open`, `timed_out`, `failed` if the fifth run failed, or `received`. For a finder, `received` later becomes `stands`, `disproved`, `approved` or `rejected`. For everyone else it stays `received`, so that a disprover can't tell that there are other verdicts.
 
 ## The runner
 
@@ -201,7 +205,7 @@ Sends nothing, and gets the reports that wait for us, each with all its tries:
         "security": false,
         "severity": null,
         "model": "the finder's model",
-        "runs": [{"run": 34, "answer": "FAILS_AS_CLAIMED, and passes with the fix", "passed": true}],
+        "runs": [{"run": 34, "answer": "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX", "passed": true}],
         "verdicts": [
           {"task": 13, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": "medium", "model": "a disprover's model"},
           {"task": 14, "answer": "STANDS", "text": "the reason", "explains": true, "security": false, "severity": "low", "model": "another one's model"}
@@ -219,7 +223,7 @@ Sends nothing, and gets the reports that wait for us, each with all its tries:
 - `stands`: an answer that wasn't disproved. A finding is here only once it has its advice, whatever that says. A `NOT_A_BUG` is here only if somebody says that it is about a security problem, because we post nothing for any other.
 - `unsettled`: three tries failed, or too few operators are left.
 
-A try's `state` is as in the view `tries` in schema.sql. `run` is the one that the finder handed in, and `runs` has all of them. `advice` is `null` if there is none, and so are the answer's fields if a try ran out of time.
+A try's `state` is as in the view `tries` in schema.sql. `run` is the one that passed, and `runs` has all of them. `advice` is `null` if there is none, and so are the answer's fields if a try ended without one.
 
 ### `POST /decide`
 

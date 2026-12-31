@@ -1,5 +1,6 @@
 -- The design of the coordinator's database in milestone 3. No code uses it yet. API.md has the calls.
 -- Times are Unix seconds. 0 is no and 1 is yes.
+-- SQLite checks what REFERENCES says only on a connection that ran PRAGMA foreign_keys = ON, so each one runs it first.
 -- There is no queue: what is left to do is a question to these tables.
 
 CREATE TABLE projects (
@@ -50,9 +51,12 @@ CREATE TABLE tasks (
     account_id  INTEGER NOT NULL REFERENCES accounts,
     kind        TEXT NOT NULL CHECK (kind IN ('triage', 'disprove', 'advise')),
     commit_hash TEXT,                       -- triage only. The other two use the finder's
-    checks      INTEGER REFERENCES tasks,   -- the finder's task whose answer this one checks
+    checks      INTEGER,                    -- the finder's task whose answer this one checks, on the same report
     given_at    INTEGER,                    -- empty while a disprover is drawn, but hasn't asked for work yet. They can't see it
     due_at      INTEGER NOT NULL,           -- a day after it was drawn, and once it was given, a day after that. Waiting for the runner moves it
+    UNIQUE (id, kind),
+    UNIQUE (id, report_id),
+    FOREIGN KEY (checks, report_id) REFERENCES tasks (id, report_id),
     CHECK ((kind = 'triage') = (commit_hash IS NOT NULL)),
     CHECK ((kind = 'triage') = (checks IS NULL))
 ) STRICT;
@@ -61,42 +65,50 @@ CREATE INDEX tasks_of_account ON tasks (account_id);
 -- Nobody checks the same answer twice. Someone who was drawn, but never asked for the task, can be drawn again.
 CREATE UNIQUE INDEX one_verdict ON tasks (checks, account_id) WHERE kind = 'disprove' AND given_at IS NOT NULL;
 
--- A finding that a finder sent to the runner. The one it hands in is a run that passed.
+-- A finding that a finder sent to the runner. When a run passes, the coordinator adds its answer FOUND in the same transaction,
+-- so the finding isn't lost if the agent stops.
 CREATE TABLE runs (
     id         INTEGER PRIMARY KEY,
     task_id    INTEGER NOT NULL REFERENCES tasks,
     finding    TEXT NOT NULL,   -- finding.json
     test_patch TEXT NOT NULL,
     fix_patch  TEXT,
+    model      TEXT NOT NULL,   -- goes into the answer
     asked_at   INTEGER NOT NULL,
     started_at INTEGER,         -- stays empty if the coordinator refused it at once. That doesn't count towards the five
     done_at    INTEGER,
     answer     TEXT,            -- the last line of swarm-review check
     log        TEXT,            -- the last 1 MB
     passed     INTEGER NOT NULL AS (answer IS NOT NULL
-        AND answer IN ('FAILS_AS_CLAIMED', 'FAILS_AS_CLAIMED, and passes with the fix')),
-    UNIQUE (id, task_id),
+        AND answer IN ('FAILS_AS_CLAIMED', 'FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX')),
+    security   INTEGER NOT NULL AS (iif(json_valid(finding), finding ->> 'security' IS 1, 0)),  -- as in the finding
+    UNIQUE (id, task_id, passed, security),
     CHECK ((done_at IS NULL) = (answer IS NULL))
 ) STRICT;
 CREATE INDEX runs_of_task ON runs (task_id);
 CREATE UNIQUE INDEX one_run_at_a_time ON runs (task_id) WHERE done_at IS NULL;
 
--- What came back for a task. A task without one is still open, or ran out of time.
+-- What came back for a task. A task without one is still open, ran out of time, or had five runs that failed.
 CREATE TABLE answers (
-    task_id      INTEGER PRIMARY KEY REFERENCES tasks,
-    answer       TEXT NOT NULL CHECK (answer IN (
-        'FOUND', 'ALREADY_FIXED', 'WORKS_AS_INTENDED', 'NOT_REPRODUCED', 'NOT_A_BUG',   -- triage
-        'STANDS', 'DISPROVED',                                                          -- disprove
-        'APPROVE', 'REJECT')),                                                          -- advise
+    task_id      INTEGER PRIMARY KEY,
+    kind         TEXT NOT NULL, -- the task's
+    answer       TEXT NOT NULL,
     run_id       INTEGER,       -- the finding: a run of this task that passed
+    run_passed   INTEGER NOT NULL AS (1),
     text         TEXT,          -- the reason, or what was tried. A finding has its own
     fixed_by     TEXT,          -- the commit or pull request
     explains     INTEGER CHECK (explains IN (0, 1)),    -- a disprover: does the finding explain the report?
-    security     INTEGER NOT NULL CHECK (security IN (0, 1)),
+    security     INTEGER NOT NULL CHECK (security IN (0, 1)),   -- for a finding, what the finding says
     severity     TEXT CHECK (severity IN ('low', 'medium', 'high', 'critical')),
     model        TEXT NOT NULL,
     submitted_at INTEGER NOT NULL,
-    FOREIGN KEY (run_id, task_id) REFERENCES runs (id, task_id),
+    FOREIGN KEY (task_id, kind) REFERENCES tasks (id, kind),
+    FOREIGN KEY (run_id, task_id, run_passed, security) REFERENCES runs (id, task_id, passed, security),
+    CHECK (CASE kind
+        WHEN 'triage' THEN answer IN ('FOUND', 'ALREADY_FIXED', 'WORKS_AS_INTENDED', 'NOT_REPRODUCED', 'NOT_A_BUG')
+        WHEN 'disprove' THEN answer IN ('STANDS', 'DISPROVED')
+        ELSE answer IN ('APPROVE', 'REJECT')
+    END),
     CHECK ((answer = 'FOUND') = (run_id IS NOT NULL)),
     CHECK ((answer = 'FOUND') = (text IS NULL)),
     CHECK ((answer = 'ALREADY_FIXED') = (fixed_by IS NOT NULL)),
@@ -106,12 +118,13 @@ CREATE TABLE answers (
 -- What we decided, as the maintainer. It is final: a report with a row here is given to nobody. Only a new round can follow.
 CREATE TABLE decisions (
     report_id  INTEGER PRIMARY KEY REFERENCES reports,
-    task_id    INTEGER REFERENCES tasks,    -- the finder's task. Empty if no answer is left
+    task_id    INTEGER,         -- the finder's task, on this report. Empty if no answer is left
     decision   TEXT NOT NULL CHECK (decision IN (
         'APPROVED',     -- we can post the answer, or what was tried if none is left
         'REJECTED')),   -- we post nothing
     reason     TEXT NOT NULL,
-    decided_at INTEGER NOT NULL
+    decided_at INTEGER NOT NULL,
+    FOREIGN KEY (task_id, report_id) REFERENCES tasks (id, report_id)
 ) STRICT;
 
 -- Where each try is, whatever we decided. The rules on tries in docs/SPEC.md are here and nowhere else.
@@ -119,8 +132,9 @@ CREATE VIEW tries AS
 SELECT task.id AS task_id, task.report_id,
     CASE
         WHEN answer.task_id IS NULL THEN CASE
-            WHEN task.due_at > unixepoch() THEN 'FINDING'
             WHEN EXISTS (SELECT 1 FROM runs WHERE task_id = task.id AND done_at IS NULL) THEN 'FINDING'
+            WHEN 5 <= (SELECT count(*) FROM runs WHERE task_id = task.id AND started_at IS NOT NULL) THEN 'FAILED'
+            WHEN task.due_at > unixepoch() THEN 'FINDING'
             WHEN EXISTS (SELECT 1 FROM runs WHERE task_id = task.id) THEN 'FAILED'
             ELSE 'ABANDONED'    -- doesn't count as a try
         END
