@@ -45,7 +45,7 @@ flowchart TD
     X(["Closed"])
 
     F -- "FOUND" --> D
-    D -- "ACCEPTED" --> R
+    D -- "right format" --> R
     R -- "FAILS_AS_CLAIMED, or with a fix, FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX" --> V
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
@@ -81,7 +81,7 @@ flowchart TD
 | Step | How it can end |
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
-| Format check | `ACCEPTED`, `REFUSED` |
+| Format check | `REFUSED`, or it goes on to the runner |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -97,7 +97,6 @@ Finder:
 
 Format check:
 
-- `ACCEPTED`: the finding has the right format, so its test can run.
 - `REFUSED`: the finding has the wrong format, and goes back to the finder.
 
 Runner: the help text in [main.rs](../src/main.rs) lists its answers, and [reproduce.rs](../src/reproduce.rs) says when it gives each one.
