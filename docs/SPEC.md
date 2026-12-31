@@ -122,7 +122,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
-- Until a finding passes the format check and the test, the finder sees every error at once and can correct it.
+- Until a finding passes the format check and the test, the finder sees one error at a time, and can correct it.
 - A finder has one day for a task, and our runner tests up to five findings from them in that time, the first one included. If their finding is sent back, they can correct it, or give another answer, until the task runs out of time or the fifth one fails. After that, it counts as a try. Running out of time without a finding doesn't, and the same finder or a different one can get that report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says.
