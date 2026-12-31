@@ -25,3 +25,5 @@ If you are Claude, run the [second-opinion](.agents/skills/second-opinion/SKILL.
 Write the least that does the job. Leave out any file, option or check that the change works without.
 
 If a fix needs another layer of bookkeeping, make the design simpler instead. If a change grows well past what was asked, stop and say so before you go on.
+
+Once something in a design document (the spec, the technical design, the roadmap and any other) is built, as code or as a page like `JOIN.md`, remove it there. Keep the reasons, and what isn't built yet.
