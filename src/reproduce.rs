@@ -48,6 +48,8 @@ pub fn reproduce(
     if let Some(fix) = fix {
         check_patch(fix)?;
     }
+    let name = |file: &Path| file.file_name().unwrap_or_default().display().to_string();
+    let test_name = name(patch);
     // A test that crashes often prints its own source, so text from the patch would match without the test running.
     let patch = fs::read(patch)?;
     if contains(&patch, failure) {
@@ -66,6 +68,7 @@ pub fn reproduce(
             r#"exec sh -c "$1" </dev/null 2>&1"#,
             own,
         )?;
+        println!("== The project's own tests ==");
         io::stdout().write_all(&output)?;
         if code != 0 {
             println!("The project's own tests fail, so a new failure proves nothing.");
@@ -77,6 +80,7 @@ pub fn reproduce(
     let script =
         r#"log=$(git apply - 2>&1) || { echo "$log"; exit 125; }; exec sh -c "$1" </dev/null 2>&1"#;
     let (code, output) = run(image, memory, patch.clone(), script, command)?;
+    heading("The finding's test", &test_name, code);
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     let answer = match code {
@@ -92,7 +96,8 @@ pub fn reproduce(
     // The fix comes first, or it could change the same line in a test that sits in the same file.
     let patches = [&fs::read(fix)?[..], b"\n", &patch].concat();
     let (code, output) = run(image, memory, patches, script, command)?;
-    println!("\nWith the fix:");
+    let names = format!("{} and {test_name}", name(fix));
+    heading("The finding's test with the fix", &names, code);
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     if stopped(code) {
@@ -103,6 +108,16 @@ pub fn reproduce(
         0 => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
         _ => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
     })
+}
+
+/// Printed outside the container's output, so it can't count as the failure text.
+/// After 125, 137 and 143 we don't know whether the patches were applied, so it doesn't say so.
+fn heading(part: &str, patches: &str, code: i32) {
+    if matches!(code, 125 | 137 | 143) {
+        println!("\n== {part} ==");
+    } else {
+        println!("\n== {part}, {patches} applied ==");
+    }
 }
 
 /// 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.

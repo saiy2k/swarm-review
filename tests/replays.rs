@@ -497,7 +497,7 @@ fn own_tests_that_fail() {
         "LABEL test=false",
     );
     // Nothing about the finding's test, because it doesn't run.
-    let text = "The project's own tests fail, so a new failure proves nothing.\nCOULDNT_RUN\n";
+    let text = "== The project's own tests ==\nThe project's own tests fail, so a new failure proves nothing.\nCOULDNT_RUN\n";
     assert_eq!(
         swarm_review(&["check", "own-tests-fail", "findings/embit-extra-space"]),
         (Some(0), text.into())
@@ -524,8 +524,14 @@ fn steps_of_check() {
 
     let (code, text) = check(&json);
     assert_eq!(code, Some(0));
-    let mut rest = text.strip_prefix("own tests\n").unwrap();
-    for step in ["\nExit code: 1\n", "\nWith the fix:\n", "\nExit code: 0\n"] {
+    let own = "== The project's own tests ==\nown tests\n\n";
+    let applied = "== The finding's test, test.patch applied ==\n";
+    let mut rest = text.strip_prefix(&format!("{own}{applied}")).unwrap();
+    for step in [
+        "\nExit code: 1\n",
+        "\n== The finding's test with the fix, fix.patch and test.patch applied ==\n",
+        "\nExit code: 0\n",
+    ] {
         rest = rest.split_once(step).unwrap().1;
     }
     assert_eq!(rest, "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n");
@@ -536,8 +542,20 @@ fn steps_of_check() {
         ("exit 3", "Exit code: 3\nCOULDNT_RUN\n"),
     ] {
         json["command"] = json!(command);
-        assert_eq!(check(&json), (Some(0), format!("own tests\n\n{end}")));
+        assert_eq!(check(&json), (Some(0), format!("{own}{applied}\n{end}")));
     }
+
+    // A heading of ours isn't the test's output.
+    let patch = format!("findings/{name}/test.patch");
+    let (_, text) = swarm_review(&["reproduce", "steps", &patch, "exit 1", "applied"]);
+    assert!(text.contains(applied) && text.ends_with("\nCOULDNT_RUN\n"));
+
+    // The patch doesn't apply, so the heading doesn't say that it did.
+    let broken = folder.join("broken.patch");
+    fs::write(&broken, "not a patch\n").unwrap();
+    let broken = broken.to_str().unwrap();
+    let (_, text) = swarm_review(&["reproduce", "steps", broken, "true", "failure"]);
+    assert!(text.contains("== The finding's test ==\n") && !text.contains("applied"));
 
     // The format is wrong, so no test runs.
     json["commit"] = json!("0".repeat(40));
@@ -545,7 +563,6 @@ fn steps_of_check() {
     assert_eq!(check(&json), (Some(2), text.into()));
 
     // Docker fails, because there is no such image.
-    let patch = format!("findings/{name}/test.patch");
     let (code, _) = swarm_review(&["reproduce", "no-such-image", &patch, "true", "failure"]);
     assert_eq!(code, Some(2));
 }
