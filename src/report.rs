@@ -1,7 +1,7 @@
 //! Saves a user's report from GitHub as report.md, with its pictures next to it, for a finder that can't open links.
 //! Strangers wrote all of it.
 
-use crate::reproduce::{Result, refused};
+use crate::reproduce::{Answer, Result, refused};
 use regex::Regex;
 use serde_json::Value;
 use std::{
@@ -24,7 +24,7 @@ const QUERY: &str = "query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) { issue(number: $number) { title body } }
 }";
 
-pub fn fetch(repository: &str, issue: &str, folder: &Path) -> Result<&'static str> {
+pub fn fetch(repository: &str, issue: &str, folder: &Path) -> Result<Answer> {
     let (owner, name) = repository
         .split_once('/')
         .ok_or_else(|| refused("the repository isn't OWNER/NAME"))?;
@@ -53,7 +53,7 @@ pub fn fetch(repository: &str, issue: &str, folder: &Path) -> Result<&'static st
     fs::create_dir(folder).map_err(|error| refused(&format!("{}: {error}", folder.display())))?;
     let text = save_pictures(text, folder, download)?;
     fs::write(folder.join("report.md"), format!("# {title}\n\n{text}\n"))?;
-    Ok("SAVED")
+    Ok(Answer::Saved)
 }
 
 /// Save the pictures, and put each one's file name where its address was. If there is none, say why after the address.
