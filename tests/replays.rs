@@ -583,7 +583,7 @@ fn steps_of_check() {
     assert_eq!(code, Some(2));
 }
 
-/// Docker stops in the middle of the format check. That says nothing about the finding, so it isn't refused.
+/// Docker stops in the middle of `check`. That says nothing about the finding or its fix.
 #[test]
 fn docker_stops() {
     let name = "embit-extra-space";
@@ -600,6 +600,18 @@ fn docker_stops() {
         "chmod -x \"$0\"",
         "docker: Permission denied (os error 13)\n",
     );
+    let run = |step: &str, how: &str, args: &[&str]| {
+        fs::set_permissions(&docker, Permissions::from_mode(0o755)).unwrap();
+        Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+            .env("REAL_PATH", env::var("PATH").unwrap())
+            .env("PATH", &folder.0)
+            .env("STOPS_AT", step)
+            .env("HOW", how)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let path = format!("findings/{name}");
     for (step, (how, error)) in [
         ("rev-parse", off),
         ("cat-file", off),
@@ -609,18 +621,22 @@ fn docker_stops() {
         ("cat-file", gone),
         ("--numstat", gone),
     ] {
-        fs::set_permissions(&docker, Permissions::from_mode(0o755)).unwrap();
-        let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
-            .env("REAL_PATH", env::var("PATH").unwrap())
-            .env("PATH", &folder.0)
-            .env("STOPS_AT", step)
-            .env("HOW", how)
-            .args(["check", image, &format!("findings/{name}")])
-            .output()
-            .unwrap();
+        let output = run(step, how, &["check", image, &path]);
         assert_eq!(String::from_utf8_lossy(&output.stderr), error, "{step}");
         assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
     }
+
+    // The finding's test runs, and Docker is off when it should run with the fix.
+    let second = "[ -e \"$0.ran\" ] && { echo off; exit 1; }; touch \"$0.ran\"";
+    let json = finding(name);
+    let text = |field: &str| json[field].as_str().unwrap();
+    let (patch, fix) = (format!("{path}/test.patch"), format!("{path}/fix.patch"));
+    let (command, failure) = (text("command"), text("failure"));
+    let args = ["reproduce", image, &patch, command, failure, &fix];
+    let output = run("git apply", second, &args);
+    let left_out = "[swarm-review] The finding's test with the fix\noff\n\nExit code: 125\nThe test couldn't run with the fix, so the fix is left out.\nFAILS_AS_CLAIMED\n";
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.ends_with(left_out), "{text}");
 }
 
 #[test]

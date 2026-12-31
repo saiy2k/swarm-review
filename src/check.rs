@@ -1,7 +1,9 @@
 //! A finding is a folder with finding.json, test.patch and sometimes fix.patch.
 //! finding.schema.json describes finding.json, and the check uses it.
 
-use crate::reproduce::{Result, check_patch, contains, own_tests, refused, reproduce, run};
+use crate::reproduce::{
+    Result, check_patch, contains, own_tests, refused, reproduce, run, stopped,
+};
 use serde_json::{Map, Value};
 use std::{
     fs::{self, File},
@@ -149,13 +151,13 @@ fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -
         }
         // Git looks for the lines around a change, so in one file the fix could move the test, or the test the fix.
         let (fix, test) = (fs::read(fix)?, fs::read(test)?);
-        let script = format!(r#"git apply - 2>/dev/null && cksum <"$1" || exit {GIT_FAILED}"#);
+        let script = r#"git apply - 2>/dev/null && cksum <"$1""#;
         let mut results = Vec::new();
         for patches in [[&fix[..], b"\n", &test], [&test, b"\n", &fix]] {
             // 125 is Docker's own code for its failures.
-            let (code, output) = run(image, "1g", patches.concat(), &script, path)
+            let (code, output) = run(image, "1g", patches.concat(), script, path)
                 .unwrap_or_else(|error| (125, format!("docker: {error}").into()));
-            if !matches!(code, 0 | GIT_FAILED) {
+            if stopped(code) {
                 eprintln!("{}", String::from_utf8_lossy(&output).trim_end());
                 return Ok(false);
             }

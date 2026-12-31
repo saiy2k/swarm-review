@@ -133,7 +133,7 @@ fn heading(part: &str, patches: &str, code: i32) {
 
 /// 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.
 /// 137: killed, by the time limit or for memory. 143: stopped from outside.
-fn stopped(code: i32) -> bool {
+pub fn stopped(code: i32) -> bool {
     matches!(code, 125 | 126 | 127 | 137 | 143)
 }
 
@@ -161,6 +161,7 @@ fn labels(image: &str) -> Result<Value> {
 /// Run a shell script in a new container, with the patches as its input and `command` as `$1`.
 /// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
 /// That is why there is no --init.
+/// `docker run` ends with 1 if Docker is off, so a script that ends with 1 ends with 99 in the container.
 pub fn run(
     image: &str,
     memory: &str,
@@ -170,6 +171,7 @@ pub fn run(
 ) -> Result<(i32, Vec<u8>)> {
     let limit = env::var("TIMEOUT").unwrap_or_default();
     let limit = if limit.is_empty() { "300" } else { &limit };
+    let outer = r#"sh -c "$1" sh "$2"; code=$?; [ $code = 1 ] && exit 99; exit $code"#;
     let (mut reader, writer) = io::pipe()?;
     // The command is dropped here, and its ends of the pipe with it, or the reading below would never end.
     let mut docker = Command::new("docker")
@@ -193,7 +195,8 @@ pub fn run(
             "1024",
         ])
         .args(["--memory", memory, "--entrypoint", "timeout", image])
-        .args(["-s", "KILL", limit, "sh", "-c", script, "sh", command])
+        .args(["-s", "KILL", limit])
+        .args(["sh", "-c", outer, "sh", script, command])
         .stdin(Stdio::piped())
         .stdout(writer.try_clone()?)
         .stderr(writer)
@@ -215,6 +218,12 @@ pub fn run(
         }
     }
     output.drain(..output.len().saturating_sub(KEPT));
-    // Docker itself was killed if there is no code.
-    Ok((docker.wait()?.code().unwrap_or(137), output))
+    let code = match docker.wait()?.code() {
+        Some(1) => 125,
+        Some(99) => 1,
+        Some(code) => code,
+        // Docker itself was killed.
+        None => 137,
+    };
+    Ok((code, output))
 }
