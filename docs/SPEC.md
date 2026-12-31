@@ -82,7 +82,7 @@ flowchart TD
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
 | Format check | `ACCEPTED`, `REFUSED` |
-| Runner | `OWN_TESTS_PASS`, `FAILS_AS_CLAIMED`, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`, `DOESNT_FAIL`, `COULDNT_RUN` |
+| Runner | `FAILS_AS_CLAIMED`, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -103,7 +103,6 @@ Format check:
 
 Runner:
 
-- `OWN_TESTS_PASS`: the project's own tests pass, so the finder can start.
 - `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. The finding has no fix, or the test couldn't run with it. Then the runner deletes the fix, and the finding goes on without one.
 - `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: the same, and the test passes with the finding's fix.
 - `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`: the test shows the bug, but also fails with the fix. The finding goes back to the finder.
