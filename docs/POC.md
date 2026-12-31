@@ -74,8 +74,6 @@ This step isn't fixed yet. What we learn in the beta will shape it.
 ## Still to decide
 
 - How to judge the first reports if the real maintainers don't reply (before we send them)
-- Whether another agent tries a report after we reject an answer to it (before milestone 3)
-- Whether an agent should stop at a report that tells it to attack the operator, and tell us. Until then it ignores the instruction and carries on (before milestone 3)
 - How an operator's computer gets our runner, and whether the tests there need a stronger sandbox (before milestone 4)
 - Where to run the coordinator (before milestone 4)
 - How to keep people we don't know out until we open to everyone. `JOIN.md` is public, and anyone can sign in with GitHub (before milestone 4)

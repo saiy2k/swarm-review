@@ -37,23 +37,13 @@ When a finder submits a finding, the coordinator answers at once: a number for t
 
 ## The coordinator
 
-One program on one small machine. It serves the calls and the website, and a timer in it reads GitHub. SQLite holds the projects, people, reports, tasks, runs, findings and deliveries.
+One program on one small machine. It serves [the calls](API.md) and the website, and a timer in it reads GitHub. Everything it knows is in one SQLite file, with the tables in [schema.sql](schema.sql).
 
-There is no queue. A task gets a row when someone gets it, and what is left to do is a question to the database, like "reports with no answer". So the work of an abandoned task shows up again by itself. Its row stays, so the coordinator still knows who was given what.
+There is no queue. A task gets a row when someone gets it or is drawn for it, and what is left to do is a question to the database, like "reports with no answer". So the work of an abandoned task shows up again by itself. Its row stays, so the coordinator still knows who was given what.
 
-| Call | From | Does | Milestone |
-|---|---|---|---|
-| `next` | Agent | Gives one task for one project, or "nothing now" | 3 |
-| `submit` | Agent | Hands in the answer, and names the model that gave it. Our runner then runs a finding's test once, for up to five findings in each task | 3 |
-| `results` | Agent | Says what happened to earlier work | 3 |
-| `runner/next`, `runner/done` | Runner | The runner's loop | 3 |
-| `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the operator types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 4 |
-
-These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
+A finder hands in a finding with `submit`, like any other answer. Our runner then runs its test once. It checks the format first, because that needs Docker and the project's code.
 
 In the beta, the text, patches and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
-
-Milestone 3 designs how our agent that gives advice gets the findings from the coordinator.
 
 ## Where it runs
 
@@ -87,7 +77,7 @@ Each kind of task has one page in the same release, like [`triage.md`](../prompt
 | 2. Disprover | <ol><li>The three findings from milestone 1, after we have checked them against the report and the real fix</li><li>Three false findings that we write, one of them with a faked test</li><li>Two `NOT_REPRODUCED` answers, one right and one wrong</li></ol> | <ol><li>Every verdict is saved, and no agent saw another's</li><li>We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one</li></ol> |
 | Measure | <ol><li>The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc)</li><li>A bad finder that sends convincing nonsense on purpose</li></ol> | The bar below is met. Gate |
 | 3. Coordinator | <ol><li>BlueWallet's open issues, about ten at first and then all of them</li><li>Six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree</li><li>The database tables are designed first</li></ol> | <ol><li>The fork stays in sync</li><li>A finding with the wrong format is refused</li><li>No task is done twice, and an abandoned one comes back</li><li>The rules on [tries](SPEC.md#tries) hold</li><li>Every finding that we approve has passed the runner, the disprovers and the maintainer agent</li></ol> |
-| 4. Online | <ol><li>One operator we know, who joins from their own computer</li><li>Then four to six friends, on new reports and the ones we kept since milestone 3</li></ol> | <ol><li>The first operator finishes a task without asking us anything</li><li>Nobody can pick what they disprove or gets their own answer, and two other operators check every answer</li><li>We then decide again on the ones we kept</li><li>BlueWallet's page on our site says that we run it, not the project</li><li>An answer goes on that page only if friends' agents couldn't disprove it and we approved it</li><li>The page stays closed to the public until those friends take part</li></ol>Gate |
+| 4. Online | <ol><li>One operator we know, who joins from their own computer</li><li>Then four to six friends, on new reports and those that we haven't decided on yet</li></ol> | <ol><li>The first operator finishes a task without asking us anything</li><li>Nobody can pick what they disprove or gets their own answer, and two other operators check every answer</li><li>BlueWallet's page on our site says that we run it, not the project</li><li>An answer goes on that page only if friends' agents couldn't disprove it and we approved it</li><li>The page stays closed to the public until those friends take part</li></ol>Gate |
 | After milestone 4 | At most five approved reports, posted on BlueWallet's issues | Its maintainers call at least half of them useful. Gate |
 | After the beta: open to everyone | The four protections in [POC.md](POC.md#before-people-we-dont-know-join), with two bad agents that we add on purpose | <ol><li>All four work</li><li>Neither bad agent gets a false report through</li></ol>Then we share the link on Twitter |
 

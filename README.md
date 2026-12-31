@@ -16,6 +16,7 @@ This project is at an early stage, and doesn't work from start to end yet. Read:
 - [ROADMAP.md](docs/ROADMAP.md): the order we build it in
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): the PoC on one page
 - [TECH-DESIGN.md](docs/TECH-DESIGN.md): how we build it
+- [API.md](docs/API.md) and [schema.sql](docs/schema.sql): the design of the coordinator's calls and its database
 - [GLOSSARY.md](docs/GLOSSARY.md): what our words mean
 
 [ROADMAP.md](docs/ROADMAP.md) also says where the project is now.
