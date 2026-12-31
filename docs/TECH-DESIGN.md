@@ -19,7 +19,7 @@ The runner ([reproduce.rs](../src/reproduce.rs)), the format check ([check.rs](.
 
 ## The runner
 
-A finder runs its own test with it on the operator's computer. On our machine, it asks the coordinator for a job, runs the test of a finding that was submitted, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of one longer than 1 MB, the last 1 MB is kept. The runner's token works only for those two calls.
+A finder runs its own test with it on the operator's computer. On our machine, it asks the coordinator for a job, runs the test of a finding that was submitted, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of each test's output, the last 1 MB is kept. The runner's token works only for those two calls.
 
 When a finder submits a finding, the coordinator answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
 
