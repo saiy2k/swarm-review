@@ -118,7 +118,7 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 
 A folder with `finding.json`, `test.patch` and, if there is a fix, `fix.patch`. [triage.md](../prompts/triage.md) says what goes in them and what a fix may change, and [finding.schema.json](../prompts/finding.schema.json) describes each field of `finding.json`. The format check uses that schema.
 
-The fix only checks the cause. It isn't a suggestion, so our comment leaves it out. If the cause is in another repository, we send nothing to that repository. Without a fix, our comment or private report says that the cause wasn't checked.
+The fix only checks the cause. It isn't a suggestion, so our comment leaves it out. If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository. Without a fix, our comment or private report says that the cause wasn't checked.
 
 ## Who gets which task
 
