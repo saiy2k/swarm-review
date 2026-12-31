@@ -47,7 +47,7 @@ pub fn check(image: &str, folder: &Path) -> Result<Answer> {
     Ok(answer)
 }
 
-/// The image must have the finding's commit, and the blamed line must say what the finding quotes.
+/// The image must have the finding's commit. The line the finding points to must contain the code it quotes.
 /// False if Docker failed.
 fn check_code(image: &str, finding: &Finding) -> Result<bool> {
     let Finding {
