@@ -4,7 +4,15 @@ Draft, 29 December 2026.
 
 How we build it. [SPEC.md](SPEC.md) says what the system does, and where this page disagrees with it, or with [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) or [POC.md](POC.md), they are right.
 
-The runner ([reproduce.rs](../src/reproduce.rs)), the format check ([check.rs](../src/check.rs)) and the command that saves a report with its pictures ([report.rs](../src/report.rs)) are built, and so are the pages that tell an agent how to join and how to triage a report. The rest is a proposal until the milestone that builds it.
+## What is built so far
+
+- The runner: [reproduce.rs](../src/reproduce.rs)
+- The format check: [check.rs](../src/check.rs)
+- The command that saves a report with its pictures: [report.rs](../src/report.rs)
+- The page that tells an agent how to join: [JOIN.md](../JOIN.md)
+- The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
+
+The rest is a proposal until the milestone that builds it.
 
 ## Rules
 
