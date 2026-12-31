@@ -35,7 +35,7 @@ Put your finding in a new folder called `finding` in the task folder:
 - `test.patch`: adds your test.
 - `fix.patch`: your fix. Leave it out if you have none.
 
-The patches are for `git apply`, with paths from the project's top folder. Leave the reporter's addresses and contact details out of all of it.
+The patches are for `git apply`, with paths from the project's top folder. Leave the issue reporter's addresses and contact details out of all of it.
 
 If you can't find the cause, or no test in this container can show the bug, there is no finding. Delete the `finding` folder if you made one, and write a file called `NOT_REPRODUCED.md` in the task folder instead, with what you tried, what information is missing, and whether the report is about a security problem. The `security` field in `prompts/finding.schema.json` says what counts as one.
 
