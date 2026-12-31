@@ -2,7 +2,7 @@
 //! finding.schema.json describes finding.json, and the check uses it.
 
 use crate::reproduce::{
-    Result, check_patch, contains, own_tests, refused, reproduce, run, stopped,
+    Answer, Result, check_patch, contains, own_tests, refused, reproduce, run, stopped,
 };
 use serde_json::{Map, Value};
 use std::{
@@ -15,17 +15,17 @@ use std::{
 const GIT_FAILED: i32 = 99;
 
 /// Without a finding, only the project's own tests run.
-pub fn check_image(image: &str) -> Result<&'static str> {
+pub fn check_image(image: &str) -> Result<Answer> {
     match own_tests(image)? {
-        Some(true) => Ok("OWN_TESTS_PASS"),
-        Some(false) => Ok("COULDNT_RUN"),
+        Some(true) => Ok(Answer::OwnTestsPass),
+        Some(false) => Ok(Answer::CouldntRun),
         None => Err(refused(
             "the image has no label for the project's own tests",
         )),
     }
 }
 
-pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
+pub fn check(image: &str, finding: &Path) -> Result<Answer> {
     let json = fs::read(finding.join("finding.json")).unwrap_or_default();
     // Windows programs can start a file with a byte order mark.
     let json = json.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&json);
@@ -70,7 +70,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     }
 
     let Some(head) = git(image, &["rev-parse", "HEAD"], Stdio::null())? else {
-        return Ok("COULDNT_RUN");
+        return Ok(Answer::CouldntRun);
     };
     if head.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
@@ -79,7 +79,7 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     let Some(source) = git(image, &["cat-file", "blob", &blob], Stdio::null())
         .map_err(|_| refused(&format!("there is no file {file}")))?
     else {
-        return Ok("COULDNT_RUN");
+        return Ok(Answer::CouldntRun);
     };
     if !source
         .split(|byte| *byte == b'\n')
@@ -94,11 +94,11 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     if let Some(fix) = fix
         && !check_fix(image, fix, &patch, file, upstream)?
     {
-        return Ok("COULDNT_RUN");
+        return Ok(Answer::CouldntRun);
     }
 
     let answer = reproduce(image, &patch, command, failure, fix)?;
-    if let Some(fix) = fix.filter(|_| answer == "FAILS_AS_CLAIMED") {
+    if let Some(fix) = fix.filter(|_| answer == Answer::FailsAsClaimed) {
         // The test couldn't run with it, so it checked nothing.
         fs::remove_file(fix)?;
     }

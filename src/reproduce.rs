@@ -6,7 +6,7 @@ use serde_json::Value;
 use std::{
     env,
     error::Error,
-    fs,
+    fmt, fs,
     io::{self, Read, Write},
     path::Path,
     process::{Command, Stdio},
@@ -14,6 +14,33 @@ use std::{
 };
 
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
+
+/// The last line that the program prints, unless it refuses or something fails.
+#[derive(PartialEq)]
+pub enum Answer {
+    OwnTestsPass,
+    DoesntFail,
+    CouldntRun,
+    FailsAsClaimed,
+    FailsAsClaimedAndPassesWithFix,
+    FailsAsClaimedButFailsWithFix,
+    Saved,
+}
+
+/// The prompts and the docs rely on these words.
+impl fmt::Display for Answer {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str(match self {
+            Self::OwnTestsPass => "OWN_TESTS_PASS",
+            Self::DoesntFail => "DOESNT_FAIL",
+            Self::CouldntRun => "COULDNT_RUN",
+            Self::FailsAsClaimed => "FAILS_AS_CLAIMED",
+            Self::FailsAsClaimedAndPassesWithFix => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
+            Self::FailsAsClaimedButFailsWithFix => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
+            Self::Saved => "SAVED",
+        })
+    }
+}
 
 /// Only this much of the end of a test's output is kept.
 const KEPT: usize = 1_000_000;
@@ -42,7 +69,7 @@ pub fn reproduce(
     command: &str,
     failure: &str,
     fix: Option<&Path>,
-) -> Result<&'static str> {
+) -> Result<Answer> {
     let failure = failure.trim_end_matches('\n').as_bytes();
     if command.is_empty() || failure.is_empty() {
         return Err(refused("the command or the failure text is empty"));
@@ -60,7 +87,7 @@ pub fn reproduce(
     }
 
     if own_tests(image)? == Some(false) {
-        return Ok("COULDNT_RUN");
+        return Ok(Answer::CouldntRun);
     }
     let labels = labels(image)?;
     let memory = memory(&labels);
@@ -73,12 +100,12 @@ pub fn reproduce(
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     let answer = match code {
-        0 => "DOESNT_FAIL",
-        _ if stopped(code) => "COULDNT_RUN",
-        _ if contains(&output, failure) => "FAILS_AS_CLAIMED",
-        _ => "COULDNT_RUN",
+        0 => Answer::DoesntFail,
+        _ if stopped(code) => Answer::CouldntRun,
+        _ if contains(&output, failure) => Answer::FailsAsClaimed,
+        _ => Answer::CouldntRun,
     };
-    let Some(fix) = fix.filter(|_| answer == "FAILS_AS_CLAIMED") else {
+    let Some(fix) = fix.filter(|_| answer == Answer::FailsAsClaimed) else {
         return Ok(answer);
     };
 
@@ -90,15 +117,15 @@ pub fn reproduce(
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     if code == DOCKER_FAILED {
-        return Ok("COULDNT_RUN");
+        return Ok(Answer::CouldntRun);
     }
     if stopped(code) {
         println!("The test couldn't run with the fix, so the fix is left out.");
         return Ok(answer);
     }
     Ok(match code {
-        0 => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
-        _ => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
+        0 => Answer::FailsAsClaimedAndPassesWithFix,
+        _ => Answer::FailsAsClaimedButFailsWithFix,
     })
 }
 
