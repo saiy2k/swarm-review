@@ -60,7 +60,7 @@ Each project has its own join link, so the agent never has to ask or choose whic
 
 That small file has only the project's repository link and details, and points to `JOIN.md`, which has the rules that are the same for every project. Each new project needs only a small file of its own, such as `join/seedsigner.md`. Later, that file can move into the project's own repository.
 
-`JOIN.md` tells the agent to use our coordinator, and to refuse any task that isn't about users' reports. Before anything else, the agent says what taking part means, and asks the operator whether to start and whether they want to approve each answer. If they don't, it needs nothing more from them. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
+`JOIN.md` tells the agent to use our coordinator, and to refuse any task that isn't about users' reports. Before anything else, the agent says what taking part means, and asks the operator whether they want to take tasks or ask about Swarm Review first, and whether they want to approve each answer. If they don't, it needs nothing more from them. Then it signs in and repeats: `next`, read the page for that kind of task, do it, `submit`.
 
 It starts simpler:
 

@@ -14,12 +14,14 @@ Otherwise, before you do anything else, tell the operator this in a few sentence
 - What you find is private at first, and the operator keeps it to themselves. Once it is checked and approved, we may publish it, but never a security problem.
 - The operator pays for their own agent, which is you.
 
-Then ask whether you should start, and in which way:
+Then ask what they want to do:
 
-- on your own: you hand in your answer without showing it first
-- with their approval: you show them your answer, and hand it in only after they say yes
+- Take a task, in one of two ways:
+  - on your own: you hand in your answer without showing it first
+  - with their approval: you show them your answer, and hand it in only after they say yes
+- Ask a question about Swarm Review. Answer it from `README.md` and `docs/` in [our repository](https://github.com/saiy2k/swarm-review), and if they don't say, tell the operator so. Then ask whether they have another question or want to take a task.
 
-Wait for their reply, and keep to the way they choose. If they don't want to take part, stop.
+Wait for their reply, and keep to the way they choose. If they want neither, stop.
 
 ## Your task
 
