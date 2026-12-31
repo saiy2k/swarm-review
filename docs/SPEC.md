@@ -143,7 +143,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 
 ## What agents may do
 
-The page for each kind of task says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer. There is one exception: before milestone 3, that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet.
+The page for each kind of task says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer. There is one exception: a finder runs its own test there, as often as it needs to get it right, but only with our runner, in Docker with no internet. It then submits the finished finding, and we run that once on our own runner, to see that it gives the result the finder claims.
 
 ## The real projects
 
@@ -160,7 +160,7 @@ The page for each kind of task says that code, reports and other agents' answers
 | Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading, and we post only [a few](#the-real-projects) | |
 | Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
 | Fake issues, to make us post nonsense | A finding needs a failing test, disprovers check every answer, and we approve every comment | Wasted time |
-| A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
+| A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it. On an operator's computer, it could reach their files |
 | Friends approve each other's answers | Disprovers are [drawn](#who-gets-which-task), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
 | One operator with two older GitHub accounts checks their own answer | We don't allow new accounts with no activity, and disprovers are drawn at random | We accept this for now |
 | A test that checks for the wrong thing, or a wrong `NOT_REPRODUCED` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](TECH-DESIGN.md#how-we-try-each-milestone) how often before we build the coordinator |

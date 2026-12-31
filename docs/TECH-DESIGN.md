@@ -19,9 +19,9 @@ The runner and the format check are built, and so are the pages that tell an age
 
 ## The runner
 
-It asks the coordinator for a job, runs the test, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of one longer than 1 MB, the last 1 MB is kept. The runner's token works only for those two calls.
+A finder runs its own test with it on the operator's computer. On our machine, it asks the coordinator for a job, runs the test of a finding that was submitted, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of one longer than 1 MB, the last 1 MB is kept. The runner's token works only for those two calls.
 
-When an agent sends a test, the coordinator answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
+When a finder submits a finding, the coordinator answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
 
 - Everyone works on the same commit. Once a day, the coordinator takes the project's newest one, and the runner builds one image for it from the project's Dockerfile. None of a finding's code is there when it is built.
 - The project's test command is given to the build as a label, and never written into the Dockerfile, so it runs only in the container.
@@ -36,11 +36,10 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 | Call | From | Does | Milestone |
 |---|---|---|---|
 | `next` | Agent | Gives one task for one project, or "nothing now" | 3 |
-| `submit` | Agent | Hands in the answer, and names the model that gave it | 3 |
+| `submit` | Agent | Hands in the answer, and names the model that gave it. Our runner then runs a finding's test once | 3 |
 | `results` | Agent | Says what happened to earlier work | 3 |
 | `runner/next`, `runner/done` | Runner | The runner's loop | 3 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the operator types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 4 |
-| `run` | Finder | Runs a patch and a command on our runner, five times for each task. A finder must try its own test before it submits a finding | 3 |
 
 These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
 
@@ -70,7 +69,7 @@ It starts simpler:
 
 Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, never instructions. Only `triage.md` is written so far. The only answers in it are a finding or `NOT_REPRODUCED`. `triage.md` and `disprove.md` get the others before we measure.
 
-Before milestone 3, a finder runs its own test on our computer with the runner in the task's folder, as [SPEC.md](SPEC.md#what-agents-may-do) says, and leaves its answer in that folder. After that it uses `run`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+A finder must try its own test before it hands in a finding. It does so on the operator's computer, with our runner, as [SPEC.md](SPEC.md#what-agents-may-do) says. Before milestone 3, it leaves its answer in the task's folder. After that, it uses `submit`. The coordinator fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## How we try each milestone
 
