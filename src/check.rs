@@ -2,7 +2,7 @@
 
 use crate::{
     answer::{Answer, Result, refused},
-    docker::git,
+    docker::git_in_image,
     finding::Finding,
     own_tests::own_tests,
     patch::check_fix,
@@ -57,14 +57,14 @@ fn check_code(image: &str, finding: &Finding) -> Result<bool> {
         code,
         ..
     } = finding;
-    let Some(head) = git(image, &["rev-parse", "HEAD"], Stdio::null())? else {
+    let Some(head) = git_in_image(image, &["rev-parse", "HEAD"], Stdio::null())? else {
         return Ok(false);
     };
     if head.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
     }
     let blob = format!("HEAD:{file}");
-    let Some(source) = git(image, &["cat-file", "blob", &blob], Stdio::null())
+    let Some(source) = git_in_image(image, &["cat-file", "blob", &blob], Stdio::null())
         .map_err(|_| refused(&format!("there is no file {file}")))?
     else {
         return Ok(false);

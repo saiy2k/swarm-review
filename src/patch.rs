@@ -2,7 +2,7 @@
 
 use crate::{
     answer::{Result, refused},
-    docker::{git, run, stopped},
+    docker::{git_in_image, run, stopped},
 };
 use std::{
     fs::{self, File},
@@ -22,7 +22,7 @@ pub fn check_patch(patch: &Path) -> Result<()> {
 /// It must fit the code without the finding's test, so it can't change that test.
 /// False if Docker failed.
 pub fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -> Result<bool> {
-    let Some(stat) = git(
+    let Some(stat) = git_in_image(
         image,
         &["apply", "--check", "--numstat", "--summary", "-z", "-"],
         File::open(fix)?.into(),
@@ -46,7 +46,8 @@ pub fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: boo
             return Err(refused("the fix adds or removes more than three lines"));
         }
         if upstream {
-            let Some(own) = git(image, &["ls-tree", "HEAD", "--", path], Stdio::null())? else {
+            let Some(own) = git_in_image(image, &["ls-tree", "HEAD", "--", path], Stdio::null())?
+            else {
                 return Ok(false);
             };
             if !own.is_empty() {

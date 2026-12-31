@@ -69,7 +69,7 @@ fn container() -> Command {
 }
 
 /// None if Docker failed, which says nothing about the finding. An error is git's own.
-pub fn git(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
+pub fn git_in_image(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
     let output = match container()
         .args(["--entrypoint", "sh", image, "-c"])
         .arg(format!(r#"git "$@" || exit {GIT_FAILED}"#))
