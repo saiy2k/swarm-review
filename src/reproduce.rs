@@ -32,6 +32,7 @@ pub fn check_patch(patch: &Path) -> Result<()> {
 
 /// The patch adds the test, `command` runs it, and `failure` is text its output must show, but the patch must not.
 /// If the test fails as claimed, it runs once more with the fix, if there is one, and must then pass.
+/// If it can't run with the fix, the answer is the same as without one.
 pub fn reproduce(
     image: &str,
     patch: &Path,
@@ -47,35 +48,25 @@ pub fn reproduce(
     if let Some(fix) = fix {
         check_patch(fix)?;
     }
+    let name = |file: &Path| file.file_name().unwrap_or_default().display().to_string();
+    let test_name = name(patch);
     // A test that crashes often prints its own source, so text from the patch would match without the test running.
     let patch = fs::read(patch)?;
     if contains(&patch, failure) {
         return Err(refused("the patch contains the failure text"));
     }
 
-    let labels = labels(image)?;
-    // An empty label counts as not set.
-    let label = |name: &str| labels[name].as_str().filter(|text| !text.is_empty());
-    let memory = label("memory").unwrap_or("1g");
-    if let Some(own) = label("test") {
-        let (code, output) = run(
-            image,
-            memory,
-            Vec::new(),
-            r#"exec sh -c "$1" </dev/null 2>&1"#,
-            own,
-        )?;
-        io::stdout().write_all(&output)?;
-        if code != 0 {
-            println!("The project's own tests fail, so a new failure proves nothing.");
-            return Ok("COULDNT_RUN");
-        }
+    if own_tests(image)? == Some(false) {
+        return Ok("COULDNT_RUN");
     }
+    let labels = labels(image)?;
+    let memory = memory(&labels);
 
     // Git's warnings are left out.
     let script =
         r#"log=$(git apply - 2>&1) || { echo "$log"; exit 125; }; exec sh -c "$1" </dev/null 2>&1"#;
     let (code, output) = run(image, memory, patch.clone(), script, command)?;
+    heading("The finding's test", &test_name, code);
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
     let answer = match code {
@@ -91,14 +82,53 @@ pub fn reproduce(
     // The fix comes first, or it could change the same line in a test that sits in the same file.
     let patches = [&fs::read(fix)?[..], b"\n", &patch].concat();
     let (code, output) = run(image, memory, patches, script, command)?;
-    println!("\nWith the fix:");
+    let names = format!("{} and {test_name}", name(fix));
+    heading("The finding's test with the fix", &names, code);
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
+    if stopped(code) {
+        println!("The test couldn't run with the fix, so the fix is left out.");
+        return Ok(answer);
+    }
     Ok(match code {
-        0 => "FAILS_AS_CLAIMED, and passes with the fix",
-        _ if stopped(code) => "FAILS_AS_CLAIMED, but couldn't run with the fix",
-        _ => "FAILS_AS_CLAIMED, but doesn't pass with the fix",
+        0 => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
+        _ => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
     })
+}
+
+/// Whether the project's own tests pass. None if the image has no label for them.
+pub fn own_tests(image: &str) -> Result<Option<bool>> {
+    let labels = labels(image)?;
+    let Some(own) = label(&labels, "test") else {
+        return Ok(None);
+    };
+    let script = r#"exec sh -c "$1" </dev/null 2>&1"#;
+    let (code, output) = run(image, memory(&labels), Vec::new(), script, own)?;
+    println!("[swarm-review] The project's own tests");
+    io::stdout().write_all(&output)?;
+    if code != 0 {
+        println!("The project's own tests fail, so a new failure proves nothing.");
+    }
+    Ok(Some(code == 0))
+}
+
+/// An empty label counts as not set.
+fn label<'a>(labels: &'a Value, name: &str) -> Option<&'a str> {
+    labels[name].as_str().filter(|text| !text.is_empty())
+}
+
+fn memory(labels: &Value) -> &str {
+    label(labels, "memory").unwrap_or("1g")
+}
+
+/// Printed outside the container's output, so it can't count as the failure text.
+/// After 125, 137 and 143 we don't know whether the patches were applied, so it doesn't say so.
+fn heading(part: &str, patches: &str, code: i32) {
+    if matches!(code, 125 | 137 | 143) {
+        println!("\n[swarm-review] {part}");
+    } else {
+        println!("\n[swarm-review] {part}, {patches} applied");
+    }
 }
 
 /// 125: the patch didn't apply, or Docker failed. 126 and 127: no such command.

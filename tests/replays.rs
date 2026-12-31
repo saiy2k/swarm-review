@@ -8,14 +8,20 @@ use std::{
     process::{self, Command, Stdio},
 };
 
-/// Run the program and return the last line it prints.
-fn answer(args: &[&str]) -> String {
+/// Run the program and return its exit code and everything it prints.
+fn swarm_review(args: &[&str]) -> (Option<i32>, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
         .args(args)
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&output.stdout) + String::from_utf8_lossy(&output.stderr);
     println!("{args:?}\n{text}");
+    (output.status.code(), text.into())
+}
+
+/// Run the program and return the last line it prints.
+fn answer(args: &[&str]) -> String {
+    let (_, text) = swarm_review(args);
     text.lines().last().unwrap_or_default().into()
 }
 
@@ -114,7 +120,7 @@ fn findings_before_and_after_their_fix() {
         build(&before, project, text("commit"));
         build(&after, project, fix);
         let expected = if name == "embit-extra-space" {
-            "FAILS_AS_CLAIMED, and passes with the fix"
+            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
         } else {
             "FAILS_AS_CLAIMED"
         };
@@ -356,16 +362,30 @@ fn fixes() {
         ),
         (
             good.replace("split(\" \")", "split( )"),
-            "FAILS_AS_CLAIMED, but doesn't pass with the fix".into(),
+            "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX".into(),
         ),
         (
             good.clone(),
-            "FAILS_AS_CLAIMED, and passes with the fix".into(),
+            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX".into(),
         ),
     ] {
         write("fix.patch", &fix);
         assert_eq!(answer(&["check", image, path]), expected);
+        assert!(folder.0.join("fix.patch").exists());
     }
+
+    // With this fix, the test's process ends as if the command couldn't run.
+    let stops = good.replace(
+        "words = mnemonic.split(\" \")",
+        "__import__(\"os\")._exit(126)",
+    );
+    write("fix.patch", &stops);
+    let left_out =
+        "The test couldn't run with the fix, so the fix is left out.\nFAILS_AS_CLAIMED\n";
+    let (code, text) = swarm_review(&["check", image, path]);
+    assert_eq!(code, Some(0));
+    assert!(text.ends_with(left_out));
+    assert!(!folder.0.join("fix.patch").exists());
 
     // The format check refuses this fix, but `reproduce` can still get one that it can't apply.
     let patch = format!("{path}/test.patch");
@@ -374,10 +394,9 @@ fn fixes() {
     let (command, failure) = (text("command"), text("failure"));
     let reproduce = || answer(&["reproduce", image, &patch, command, failure, &fix]);
     write("fix.patch", &good.replace("Jimmy", "Another"));
-    assert_eq!(
-        reproduce(),
-        "FAILS_AS_CLAIMED, but couldn't run with the fix"
-    );
+    assert_eq!(reproduce(), "FAILS_AS_CLAIMED");
+    // It is the user's own file.
+    assert!(Path::new(&fix).exists());
     write("fix.patch", "");
     assert_eq!(reproduce(), "REFUSED: the patch isn't a file, or is empty");
 
@@ -399,7 +418,7 @@ fn fixes() {
     let command = "pytest -q --no-cov add.py";
     assert_eq!(
         answer(&["reproduce", inline, &patch, command, "assert 3 == 4", &fix]),
-        "FAILS_AS_CLAIMED, but doesn't pass with the fix"
+        "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX"
     );
     json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
     write("finding.json", &json.to_string());
@@ -440,7 +459,7 @@ fn fixes() {
     write("fix.patch", &good.replace("src/", "copy/"));
     assert_eq!(
         answer(&["check", "upstream-copy", path]),
-        "FAILS_AS_CLAIMED, and passes with the fix"
+        "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
     );
 }
 
@@ -477,10 +496,89 @@ fn own_tests_that_fail() {
         "own-tests-fail:before",
         "LABEL test=false",
     );
+    // Nothing about the finding's test, because it doesn't run.
+    let text = "[swarm-review] The project's own tests\nThe project's own tests fail, so a new failure proves nothing.\nCOULDNT_RUN\n";
     assert_eq!(
-        answer(&["check", "own-tests-fail", "findings/embit-extra-space"]),
-        "COULDNT_RUN"
+        swarm_review(&["check", "own-tests-fail", "findings/embit-extra-space"]),
+        (Some(0), text.into())
     );
+    assert_eq!(
+        swarm_review(&["check", "own-tests-fail"]),
+        (Some(0), text.into())
+    );
+    let text = "REFUSED: the image has no label for the project's own tests\n";
+    extend("no-own-tests", "own-tests-fail:before", "LABEL test=\"\"");
+    assert_eq!(
+        swarm_review(&["check", "no-own-tests"]),
+        (Some(2), text.into())
+    );
+}
+
+/// The format check, the project's own tests, the finding's test, and that test with the fix.
+/// They run in this order, and `check` stops at the first one that fails.
+#[test]
+fn steps_of_check() {
+    let name = "embit-extra-space";
+    let mut json = finding(name);
+    build("steps:before", "embit", json["commit"].as_str().unwrap());
+    extend("steps", "steps:before", r#"LABEL test="echo own tests""#);
+    let folder = folder("steps");
+    let folder = &folder.0;
+    for patch in ["test.patch", "fix.patch"] {
+        fs::copy(format!("findings/{name}/{patch}"), folder.join(patch)).unwrap();
+    }
+    let check = |json: &Value| {
+        fs::write(folder.join("finding.json"), json.to_string()).unwrap();
+        swarm_review(&["check", "steps", folder.to_str().unwrap()])
+    };
+
+    // Without a finding, only the project's own tests run.
+    let text = "[swarm-review] The project's own tests\nown tests\nOWN_TESTS_PASS\n";
+    assert_eq!(swarm_review(&["check", "steps"]), (Some(0), text.into()));
+
+    let (code, text) = check(&json);
+    assert_eq!(code, Some(0));
+    let own = "[swarm-review] The project's own tests\nown tests\n\n";
+    let applied = "[swarm-review] The finding's test, test.patch applied\n";
+    let mut rest = text.strip_prefix(&format!("{own}{applied}")).unwrap();
+    for step in [
+        "\nExit code: 1\n",
+        "\n[swarm-review] The finding's test with the fix, fix.patch and test.patch applied\n",
+        "\nExit code: 0\n",
+    ] {
+        rest = rest.split_once(step).unwrap().1;
+    }
+    assert_eq!(rest, "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n");
+
+    // The finding's test doesn't fail as claimed, so it doesn't run with the fix.
+    for (command, end) in [
+        ("true", "Exit code: 0\nDOESNT_FAIL\n"),
+        ("exit 3", "Exit code: 3\nCOULDNT_RUN\n"),
+    ] {
+        json["command"] = json!(command);
+        assert_eq!(check(&json), (Some(0), format!("{own}{applied}\n{end}")));
+    }
+
+    // A heading of ours isn't the test's output.
+    let patch = format!("findings/{name}/test.patch");
+    let (_, text) = swarm_review(&["reproduce", "steps", &patch, "exit 1", "applied"]);
+    assert!(text.contains(applied) && text.ends_with("\nCOULDNT_RUN\n"));
+
+    // The patch doesn't apply, so the heading doesn't say that it did.
+    let broken = folder.join("broken.patch");
+    fs::write(&broken, "not a patch\n").unwrap();
+    let broken = broken.to_str().unwrap();
+    let (_, text) = swarm_review(&["reproduce", "steps", broken, "true", "failure"]);
+    assert!(text.contains("[swarm-review] The finding's test\n") && !text.contains("applied"));
+
+    // The format is wrong, so no test runs.
+    json["commit"] = json!("0".repeat(40));
+    let text = "REFUSED: commit isn't the one in the image\n";
+    assert_eq!(check(&json), (Some(2), text.into()));
+
+    // Docker fails, because there is no such image.
+    let (code, _) = swarm_review(&["reproduce", "no-such-image", &patch, "true", "failure"]);
+    assert_eq!(code, Some(2));
 }
 
 #[test]
@@ -500,7 +598,7 @@ fn empty_settings_count_as_not_set() {
     assert!(
         output
             .stdout
-            .ends_with(b"FAILS_AS_CLAIMED, and passes with the fix\n")
+            .ends_with(b"FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n")
     );
 }
 

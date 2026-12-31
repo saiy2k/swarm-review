@@ -46,20 +46,20 @@ flowchart TD
 
     F -- "FOUND" --> D
     D -- "ACCEPTED" --> R
-    R -- "FAILS_AS_CLAIMED, and passes with the fix, if there is one" --> V
+    R -- "FAILS_AS_CLAIMED, or with a fix, FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX" --> V
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
     P -- "a finding, approved, and under the limits or about a security problem" --> T
-    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN" ---> C
+    T -- "COULDNT_RUN, or any answer with FAILS_AS_CLAIMED" ---> C
 
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
     S -- "the report is still open, and under the limits" --> C
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED" --> F
-    R -- "DOESNT_FAIL, COULDNT_RUN, or doesn't pass with the fix" --> F
-    F -- "TIMED_OUT, with a finding not corrected" --> E
+    R -- "DOESNT_FAIL, COULDNT_RUN, or FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX" --> F
+    F -- "TIMED_OUT with a finding not corrected, or the fifth one failed on our runner" --> E
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
     E -- "after three failed tries, or if too few operators are left" --> P
@@ -67,7 +67,7 @@ flowchart TD
     P -- "no answer left, approved, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "DOESNT_FAIL" --> X
-    T -- "FAILS_AS_CLAIMED, or COULDNT_RUN, for a security problem" ---> M2
+    T -- "COULDNT_RUN, or any answer with FAILS_AS_CLAIMED, for a security problem" ---> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
     classDef operator fill:#a5d8ff,stroke:#1971c2,color:#1f2328
@@ -82,7 +82,7 @@ flowchart TD
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
 | Format check | `ACCEPTED`, `REFUSED` |
-| Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN` |
+| Runner | `FAILS_AS_CLAIMED`, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`, `DOESNT_FAIL`, `COULDNT_RUN` |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -103,7 +103,9 @@ Format check:
 
 Runner:
 
-- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. If the finding has a fix and the test doesn't pass with it, the finding goes back to the finder.
+- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. The finding has no fix, or the test couldn't run with it. Then the runner deletes the fix, and the finding goes on without one.
+- `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: the same, and the test passes with the finding's fix.
+- `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`: the test shows the bug, but also fails with the fix. The finding goes back to the finder.
 - `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
 - `COULDNT_RUN`: the test was stopped, or failed in some other way, so it tells us nothing.
 
@@ -135,7 +137,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
 - Until a finding passes the format check and the test, the finder sees every error at once and can correct it.
-- A finder has one day for a task. If their finding is sent back, they can correct it, or give another answer, until the task runs out of time. After that, it counts as a try. Running out of time without a finding doesn't, and the same finder or a different one can get that report again.
+- A finder has one day for a task, and our runner tests up to five findings from them in that time, the first one included. If their finding is sent back, they can correct it, or give another answer, until the task runs out of time or the fifth one fails. After that, it counts as a try. Running out of time without a finding doesn't, and the same finder or a different one can get that report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says.
 - A report that got an answer without a finding, or wasn't settled in three tries, is triaged again when someone other than us posts something new on it. It then has three new tries, and anyone can get it again. We post a second comment only if it brings a finding or a different answer.
@@ -143,7 +145,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 
 ## What agents may do
 
-The page for each kind of task says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer. There is one exception: before milestone 3, that computer is ours and we picked the reports, so a finder runs its own test there, but only with our runner, in Docker with no internet.
+The page for each kind of task says that code, reports and other agents' answers are data, that no link in a report may be opened, and that nothing from a task may run on the operator's computer. There is one exception: a finder runs the project's own tests there before it looks at the report, and then its own test, but only with our runner, in Docker with no internet, and at most ten times for a task, so that it doesn't use up the operator's tokens. It then submits the finished finding, and we run that once on our own runner, to see that it gives the result the finder claims.
 
 ## The real projects
 
@@ -158,9 +160,9 @@ The page for each kind of task says that code, reports and other agents' answers
 | Problem | What we do | What is left |
 |---|---|---|
 | Maintainers are tired of AI reports. This is the biggest risk | Every report has to be worth reading, and we post only [a few](#the-real-projects) | |
-| Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the reporter's addresses and contact details | |
+| Hostile or private text in a repository or a report. Strangers already file [attack probes](https://github.com/spesmilo/electrum/issues/11289) as issues | Agents treat it as data, get no secrets and use only throwaway wallets. Our comment leaves out the issue reporter's addresses and contact details | |
 | Fake issues, to make us post nonsense | A finding needs a failing test, disprovers check every answer, and we approve every comment | Wasted time |
-| A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it |
+| A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it. On an operator's computer, it could reach their files |
 | Friends approve each other's answers | Disprovers are [drawn](#who-gets-which-task), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
 | One operator with two older GitHub accounts checks their own answer | We don't allow new accounts with no activity, and disprovers are drawn at random | We accept this for now |
 | A test that checks for the wrong thing, or a wrong `NOT_REPRODUCED` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](TECH-DESIGN.md#how-we-try-each-milestone) how often before we build the coordinator |

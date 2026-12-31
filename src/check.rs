@@ -1,13 +1,24 @@
 //! A finding is a folder with finding.json, test.patch and sometimes fix.patch.
 //! finding.schema.json describes finding.json, and the check uses it.
 
-use crate::reproduce::{Result, check_patch, contains, refused, reproduce, run};
+use crate::reproduce::{Result, check_patch, contains, own_tests, refused, reproduce, run};
 use serde_json::{Map, Value};
 use std::{
     fs::{self, File},
     path::Path,
     process::{Command, Stdio},
 };
+
+/// Without a finding, only the project's own tests run.
+pub fn check_image(image: &str) -> Result<&'static str> {
+    match own_tests(image)? {
+        Some(true) => Ok("OWN_TESTS_PASS"),
+        Some(false) => Ok("COULDNT_RUN"),
+        None => Err(refused(
+            "the image has no label for the project's own tests",
+        )),
+    }
+}
 
 pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
     let json = fs::read(finding.join("finding.json")).unwrap_or_default();
@@ -73,7 +84,12 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         check_fix(image, fix, &patch, file, upstream)?;
     }
 
-    reproduce(image, &patch, command, failure, fix)
+    let answer = reproduce(image, &patch, command, failure, fix)?;
+    if let Some(fix) = fix.filter(|_| answer == "FAILS_AS_CLAIMED") {
+        // The test couldn't run with it, so it checked nothing.
+        fs::remove_file(fix)?;
+    }
+    Ok(answer)
 }
 
 /// The fix may add three lines and remove three, all in the blamed file. If the cause is in another repository,
