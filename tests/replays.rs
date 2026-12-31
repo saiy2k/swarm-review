@@ -3,7 +3,9 @@
 
 use serde_json::{Value, json};
 use std::{
-    fs::{self, File},
+    env,
+    fs::{self, File, Permissions},
+    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
     process::{self, Command, Stdio},
 };
@@ -579,6 +581,31 @@ fn steps_of_check() {
     // Docker fails, because there is no such image.
     let (code, _) = swarm_review(&["reproduce", "no-such-image", &patch, "true", "failure"]);
     assert_eq!(code, Some(2));
+}
+
+/// Docker stops in the middle of the format check. That says nothing about the finding, so it isn't refused.
+#[test]
+fn docker_stops() {
+    let name = "embit-extra-space";
+    let image = "docker-stops:before";
+    build(image, "embit", finding(name)["commit"].as_str().unwrap());
+    let folder = folder("docker-stops");
+    let docker = folder.0.join("docker");
+    // `docker run` ends with 1 if Docker is off, like git if a patch doesn't fit.
+    let script = "#!/bin/sh\ncase \"$*\" in *\"$STOPS_AT\"*) echo off >&2; exit 1 ;; esac\nPATH=${PATH#*:}\nexec docker \"$@\"\n";
+    fs::write(&docker, script).unwrap();
+    fs::set_permissions(&docker, Permissions::from_mode(0o755)).unwrap();
+    let path = format!("{}:{}", folder.0.display(), env::var("PATH").unwrap());
+    for step in ["rev-parse", "cat-file", "--numstat", "cksum"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+            .env("PATH", &path)
+            .env("STOPS_AT", step)
+            .args(["check", image, &format!("findings/{name}")])
+            .output()
+            .unwrap();
+        assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
+        assert_eq!(output.stderr, b"off\n", "{step}");
+    }
 }
 
 #[test]
