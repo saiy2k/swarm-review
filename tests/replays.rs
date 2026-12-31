@@ -591,20 +591,35 @@ fn docker_stops() {
     build(image, "embit", finding(name)["commit"].as_str().unwrap());
     let folder = folder("docker-stops");
     let docker = folder.0.join("docker");
-    // `docker run` ends with 1 if Docker is off, like git if a patch doesn't fit.
-    let script = "#!/bin/sh\ncase \"$*\" in *\"$STOPS_AT\"*) echo off >&2; exit 1 ;; esac\nPATH=${PATH#*:}\nexec docker \"$@\"\n";
+    let script = "#!/bin/sh\nPATH=$REAL_PATH\ncase \"$*\" in *\"$STOPS_AT\"*) eval \"$HOW\" ;; esac\nexec docker \"$@\"\n";
     fs::write(&docker, script).unwrap();
-    fs::set_permissions(&docker, Permissions::from_mode(0o755)).unwrap();
-    let path = format!("{}:{}", folder.0.display(), env::var("PATH").unwrap());
-    for step in ["rev-parse", "cat-file", "--numstat", "cksum"] {
+    // `docker run` ends with 1 if Docker is off, like git if a patch doesn't fit.
+    let off = ("echo off >&2; exit 1", "off\n");
+    // This step still works, but the next one can't start the program.
+    let gone = (
+        "chmod -x \"$0\"",
+        "docker: Permission denied (os error 13)\n",
+    );
+    for (step, (how, error)) in [
+        ("rev-parse", off),
+        ("cat-file", off),
+        ("--numstat", off),
+        ("cksum", off),
+        ("rev-parse", gone),
+        ("cat-file", gone),
+        ("--numstat", gone),
+    ] {
+        fs::set_permissions(&docker, Permissions::from_mode(0o755)).unwrap();
         let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
-            .env("PATH", &path)
+            .env("REAL_PATH", env::var("PATH").unwrap())
+            .env("PATH", &folder.0)
             .env("STOPS_AT", step)
+            .env("HOW", how)
             .args(["check", image, &format!("findings/{name}")])
             .output()
             .unwrap();
+        assert_eq!(String::from_utf8_lossy(&output.stderr), error, "{step}");
         assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
-        assert_eq!(output.stderr, b"off\n", "{step}");
     }
 }
 

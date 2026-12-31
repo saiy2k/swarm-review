@@ -152,7 +152,9 @@ fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -
         let script = format!(r#"git apply - 2>/dev/null && cksum <"$1" || exit {GIT_FAILED}"#);
         let mut results = Vec::new();
         for patches in [[&fix[..], b"\n", &test], [&test, b"\n", &fix]] {
-            let (code, output) = run(image, "1g", patches.concat(), &script, path)?;
+            // 125 is Docker's own code for its failures.
+            let (code, output) = run(image, "1g", patches.concat(), &script, path)
+                .unwrap_or_else(|error| (125, format!("docker: {error}").into()));
             if !matches!(code, 0 | GIT_FAILED) {
                 eprintln!("{}", String::from_utf8_lossy(&output).trim_end());
                 return Ok(false);
@@ -170,7 +172,7 @@ fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -
 
 /// None if Docker failed, which says nothing about the finding. An error is git's own.
 fn git(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
-    let output = Command::new("docker")
+    let output = match Command::new("docker")
         .args([
             "run",
             "--rm",
@@ -189,7 +191,13 @@ fn git(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
         .args(args)
         .stdin(input)
         .output()
-        .map_err(|error| format!("docker: {error}"))?;
+    {
+        Ok(output) => output,
+        Err(error) => {
+            eprintln!("docker: {error}");
+            return Ok(None);
+        }
+    };
     let error = String::from_utf8_lossy(&output.stderr);
     match output.status.code() {
         Some(0) => Ok(Some(output.stdout)),
