@@ -68,7 +68,7 @@ pub fn reproduce(
             r#"exec sh -c "$1" </dev/null 2>&1"#,
             own,
         )?;
-        println!("== The project's own tests ==");
+        println!("[swarm-review] The project's own tests");
         io::stdout().write_all(&output)?;
         if code != 0 {
             println!("The project's own tests fail, so a new failure proves nothing.");
@@ -114,9 +114,9 @@ pub fn reproduce(
 /// After 125, 137 and 143 we don't know whether the patches were applied, so it doesn't say so.
 fn heading(part: &str, patches: &str, code: i32) {
     if matches!(code, 125 | 137 | 143) {
-        println!("\n== {part} ==");
+        println!("\n[swarm-review] {part}");
     } else {
-        println!("\n== {part}, {patches} applied ==");
+        println!("\n[swarm-review] {part}, {patches} applied");
     }
 }
 

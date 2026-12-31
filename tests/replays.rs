@@ -497,7 +497,7 @@ fn own_tests_that_fail() {
         "LABEL test=false",
     );
     // Nothing about the finding's test, because it doesn't run.
-    let text = "== The project's own tests ==\nThe project's own tests fail, so a new failure proves nothing.\nCOULDNT_RUN\n";
+    let text = "[swarm-review] The project's own tests\nThe project's own tests fail, so a new failure proves nothing.\nCOULDNT_RUN\n";
     assert_eq!(
         swarm_review(&["check", "own-tests-fail", "findings/embit-extra-space"]),
         (Some(0), text.into())
@@ -524,12 +524,12 @@ fn steps_of_check() {
 
     let (code, text) = check(&json);
     assert_eq!(code, Some(0));
-    let own = "== The project's own tests ==\nown tests\n\n";
-    let applied = "== The finding's test, test.patch applied ==\n";
+    let own = "[swarm-review] The project's own tests\nown tests\n\n";
+    let applied = "[swarm-review] The finding's test, test.patch applied\n";
     let mut rest = text.strip_prefix(&format!("{own}{applied}")).unwrap();
     for step in [
         "\nExit code: 1\n",
-        "\n== The finding's test with the fix, fix.patch and test.patch applied ==\n",
+        "\n[swarm-review] The finding's test with the fix, fix.patch and test.patch applied\n",
         "\nExit code: 0\n",
     ] {
         rest = rest.split_once(step).unwrap().1;
@@ -555,7 +555,7 @@ fn steps_of_check() {
     fs::write(&broken, "not a patch\n").unwrap();
     let broken = broken.to_str().unwrap();
     let (_, text) = swarm_review(&["reproduce", "steps", broken, "true", "failure"]);
-    assert!(text.contains("== The finding's test ==\n") && !text.contains("applied"));
+    assert!(text.contains("[swarm-review] The finding's test\n") && !text.contains("applied"));
 
     // The format is wrong, so no test runs.
     json["commit"] = json!("0".repeat(40));
