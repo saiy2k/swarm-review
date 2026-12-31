@@ -1,13 +1,18 @@
 //! A finding is a folder with finding.json, test.patch and sometimes fix.patch.
 //! finding.schema.json describes finding.json, and the check uses it.
 
-use crate::reproduce::{Result, check_patch, contains, own_tests, refused, reproduce, run};
+use crate::reproduce::{
+    Result, check_patch, contains, own_tests, refused, reproduce, run, stopped,
+};
 use serde_json::{Map, Value};
 use std::{
     fs::{self, File},
     path::Path,
     process::{Command, Stdio},
 };
+
+/// Says that git itself failed. Its own codes don't, because `docker run` also ends with 1 if Docker is off.
+const GIT_FAILED: i32 = 99;
 
 /// Without a finding, only the project's own tests run.
 pub fn check_image(image: &str) -> Result<&'static str> {
@@ -64,12 +69,18 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         check_patch(fix)?;
     }
 
-    if git(image, &["rev-parse", "HEAD"], Stdio::null())?.trim_ascii_end() != commit.as_bytes() {
+    let Some(head) = git(image, &["rev-parse", "HEAD"], Stdio::null())? else {
+        return Ok("COULDNT_RUN");
+    };
+    if head.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
     }
     let blob = format!("HEAD:{file}");
-    let source = git(image, &["cat-file", "blob", &blob], Stdio::null())
-        .map_err(|_| refused(&format!("there is no file {file}")))?;
+    let Some(source) = git(image, &["cat-file", "blob", &blob], Stdio::null())
+        .map_err(|_| refused(&format!("there is no file {file}")))?
+    else {
+        return Ok("COULDNT_RUN");
+    };
     if !source
         .split(|byte| *byte == b'\n')
         .nth(line - 1)
@@ -80,8 +91,10 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         )));
     }
 
-    if let Some(fix) = fix {
-        check_fix(image, fix, &patch, file, upstream)?;
+    if let Some(fix) = fix
+        && !check_fix(image, fix, &patch, file, upstream)?
+    {
+        return Ok("COULDNT_RUN");
     }
 
     let answer = reproduce(image, &patch, command, failure, fix)?;
@@ -95,13 +108,17 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
 /// The fix may add three lines and remove three, all in the blamed file. If the cause is in another repository,
 /// it may change only files that aren't the project's own, such as the copy in node_modules.
 /// It must fit the code without the finding's test, so it can't change that test.
-fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -> Result<()> {
-    let stat = git(
+/// False if Docker failed.
+fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -> Result<bool> {
+    let Some(stat) = git(
         image,
         &["apply", "--check", "--numstat", "--summary", "-z", "-"],
         File::open(fix)?.into(),
     )
-    .map_err(|_| refused("the fix isn't a patch for this code"))?;
+    .map_err(|_| refused("the fix isn't a patch for this code"))?
+    else {
+        return Ok(false);
+    };
     let stat = String::from_utf8_lossy(&stat);
     // Git names new, deleted and renamed files after the last count.
     let (changes, summary) = stat.rsplit_once('\0').unwrap_or_default();
@@ -119,31 +136,43 @@ fn check_fix(image: &str, fix: &Path, test: &Path, file: &str, upstream: bool) -
             return Err(refused("the fix adds or removes more than three lines"));
         }
         let path = parts.next().unwrap_or_default();
-        if upstream && !git(image, &["ls-tree", "HEAD", "--", path], Stdio::null())?.is_empty() {
-            return Err(refused(&format!(
-                "the fix changes {path}, which isn't upstream's"
-            )));
+        if upstream {
+            let Some(own) = git(image, &["ls-tree", "HEAD", "--", path], Stdio::null())? else {
+                return Ok(false);
+            };
+            if !own.is_empty() {
+                return Err(refused(&format!(
+                    "the fix changes {path}, which isn't upstream's"
+                )));
+            }
         }
         if !upstream && path != file {
             return Err(refused(&format!("the fix changes {path}, not only {file}")));
         }
         // Git looks for the lines around a change, so in one file the fix could move the test, or the test the fix.
         let (fix, test) = (fs::read(fix)?, fs::read(test)?);
-        let apply = |patches: [&[u8]; 3]| {
-            let script = r#"git apply - 2>/dev/null && cksum <"$1""#;
-            run(image, "1g", patches.concat(), script, path)
-        };
-        if apply([&fix, b"\n", &test])?.1 != apply([&test, b"\n", &fix])?.1 {
+        let script = r#"git apply - 2>/dev/null && cksum <"$1""#;
+        let mut results = Vec::new();
+        for patches in [[&fix[..], b"\n", &test], [&test, b"\n", &fix]] {
+            let (code, output) = run(image, "1g", patches.concat(), script, path)?;
+            if stopped(code) {
+                eprintln!("{}", String::from_utf8_lossy(&output).trim_end());
+                return Ok(false);
+            }
+            results.push(output);
+        }
+        if results[0] != results[1] {
             return Err(refused(&format!(
                 "the fix and the test are too close together in {path}"
             )));
         }
     }
-    Ok(())
+    Ok(true)
 }
 
-fn git(image: &str, args: &[&str], input: Stdio) -> Result<Vec<u8>> {
-    let output = Command::new("docker")
+/// None if Docker failed, which says nothing about the finding. An error is git's own.
+fn git(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
+    let output = match Command::new("docker")
         .args([
             "run",
             "--rm",
@@ -153,15 +182,29 @@ fn git(image: &str, args: &[&str], input: Stdio) -> Result<Vec<u8>> {
             "--network",
             "none",
             "--entrypoint",
-            "git",
+            "sh",
             image,
+            "-c",
+            &format!(r#"git "$@" || exit {GIT_FAILED}"#),
+            "git",
         ])
         .args(args)
         .stdin(input)
         .output()
-        .map_err(|error| format!("docker: {error}"))?;
-    if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr).into());
+    {
+        Ok(output) => output,
+        Err(error) => {
+            eprintln!("docker: {error}");
+            return Ok(None);
+        }
+    };
+    let error = String::from_utf8_lossy(&output.stderr);
+    match output.status.code() {
+        Some(0) => Ok(Some(output.stdout)),
+        Some(GIT_FAILED) => Err(error.into()),
+        _ => {
+            eprintln!("{}", error.trim_end());
+            Ok(None)
+        }
     }
-    Ok(output.stdout)
 }

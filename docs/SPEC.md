@@ -57,7 +57,7 @@ flowchart TD
     S -- "the report is still open, and under the limits" --> C
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
-    D -- "REFUSED" --> F
+    D -- "REFUSED or COULDNT_RUN" --> F
     R -- "DOESNT_FAIL, COULDNT_RUN, or FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX" --> F
     F -- "TIMED_OUT with a finding not corrected, or the fifth one failed on our runner" --> E
     V -- "DISPROVED" --> E
@@ -81,7 +81,7 @@ flowchart TD
 | Step | How it can end |
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
-| Format check | `REFUSED`, or it goes on to the runner |
+| Format check | `REFUSED`, `COULDNT_RUN`, or it goes on to the runner |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -98,6 +98,7 @@ Finder:
 Format check:
 
 - `REFUSED`: the finding has the wrong format, and goes back to the finder.
+- `COULDNT_RUN`: Docker failed, which says nothing about the finding. It goes back to the finder too, as after the runner's `COULDNT_RUN`.
 
 Runner: the help text in [main.rs](../src/main.rs) lists its answers, and [reproduce.rs](../src/reproduce.rs) says when it gives each one.
 

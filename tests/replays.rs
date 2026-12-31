@@ -3,7 +3,9 @@
 
 use serde_json::{Value, json};
 use std::{
-    fs::{self, File},
+    env,
+    fs::{self, File, Permissions},
+    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
     process::{self, Command, Stdio},
 };
@@ -579,6 +581,72 @@ fn steps_of_check() {
     // Docker fails, because there is no such image.
     let (code, _) = swarm_review(&["reproduce", "no-such-image", &patch, "true", "failure"]);
     assert_eq!(code, Some(2));
+}
+
+/// Docker stops in the middle of `check`. That says nothing about the finding or its fix.
+#[test]
+fn docker_stops() {
+    let name = "embit-extra-space";
+    let image = "docker-stops:before";
+    build(image, "embit", finding(name)["commit"].as_str().unwrap());
+    let folder = folder("docker-stops");
+    let docker = folder.0.join("docker");
+    let script = "#!/bin/sh\nPATH=$REAL_PATH\ncase \"$*\" in *\"$STOPS_AT\"*) eval \"$HOW\" ;; esac\nexec docker \"$@\"\n";
+    fs::write(&docker, script).unwrap();
+    // `docker run` ends with 1 if Docker is off, like git if a patch doesn't fit.
+    let off = ("echo off >&2; exit 1", "off\n");
+    // This step still works, but the next one can't start the program.
+    let gone = (
+        "chmod -x \"$0\"",
+        "docker: Permission denied (os error 13)\n",
+    );
+    let run = |step: &str, how: &str, args: &[&str]| {
+        fs::set_permissions(&docker, Permissions::from_mode(0o755)).unwrap();
+        Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+            .env("REAL_PATH", env::var("PATH").unwrap())
+            .env("PATH", &folder.0)
+            .env("STOPS_AT", step)
+            .env("HOW", how)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let path = format!("findings/{name}");
+    for (step, (how, error)) in [
+        ("rev-parse", off),
+        ("cat-file", off),
+        ("--numstat", off),
+        ("cksum", off),
+        ("rev-parse", gone),
+        ("cat-file", gone),
+        ("--numstat", gone),
+    ] {
+        let output = run(step, how, &["check", image, &path]);
+        assert_eq!(String::from_utf8_lossy(&output.stderr), error, "{step}");
+        assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
+    }
+
+    // The finding's test runs, and then Docker fails, before or during the run with the fix.
+    let copy = folder.0.join("finding");
+    fs::create_dir(&copy).unwrap();
+    for file in ["finding.json", "test.patch", "fix.patch"] {
+        fs::copy(format!("{path}/{file}"), copy.join(file)).unwrap();
+    }
+    let second = |end: &str| {
+        format!("[ -e \"$0\"'.{end}' ] && {{ echo off; {end}; }}; touch \"$0\"'.{end}'")
+    };
+    for (how, error) in [
+        (second("exit 1"), "off\n"),
+        (second("exit 125"), "off\n"),
+        (second("kill -9 $$"), "off\n"),
+        (gone.0.into(), gone.1.trim_end()),
+    ] {
+        let output = run("log=", &how, &["check", image, copy.to_str().unwrap()]);
+        let text = String::from_utf8_lossy(&output.stdout);
+        let end = format!("the fix\n{error}\nExit code: 125\nCOULDNT_RUN\n");
+        assert!(text.ends_with(&end), "{how}\n{text}");
+        assert!(copy.join("fix.patch").exists(), "{how}");
+    }
 }
 
 #[test]
