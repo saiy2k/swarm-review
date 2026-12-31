@@ -45,7 +45,7 @@ flowchart TD
     X(["Closed"])
 
     F -- "FOUND" --> D
-    D -- "ACCEPTED" --> R
+    D -- "right format" --> R
     R -- "FAILS_AS_CLAIMED, or with a fix, FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX" --> V
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
@@ -81,8 +81,7 @@ flowchart TD
 | Step | How it can end |
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
-| Format check | `ACCEPTED`, `REFUSED` |
-| Runner | `FAILS_AS_CLAIMED`, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`, `DOESNT_FAIL`, `COULDNT_RUN` |
+| Format check | `REFUSED`, or it goes on to the runner |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -98,16 +97,9 @@ Finder:
 
 Format check:
 
-- `ACCEPTED`: the finding has the right format, so its test can run.
 - `REFUSED`: the finding has the wrong format, and goes back to the finder.
 
-Runner:
-
-- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. The finding has no fix, or the test couldn't run with it. Then the runner deletes the fix, and the finding goes on without one.
-- `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: the same, and the test passes with the finding's fix.
-- `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`: the test shows the bug, but also fails with the fix. The finding goes back to the finder.
-- `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
-- `COULDNT_RUN`: the test was stopped, or failed in some other way, so it tells us nothing.
+Runner: the help text in [main.rs](../src/main.rs) lists its answers, and [reproduce.rs](../src/reproduce.rs) says when it gives each one.
 
 Disprover, who also gives the reason, and for a finding the severity and whether it explains the report:
 
@@ -115,8 +107,6 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 - `DISPROVED`: the answer was proved wrong, so we drop it.
 
 ## A finding
-
-A folder with `finding.json`, `test.patch` and, if there is a fix, `fix.patch`. [triage.md](../prompts/triage.md) says what goes in them and what a fix may change, and [finding.schema.json](../prompts/finding.schema.json) describes each field of `finding.json`. The format check uses that schema.
 
 The fix only checks the cause. It isn't a suggestion, so our comment leaves it out. If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository. Without a fix, our comment or private report says that the cause wasn't checked.
 
@@ -130,7 +120,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 
 [POC.md](POC.md#how-it-works) says what one try is, and that a report gets up to three. The details:
 
-- Until a finding passes the format check and the test, the finder sees every error at once and can correct it.
+- Until a finding passes the format check and the test, the finder sees one error at a time, and can correct it.
 - A finder has one day for a task, and our runner tests up to five findings from them in that time, the first one included. If their finding is sent back, they can correct it, or give another answer, until the task runs out of time or the fifth one fails. After that, it counts as a try. Running out of time without a finding doesn't, and the same finder or a different one can get that report again.
 - Nobody is both a finder and a disprover for the same report. Someone is a finder once they hand anything in, and a disprover once they are given an answer.
 - If the third try fails too, or too few operators are left to start or finish one, we decide, in the beta too, because nobody has checked what the comment says.

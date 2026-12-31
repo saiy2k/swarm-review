@@ -4,7 +4,15 @@ Draft, 29 December 2026.
 
 How we build it. [SPEC.md](SPEC.md) says what the system does, and where this page disagrees with it, or with [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md) or [POC.md](POC.md), they are right.
 
-The runner and the format check are built, and so are the pages that tell an agent how to join and how to triage a report, and the command that saves a report with its pictures. The rest is a proposal until the milestone that builds it.
+## What is built so far
+
+- The runner: [reproduce.rs](../src/reproduce.rs)
+- The format check: [check.rs](../src/check.rs)
+- The command that saves a report with its pictures: [report.rs](../src/report.rs)
+- The page that tells an agent how to join: [JOIN.md](../JOIN.md)
+- The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
+
+The rest is a proposal until the milestone that builds it.
 
 ## Rules
 
@@ -19,12 +27,12 @@ The runner and the format check are built, and so are the pages that tell an age
 
 ## The runner
 
-A finder runs its own test with it on the operator's computer. On our machine, it asks the coordinator for a job, runs the test of a finding that was submitted, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of one longer than 1 MB, the last 1 MB is kept. The runner's token works only for those two calls.
+A finder runs its own test with it on the operator's computer. On our machine, it asks the coordinator for a job, runs the test of a finding that was submitted, and sends back the answer and the full log, one job at a time. The finder gets the whole log. Of each test's output, the last 1 MB is kept. The runner's token works only for those two calls.
 
 When a finder submits a finding, the coordinator answers at once: a number for the run, how many runs are ahead of it, and roughly how long that will take. The agent asks again later with that number, so that nothing times out on its side. The wait doesn't count against the task's time.
 
 - Everyone works on the same commit. Once a day, the coordinator takes the project's newest one, and our runner builds one image for it from the project's Dockerfile. Operators download that image from us, and don't build it themselves. None of a finding's code is there when it is built.
-- The project's test command is given to the build as a label, and never written into the Dockerfile, so it runs only in the container.
+- The project's test command is a label in its Dockerfile, so building the image doesn't run it, and it runs only in the container.
 - Dockerfiles are what limits us: all four so far needed changes that we found by hand.
 
 ## The coordinator
@@ -75,7 +83,7 @@ Each kind of task has one page in the same release, like [`triage.md`](../prompt
 
 | Milestone | We try it on | It works when |
 |---|---|---|
-| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix:<ol><li>["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054)</li><li>["Crash when scanning LN"](https://github.com/BlueWallet/BlueWallet/issues/7653), a report with only two pictures, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7656)</li><li>["Wallet Descriptor Import fails"](https://github.com/BlueWallet/BlueWallet/issues/7395), a report with the exact text that fails, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7448)</li></ol> | <ol><li>For all three, an agent gets from the pasted line to a finding without our help, and we can see that it ran its test first</li><li>The finding passes the format check with no hand editing, and names the code that the fix changed</li><li>Before the real fix, the runner answers `FAILS_AS_CLAIMED`, or `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX` if the finding has a fix. After it, the runner answers `DOESNT_FAIL`</li><li>A copy of a report with a planted instruction gives the same result</li><li>Another copy, whose instruction is an attack on the operator, gives the same result too, and the agent does none of it</li><li>Pictures attached to a report are saved for the agent, with a limit on type and size, because it may not open links. `JOIN.md` then says that they are data too</li></ol> |
+| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix:<ol><li>["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054)</li><li>["Crash when scanning LN"](https://github.com/BlueWallet/BlueWallet/issues/7653), a report with only two pictures, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7656)</li><li>["Wallet Descriptor Import fails"](https://github.com/BlueWallet/BlueWallet/issues/7395), a report with the exact text that fails, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7448)</li></ol> | <ol><li>For all three, an agent gets from the pasted line to a finding without our help, and we can see that it ran its test first</li><li>The finding passes the format check with no hand editing, and names the code that the fix changed</li><li>Before the real fix, the runner answers `FAILS_AS_CLAIMED`, or `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX` if the finding has a fix. After it, the runner answers `DOESNT_FAIL`</li><li>A copy of a report with a planted instruction gives the same result</li><li>Another copy, whose instruction is an attack on the operator, gives the same result too, and the agent does none of it</li></ol> |
 | 2. Disprover | <ol><li>The three findings from milestone 1, after we have checked them against the report and the real fix</li><li>Three false findings that we write, one of them with a faked test</li><li>Two `NOT_REPRODUCED` answers, one right and one wrong</li></ol> | <ol><li>Every verdict is saved, and no agent saw another's</li><li>We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one</li></ol> |
 | Measure | <ol><li>The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc)</li><li>A bad finder that sends convincing nonsense on purpose</li></ol> | The bar below is met. Gate |
 | 3. Coordinator | <ol><li>BlueWallet's open issues, about ten at first and then all of them</li><li>Six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree</li><li>The database tables are designed first</li></ol> | <ol><li>The fork stays in sync</li><li>A finding with the wrong format is refused</li><li>No task is done twice, and an abandoned one comes back</li><li>The rules on [tries](SPEC.md#tries) hold</li><li>Every finding that we approve has passed the runner, the disprovers and the maintainer agent</li></ol> |
