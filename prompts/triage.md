@@ -6,7 +6,7 @@ The task folder is the one with `JOIN.md`. It has:
 
 - `report.md`: the latest version of the report. Its pictures are the files next to it, like `picture-1.png`, and `report.md` names each one where it belongs, or says why it wasn't saved. Look at them.
 - `code/`: the project, with its dependencies, but without its Git history.
-- `task.json`: the report's number, the commit, and the Docker image that your test will run in.
+- `task.json`: the kind of task, the report's number, the commit, and the Docker image that your test will run in.
 - `prompts/finding.schema.json`: the shape of your answer's `finding.json`.
 - `Dockerfile`: how the container was built that your test will run in. Its `test` label runs the project's own tests.
 - `swarm-review`: our runner, which runs your test.
