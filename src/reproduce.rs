@@ -56,25 +56,11 @@ pub fn reproduce(
         return Err(refused("the patch contains the failure text"));
     }
 
-    let labels = labels(image)?;
-    // An empty label counts as not set.
-    let label = |name: &str| labels[name].as_str().filter(|text| !text.is_empty());
-    let memory = label("memory").unwrap_or("1g");
-    if let Some(own) = label("test") {
-        let (code, output) = run(
-            image,
-            memory,
-            Vec::new(),
-            r#"exec sh -c "$1" </dev/null 2>&1"#,
-            own,
-        )?;
-        println!("[swarm-review] The project's own tests");
-        io::stdout().write_all(&output)?;
-        if code != 0 {
-            println!("The project's own tests fail, so a new failure proves nothing.");
-            return Ok("COULDNT_RUN");
-        }
+    if own_tests(image)? == Some(false) {
+        return Ok("COULDNT_RUN");
     }
+    let labels = labels(image)?;
+    let memory = memory(&labels);
 
     // Git's warnings are left out.
     let script =
@@ -108,6 +94,31 @@ pub fn reproduce(
         0 => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
         _ => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
     })
+}
+
+/// Whether the project's own tests pass. None if the image has no label for them.
+pub fn own_tests(image: &str) -> Result<Option<bool>> {
+    let labels = labels(image)?;
+    let Some(own) = label(&labels, "test") else {
+        return Ok(None);
+    };
+    let script = r#"exec sh -c "$1" </dev/null 2>&1"#;
+    let (code, output) = run(image, memory(&labels), Vec::new(), script, own)?;
+    println!("[swarm-review] The project's own tests");
+    io::stdout().write_all(&output)?;
+    if code != 0 {
+        println!("The project's own tests fail, so a new failure proves nothing.");
+    }
+    Ok(Some(code == 0))
+}
+
+/// An empty label counts as not set.
+fn label<'a>(labels: &'a Value, name: &str) -> Option<&'a str> {
+    labels[name].as_str().filter(|text| !text.is_empty())
+}
+
+fn memory(labels: &Value) -> &str {
+    label(labels, "memory").unwrap_or("1g")
 }
 
 /// Printed outside the container's output, so it can't count as the failure text.

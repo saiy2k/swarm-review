@@ -502,6 +502,16 @@ fn own_tests_that_fail() {
         swarm_review(&["check", "own-tests-fail", "findings/embit-extra-space"]),
         (Some(0), text.into())
     );
+    assert_eq!(
+        swarm_review(&["check", "own-tests-fail"]),
+        (Some(0), text.into())
+    );
+    let text = "REFUSED: the image has no label for the project's own tests\n";
+    extend("no-own-tests", "own-tests-fail:before", "LABEL test=\"\"");
+    assert_eq!(
+        swarm_review(&["check", "no-own-tests"]),
+        (Some(2), text.into())
+    );
 }
 
 /// The format check, the project's own tests, the finding's test, and that test with the fix.
@@ -521,6 +531,10 @@ fn steps_of_check() {
         fs::write(folder.join("finding.json"), json.to_string()).unwrap();
         swarm_review(&["check", "steps", folder.to_str().unwrap()])
     };
+
+    // Without a finding, only the project's own tests run.
+    let text = "[swarm-review] The project's own tests\nown tests\nOWN_TESTS_PASS\n";
+    assert_eq!(swarm_review(&["check", "steps"]), (Some(0), text.into()));
 
     let (code, text) = check(&json);
     assert_eq!(code, Some(0));
