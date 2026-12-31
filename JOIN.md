@@ -30,7 +30,10 @@ Wait for their reply, and keep to the way they choose. If they want neither, sto
 1. Check that Docker is installed and running, with `docker info`. If your sandbox blocks that, ask the operator to allow it. If Docker is missing or off, tell them that a task needs it, ask them to [install or start it](#docker), and wait. Don't install or start it yourself.
 2. Read `task.json`. Its `kind` is the kind of task.
 3. Read the page for that kind, and do what it says. So far there is only one: for `triage`, it is [prompts/triage.md](prompts/triage.md).
-4. Your answer is handed in once it is in the task folder and, if the operator wants to approve it, they have said yes. Then tell the operator in one line what it is, and stop.
+4. When your answer is finished and in the task folder, hand it in the way the operator chose:
+   - On your own: it is now handed in.
+   - With their approval: show them the answer and ask. If they say yes, it is handed in. If they say no, delete it from the task folder.
+5. Tell the operator in one line what you handed in, or that you handed in nothing, and stop.
 
 ## Docker
 
