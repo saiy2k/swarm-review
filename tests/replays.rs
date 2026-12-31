@@ -8,14 +8,20 @@ use std::{
     process::{self, Command, Stdio},
 };
 
-/// Run the program and return the last line it prints.
-fn answer(args: &[&str]) -> String {
+/// Run the program and return its exit code and everything it prints.
+fn swarm_review(args: &[&str]) -> (Option<i32>, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
         .args(args)
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&output.stdout) + String::from_utf8_lossy(&output.stderr);
     println!("{args:?}\n{text}");
+    (output.status.code(), text.into())
+}
+
+/// Run the program and return the last line it prints.
+fn answer(args: &[&str]) -> String {
+    let (_, text) = swarm_review(args);
     text.lines().last().unwrap_or_default().into()
 }
 
@@ -477,10 +483,58 @@ fn own_tests_that_fail() {
         "own-tests-fail:before",
         "LABEL test=false",
     );
+    // Nothing about the finding's test, because it doesn't run.
+    let text = "The project's own tests fail, so a new failure proves nothing.\nCOULDNT_RUN\n";
     assert_eq!(
-        answer(&["check", "own-tests-fail", "findings/embit-extra-space"]),
-        "COULDNT_RUN"
+        swarm_review(&["check", "own-tests-fail", "findings/embit-extra-space"]),
+        (Some(0), text.into())
     );
+}
+
+/// The format check, the project's own tests, the finding's test, and that test with the fix.
+/// They run in this order, and `check` stops at the first one that fails.
+#[test]
+fn steps_of_check() {
+    let name = "embit-extra-space";
+    let mut json = finding(name);
+    build("steps:before", "embit", json["commit"].as_str().unwrap());
+    extend("steps", "steps:before", r#"LABEL test="echo own tests""#);
+    let folder = folder("steps");
+    let folder = &folder.0;
+    for patch in ["test.patch", "fix.patch"] {
+        fs::copy(format!("findings/{name}/{patch}"), folder.join(patch)).unwrap();
+    }
+    let check = |json: &Value| {
+        fs::write(folder.join("finding.json"), json.to_string()).unwrap();
+        swarm_review(&["check", "steps", folder.to_str().unwrap()])
+    };
+
+    let (code, text) = check(&json);
+    assert_eq!(code, Some(0));
+    let mut rest = text.strip_prefix("own tests\n").unwrap();
+    for step in ["\nExit code: 1\n", "\nWith the fix:\n", "\nExit code: 0\n"] {
+        rest = rest.split_once(step).unwrap().1;
+    }
+    assert_eq!(rest, "FAILS_AS_CLAIMED, and passes with the fix\n");
+
+    // The finding's test doesn't fail as claimed, so it doesn't run with the fix.
+    for (command, end) in [
+        ("true", "Exit code: 0\nDOESNT_FAIL\n"),
+        ("exit 3", "Exit code: 3\nCOULDNT_RUN\n"),
+    ] {
+        json["command"] = json!(command);
+        assert_eq!(check(&json), (Some(0), format!("own tests\n\n{end}")));
+    }
+
+    // The format is wrong, so no test runs.
+    json["commit"] = json!("0".repeat(40));
+    let text = "REFUSED: commit isn't the one in the image\n";
+    assert_eq!(check(&json), (Some(2), text.into()));
+
+    // Docker fails, because there is no such image.
+    let patch = format!("findings/{name}/test.patch");
+    let (code, _) = swarm_review(&["reproduce", "no-such-image", &patch, "true", "failure"]);
+    assert_eq!(code, Some(2));
 }
 
 #[test]
