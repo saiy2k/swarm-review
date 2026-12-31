@@ -53,10 +53,10 @@ If you can't find the cause, or no test in this container can show the bug, ther
 
 ## Run your test
 
-Do this before you hand in a finding. In the task folder, with the next number for the log:
+Do this before you hand in a finding. In the task folder, with the next number in place of `N`:
 
 ```
-./swarm-review check IMAGE finding > check2.log 2>&1
+./swarm-review check IMAGE finding > checkN.log 2>&1
 ```
 
 It checks the format. Then it runs the project's own tests, your test, and your test with the fix, each in Docker with no internet. This takes a few minutes, and can take much longer, so run it in the background if your commands have a time limit.
