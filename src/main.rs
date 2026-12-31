@@ -6,14 +6,14 @@ use std::{env, path::Path, process::ExitCode};
 
 const USAGE: &str = "\
 swarm-review check IMAGE FINDING
-    Check that a finding has the right format, then reproduce it.
+    Check that a finding has the right format, then reproduce it. Deletes its fix if the test can't run with it.
 swarm-review reproduce IMAGE PATCH COMMAND FAILURE [FIX]
     Run one finding's test in a container with no internet, and say whether it fails as claimed.
     If it does, run it once more with the patch FIX, and say whether it passes.
 swarm-review fetch OWNER/NAME ISSUE FOLDER
     Save a user's report on GitHub as report.md in a new folder, with its pictures next to it. Needs gh, signed in, and curl.
 
-The arguments must be UTF-8. The last line is the answer: DOESNT_FAIL, COULDNT_RUN, SAVED, FAILS_AS_CLAIMED, or with a fix, FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX, FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX or FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX. Or it is \"REFUSED: \" and the reason.
+The arguments must be UTF-8. The last line is the answer: DOESNT_FAIL, COULDNT_RUN, SAVED, FAILS_AS_CLAIMED, or with a fix, FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX or FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX. Or it is \"REFUSED: \" and the reason.
 TIMEOUT is the limit for a test in seconds, 300 unless set. 0 means no limit.";
 
 fn main() -> ExitCode {

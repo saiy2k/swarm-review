@@ -32,6 +32,7 @@ pub fn check_patch(patch: &Path) -> Result<()> {
 
 /// The patch adds the test, `command` runs it, and `failure` is text its output must show, but the patch must not.
 /// If the test fails as claimed, it runs once more with the fix, if there is one, and must then pass.
+/// If it can't run with the fix, the answer is the same as without one.
 pub fn reproduce(
     image: &str,
     patch: &Path,
@@ -94,9 +95,12 @@ pub fn reproduce(
     println!("\nWith the fix:");
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
+    if stopped(code) {
+        println!("The test couldn't run with the fix, so the fix is left out.");
+        return Ok(answer);
+    }
     Ok(match code {
         0 => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
-        _ if stopped(code) => "FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX",
         _ => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
     })
 }

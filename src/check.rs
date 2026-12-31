@@ -73,7 +73,12 @@ pub fn check(image: &str, finding: &Path) -> Result<&'static str> {
         check_fix(image, fix, &patch, file, upstream)?;
     }
 
-    reproduce(image, &patch, command, failure, fix)
+    let answer = reproduce(image, &patch, command, failure, fix)?;
+    if let Some(fix) = fix.filter(|_| answer == "FAILS_AS_CLAIMED") {
+        // The test couldn't run with it, so it checked nothing.
+        fs::remove_file(fix)?;
+    }
+    Ok(answer)
 }
 
 /// The fix may add three lines and remove three, all in the blamed file. If the cause is in another repository,

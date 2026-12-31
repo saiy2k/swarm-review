@@ -371,7 +371,21 @@ fn fixes() {
     ] {
         write("fix.patch", &fix);
         assert_eq!(answer(&["check", image, path]), expected);
+        assert!(folder.0.join("fix.patch").exists());
     }
+
+    // With this fix, the test's process ends as if the command couldn't run.
+    let stops = good.replace(
+        "words = mnemonic.split(\" \")",
+        "__import__(\"os\")._exit(126)",
+    );
+    write("fix.patch", &stops);
+    let left_out =
+        "The test couldn't run with the fix, so the fix is left out.\nFAILS_AS_CLAIMED\n";
+    let (code, text) = swarm_review(&["check", image, path]);
+    assert_eq!(code, Some(0));
+    assert!(text.ends_with(left_out));
+    assert!(!folder.0.join("fix.patch").exists());
 
     // The format check refuses this fix, but `reproduce` can still get one that it can't apply.
     let patch = format!("{path}/test.patch");
@@ -380,7 +394,9 @@ fn fixes() {
     let (command, failure) = (text("command"), text("failure"));
     let reproduce = || answer(&["reproduce", image, &patch, command, failure, &fix]);
     write("fix.patch", &good.replace("Jimmy", "Another"));
-    assert_eq!(reproduce(), "FAILS_AS_CLAIMED_BUT_COULDNT_RUN_WITH_FIX");
+    assert_eq!(reproduce(), "FAILS_AS_CLAIMED");
+    // It is the user's own file.
+    assert!(Path::new(&fix).exists());
     write("fix.patch", "");
     assert_eq!(reproduce(), "REFUSED: the patch isn't a file, or is empty");
 
