@@ -3,7 +3,6 @@ mod check;
 mod docker;
 mod finding;
 mod own_tests;
-mod patch;
 mod pictures;
 mod report;
 mod reproduce;

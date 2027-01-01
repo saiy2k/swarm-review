@@ -7,7 +7,7 @@ How we build it. [SPEC.md](SPEC.md) says what the system does, and where this pa
 ## What is built so far
 
 - The runner: [reproduce.rs](../src/reproduce.rs), which starts Docker through [docker.rs](../src/docker.rs)
-- The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and [patch.rs](../src/patch.rs) for the patch
+- The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and the patch
 - The command that saves a report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
 - The page that tells an agent how to join: [JOIN.md](../JOIN.md)
 - The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)

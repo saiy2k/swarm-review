@@ -3,8 +3,8 @@
 use crate::{
     answer::{Answer, Result, refused},
     docker::{DOCKER_FAILED, Labels, run, stopped},
+    finding::non_empty_file,
     own_tests::own_tests,
-    patch::non_empty_file,
 };
 use std::{
     fs,
