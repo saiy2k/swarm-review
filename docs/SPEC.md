@@ -58,7 +58,7 @@ flowchart TD
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED or COULDNT_RUN" --> F
-    R -- "DOESNT_FAIL, COULDNT_RUN, or FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX" --> F
+    R -- "REFUSED, DOESNT_FAIL, COULDNT_RUN, or FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX" --> F
     F -- "TIMED_OUT with a finding not corrected, or the fifth one failed on our runner" --> E
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
@@ -82,6 +82,7 @@ flowchart TD
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
 | Format check | `REFUSED`, `COULDNT_RUN`, or it goes on to the runner |
+| Runner | `FAILS_AS_CLAIMED`, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`, `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`, `DOESNT_FAIL`, `COULDNT_RUN`, `REFUSED` |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -97,10 +98,17 @@ Finder:
 
 Format check:
 
-- `REFUSED`: the finding has the wrong format, and goes back to the finder.
+- `REFUSED`: the finding has the wrong format, isn't about the code in the image, or has a fix that changes more than it may. It goes back to the finder.
 - `COULDNT_RUN`: Docker failed, which says nothing about the finding. It goes back to the finder too, as after the runner's `COULDNT_RUN`.
 
-Runner: the help text in [main.rs](../src/main.rs) lists its answers, and [reproduce.rs](../src/reproduce.rs) says when it gives each one.
+Runner, which first runs the project's own tests:
+
+- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug. The finding has no fix, or the test couldn't run with it. Then the runner deletes the fix, and the finding goes on without one.
+- `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: the same, and the test passes with the finding's fix.
+- `FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX`: the test shows the bug, but also fails with the fix. The finding goes back to the finder.
+- `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
+- `COULDNT_RUN`: the project's own tests don't pass, or the finding's test couldn't start, was stopped, or failed in some other way, so it tells us nothing. It is also the answer if Docker fails, even in the run with the fix, and then the fix is kept.
+- `REFUSED`: the test's patch contains the text that the test should fail with, so that text in the output would prove nothing. No test runs, and the finding goes back to the finder.
 
 Disprover, who also gives the reason, and for a finding the severity and whether it explains the report:
 
