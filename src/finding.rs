@@ -153,5 +153,34 @@ mod tests {
             let reason = format!("REFUSED: {field}: value is not of type \"string\"");
             assert_eq!(error(json), reason);
         }
+        for field in text {
+            for empty in ["", " \n", "\0", "text\0"] {
+                let mut json = good.clone();
+                json[field] = empty.into();
+                let reason = format!(
+                    r#"REFUSED: {field}: value does not match "^[^\u0000]*[^\s\u0000][^\u0000]*$""#
+                );
+                assert_eq!(error(json), reason, "{empty:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn range_of_line() {
+        let parse_line = |line: i64| parse(GOOD.replace("13", &line.to_string()).as_bytes());
+        for line in [1, 999_999_999] {
+            assert_eq!(parse_line(line).unwrap()["line"], line);
+        }
+        for (line, reason) in [
+            (-1, "less than the minimum of 1"),
+            (0, "less than the minimum of 1"),
+            (
+                1_000_000_000,
+                "greater than or equal to the maximum of 1000000000",
+            ),
+        ] {
+            let error = parse_line(line).unwrap_err().to_string();
+            assert_eq!(error, format!("REFUSED: line: value is {reason}"));
+        }
     }
 }

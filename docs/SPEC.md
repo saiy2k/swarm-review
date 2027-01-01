@@ -103,6 +103,8 @@ Format check:
 - `REFUSED`: something is wrong with the finding, so it goes back to the finder. The reason is one of these:
   - One of its files is missing, empty or in the wrong format.
   - It doesn't match the code in the image.
+  - Its test doesn't fit that code.
+- `REFUSED` also if the image has no label with the command for the project's own tests. That isn't the finding's fault: we have to correct the image.
 - `COULDNT_RUN`: Docker failed, which says nothing about the finding. It goes back to the finder too, as after the runner's `COULDNT_RUN`.
 
 Runner, which first runs the project's own tests:
@@ -119,7 +121,7 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 
 ## A finding
 
-If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository.
+If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository. Our comment or private report says that the cause wasn't checked by running code.
 
 ## Who gets which task
 

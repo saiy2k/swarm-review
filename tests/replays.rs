@@ -294,6 +294,16 @@ fn findings_that_are_refused() {
         &format!("{{}} {good}"),
         "finding.json is missing, or isn't one JSON object",
     );
+
+    // The last one changes a line that isn't in the code.
+    for patch in [
+        "not a patch\n",
+        "--- a/missing.py\n+++ b/missing.py\n@@ -1 +1 @@\n-a\n+b\n",
+        "--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-not in the file\n+b\n",
+    ] {
+        fs::write(bad.join("test.patch"), patch).unwrap();
+        check(&good.to_string(), "test.patch isn't a patch for this code");
+    }
 }
 
 /// Too few and too many for each command, and some that no command takes. This doesn't need Docker.
@@ -393,6 +403,10 @@ fn own_tests_that_fail() {
         swarm_review(&["check", "no-own-tests"]),
         (Some(2), text.into())
     );
+    assert_eq!(
+        swarm_review(&["check", "no-own-tests", "findings/embit-extra-space"]),
+        (Some(2), text.into())
+    );
 }
 
 /// The format check, the project's own tests and the finding's test.
@@ -482,20 +496,26 @@ fn docker_stops() {
             .unwrap()
     };
     let path = format!("findings/{name}");
-    for (step, (how, error)) in [("rev-parse", off), ("cat-file", off), ("rev-parse", gone)] {
+    for (step, (how, error)) in [
+        ("rev-parse", off),
+        ("cat-file", off),
+        ("--check", off),
+        ("rev-parse", gone),
+        ("cat-file", gone),
+    ] {
         let output = run(step, how, &["check", image, &path]);
         assert_eq!(String::from_utf8_lossy(&output.stderr), error, "{step}");
         assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
     }
 
     // The project's own tests run, and then Docker fails, before or during the finding's test.
-    let second = "[ -e \"$0.labels\" ] && chmod -x \"$0\"; touch \"$0.labels\"";
+    let third = "echo >>\"$0.labels\"; [ $(wc -l <\"$0.labels\") = 3 ] && chmod -x \"$0\"";
     for (step, how, error) in [
         ("log=", "echo off; exit 1", "off\n"),
         ("log=", "echo off; exit 125", "off\n"),
         ("log=", "echo off; kill -9 $$", "off\n"),
-        // The labels are read twice, and the finding's test comes after the second time.
-        ("inspect", second, gone.1.trim_end()),
+        // The labels are read three times, and the finding's test comes after the last one.
+        ("inspect", third, gone.1.trim_end()),
     ] {
         let output = run(step, how, &["check", image, &path]);
         let text = String::from_utf8_lossy(&output.stdout);
@@ -506,8 +526,9 @@ fn docker_stops() {
 
 #[test]
 fn empty_settings_count_as_not_set() {
-    let commit = finding("embit-extra-space")["commit"].clone();
-    build("empty-labels:before", "embit", commit.as_str().unwrap());
+    let json = finding("embit-extra-space");
+    let text = |field: &str| json[field].as_str().unwrap();
+    build("empty-labels:before", "embit", text("commit"));
     extend(
         "empty-labels",
         "empty-labels:before",
@@ -515,7 +536,9 @@ fn empty_settings_count_as_not_set() {
     );
     let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
         .env("TIMEOUT", "")
-        .args(["check", "empty-labels", "findings/embit-extra-space"])
+        .args(["reproduce", "empty-labels"])
+        .arg("findings/embit-extra-space/test.patch")
+        .args([text("command"), text("failure")])
         .output()
         .unwrap();
     assert!(output.stdout.ends_with(b"FAILS_AS_CLAIMED\n"));

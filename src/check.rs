@@ -2,28 +2,33 @@
 
 use crate::{
     answer::{Answer, Result, refused},
-    docker::git_in_image,
+    docker::{Labels, git_in_image},
     finding::Finding,
     own_tests::own_tests,
     reproduce::{contains, reproduce},
 };
-use std::path::Path;
+use std::{error::Error, fs::File, path::Path, process::Stdio};
 
 /// Without a finding, only the project's own tests run.
 pub fn check_image(image: &str) -> Result<Answer> {
     match own_tests(image)? {
         Some(true) => Ok(Answer::OwnTestsPass),
         Some(false) => Ok(Answer::CouldntRun),
-        None => Err(refused(
-            "the image has no label for the project's own tests",
-        )),
+        None => Err(no_own_tests()),
     }
+}
+
+fn no_own_tests() -> Box<dyn Error> {
+    refused("the image has no label for the project's own tests")
 }
 
 pub fn check(image: &str, folder: &Path) -> Result<Answer> {
     let finding = Finding::read(folder)?;
-    if !check_code(image, &finding)? {
+    if !check_code(image, &finding)? || !check_test(image, &finding.test)? {
         return Ok(Answer::CouldntRun);
+    }
+    if Labels::read(image)?.test().is_none() {
+        return Err(no_own_tests());
     }
     reproduce(image, &finding.test, &finding.command, &finding.failure)
 }
@@ -38,14 +43,14 @@ fn check_code(image: &str, finding: &Finding) -> Result<bool> {
         code,
         ..
     } = finding;
-    let Some(head) = git_in_image(image, &["rev-parse", "HEAD"])? else {
+    let Some(head) = git_in_image(image, &["rev-parse", "HEAD"], Stdio::null())? else {
         return Ok(false);
     };
     if head.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
     }
     let blob = format!("HEAD:{file}");
-    let Some(source) = git_in_image(image, &["cat-file", "blob", &blob])
+    let Some(source) = git_in_image(image, &["cat-file", "blob", &blob], Stdio::null())
         .map_err(|_| refused(&format!("there is no file {file}")))?
     else {
         return Ok(false);
@@ -60,4 +65,11 @@ fn check_code(image: &str, finding: &Finding) -> Result<bool> {
         )));
     }
     Ok(true)
+}
+
+/// The patch with the test must fit the code. False if Docker failed.
+fn check_test(image: &str, test: &Path) -> Result<bool> {
+    let fits = git_in_image(image, &["apply", "--check", "-"], File::open(test)?.into())
+        .map_err(|_| refused("test.patch isn't a patch for this code"))?;
+    Ok(fits.is_some())
 }
