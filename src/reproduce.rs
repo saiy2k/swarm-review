@@ -2,7 +2,7 @@
 
 use crate::{
     answer::{Answer, Result, refused},
-    docker::{DOCKER_FAILED, Labels, run, stopped},
+    docker::{CANNOT_RUN, DOCKER_FAILED, KILLED, Labels, TERMINATED, run, stopped},
     finding::non_empty_file,
     own_tests::own_tests,
 };
@@ -31,9 +31,10 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
     }
     let labels = Labels::read(image)?;
     // Git's warnings are left out.
-    let script =
-        r#"log=$(git apply - 2>&1) || { echo "$log"; exit 126; }; exec sh -c "$1" </dev/null 2>&1"#;
-    let (code, output) = run(image, labels.memory(), patch, script, command)?;
+    let script = format!(
+        r#"log=$(git apply - 2>&1) || {{ echo "$log"; exit {CANNOT_RUN}; }}; exec sh -c "$1" </dev/null 2>&1"#
+    );
+    let (code, output) = run(image, labels.memory(), patch, &script, command)?;
     println!("{}", heading(&name, code));
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
@@ -49,7 +50,7 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
 /// Printed outside the container's output, so it can't count as the failure text.
 /// After these codes we don't know whether the patch was applied, so it doesn't say so.
 fn heading(patch: &str, code: i32) -> String {
-    if matches!(code, DOCKER_FAILED | 126 | 137 | 143) {
+    if matches!(code, DOCKER_FAILED | CANNOT_RUN | KILLED | TERMINATED) {
         "\n[swarm-review] The finding's test".into()
     } else {
         format!("\n[swarm-review] The finding's test, {patch} applied")
@@ -63,6 +64,7 @@ pub fn contains(text: &[u8], part: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::docker::COMMAND_NOT_FOUND;
 
     #[test]
     fn text_in_the_output() {
@@ -75,10 +77,10 @@ mod tests {
     #[test]
     fn heading_says_applied_only_if_we_know() {
         let applied = "\n[swarm-review] The finding's test, a.patch applied";
-        for code in [0, 1, 127] {
+        for code in [0, 1, COMMAND_NOT_FOUND] {
             assert_eq!(heading("a.patch", code), applied);
         }
-        for code in [125, 126, 137, 143] {
+        for code in [DOCKER_FAILED, CANNOT_RUN, KILLED, TERMINATED] {
             assert_eq!(
                 heading("a.patch", code),
                 "\n[swarm-review] The finding's test"
