@@ -295,11 +295,12 @@ fn findings_that_are_refused() {
         "finding.json is missing, or isn't one JSON object",
     );
 
-    // The last one changes a line that isn't in the code.
+    // The third one changes a line that isn't in the code, and the last one adds a file beneath a file.
     for patch in [
         "not a patch\n",
         "--- a/missing.py\n+++ b/missing.py\n@@ -1 +1 @@\n-a\n+b\n",
         "--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-not in the file\n+b\n",
+        "--- /dev/null\n+++ b/src/embit/bip39.py/test.py\n@@ -0,0 +1 @@\n+a\n",
     ] {
         fs::write(bad.join("test.patch"), patch).unwrap();
         check(&good.to_string(), "test.patch isn't a patch for this code");
@@ -499,7 +500,7 @@ fn docker_stops() {
     for (step, (how, error)) in [
         ("rev-parse", off),
         ("cat-file", off),
-        ("--check", off),
+        (" git apply -", off),
         ("rev-parse", gone),
         ("cat-file", gone),
     ] {

@@ -61,10 +61,12 @@ impl Labels {
     }
 }
 
-/// A new container that takes input, has no internet, and is deleted when it ends. The image must be on this computer.
+/// A new container that takes input, has no internet and no log, and is deleted when it ends.
+/// The image must be on this computer.
 fn container() -> Command {
     let mut docker = Command::new("docker");
     docker.args(["run", "--rm", "-i", "--pull", "never", "--network", "none"]);
+    docker.args(["--log-driver", "none"]);
     docker
 }
 
@@ -113,7 +115,7 @@ pub fn run(
     let (reader, writer) = io::pipe()?;
     // The command is dropped here, and its ends of the pipe with it, or the reading below would never end.
     let docker = container()
-        .args(["--log-driver", "none", "--cap-drop", "ALL"])
+        .args(["--cap-drop", "ALL"])
         .args(["--security-opt", "no-new-privileges"])
         .args(["--pids-limit", "1024", "--memory", memory])
         .args(["--entrypoint", "timeout", image, "-s", "KILL", limit])

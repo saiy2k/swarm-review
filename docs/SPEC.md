@@ -121,7 +121,9 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 
 ## A finding
 
-If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository. Our comment or private report says that the cause wasn't checked by running code.
+If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository.
+
+Our comment or private report says that the cause wasn't checked by running code.
 
 ## Who gets which task
 
