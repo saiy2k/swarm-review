@@ -13,7 +13,7 @@ use std::{env, path::Path, process::ExitCode};
 const USAGE: &str = "\
 USAGE
     swarm-review check IMAGE [FINDING]
-    swarm-review reproduce IMAGE PATCH COMMAND FAILURE [FIX]
+    swarm-review reproduce IMAGE PATCH COMMAND FAILURE
     swarm-review fetch OWNER/NAME ISSUE FOLDER
 
     The arguments must be UTF-8. The last line is the answer: one of those
@@ -23,8 +23,7 @@ COMMANDS
     check
         Run the project's own tests in a container with no internet.
         With a finding, first check that it has the right format, and then
-        also reproduce it. Deletes the fix if the test can't run with it,
-        unless Docker failed.
+        also reproduce it.
 
         Answers without a finding:
             OWN_TESTS_PASS
@@ -35,17 +34,12 @@ COMMANDS
 
     reproduce
         Run one finding's test in a container with no internet, and say
-        whether it fails as claimed. If it does, run it once more with the
-        patch FIX, if there is one, and say whether it passes.
+        whether it fails as claimed.
 
         Answers:
             DOESNT_FAIL
             COULDNT_RUN
             FAILS_AS_CLAIMED
-
-        With a fix, also:
-            FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX
-            FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX
 
     fetch
         Save a user's report on GitHub as report.md in a new folder, with
@@ -65,9 +59,8 @@ fn main() -> ExitCode {
     let answer = match args[..] {
         ["check", image] => check::check_image(image),
         ["check", image, finding] => check::check(image, Path::new(finding)),
-        ["reproduce", image, patch, command, failure, ref fix @ ..] if fix.len() <= 1 => {
-            let fix = fix.first().map(Path::new);
-            reproduce::reproduce(image, Path::new(patch), command, failure, fix)
+        ["reproduce", image, patch, command, failure] => {
+            reproduce::reproduce(image, Path::new(patch), command, failure)
         }
         ["fetch", repository, issue, folder] => report::fetch(repository, issue, Path::new(folder)),
         _ => Err(USAGE.into()),
@@ -106,9 +99,7 @@ mod tests {
             OwnTestsPass => Some(DoesntFail),
             DoesntFail => Some(CouldntRun),
             CouldntRun => Some(FailsAsClaimed),
-            FailsAsClaimed => Some(FailsAsClaimedAndPassesWithFix),
-            FailsAsClaimedAndPassesWithFix => Some(FailsAsClaimedButFailsWithFix),
-            FailsAsClaimedButFailsWithFix => Some(Saved),
+            FailsAsClaimed => Some(Saved),
             Saved => None,
         }
     }

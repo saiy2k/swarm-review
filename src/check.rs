@@ -5,10 +5,9 @@ use crate::{
     docker::git_in_image,
     finding::Finding,
     own_tests::own_tests,
-    patch::check_fix,
     reproduce::{contains, reproduce},
 };
-use std::{fs, path::Path, process::Stdio};
+use std::path::Path;
 
 /// Without a finding, only the project's own tests run.
 pub fn check_image(image: &str) -> Result<Answer> {
@@ -26,25 +25,7 @@ pub fn check(image: &str, folder: &Path) -> Result<Answer> {
     if !check_code(image, &finding)? {
         return Ok(Answer::CouldntRun);
     }
-    let fix = finding.fix.as_deref();
-    if let Some(fix) = fix
-        && !check_fix(image, fix, &finding.test, &finding.file, finding.upstream)?
-    {
-        return Ok(Answer::CouldntRun);
-    }
-
-    let answer = reproduce(
-        image,
-        &finding.test,
-        &finding.command,
-        &finding.failure,
-        fix,
-    )?;
-    if let Some(fix) = fix.filter(|_| answer == Answer::FailsAsClaimed) {
-        // The test couldn't run with it, so it checked nothing.
-        fs::remove_file(fix)?;
-    }
-    Ok(answer)
+    reproduce(image, &finding.test, &finding.command, &finding.failure)
 }
 
 /// The image must have the finding's commit. The line the finding points to must contain the code it quotes.
@@ -57,14 +38,14 @@ fn check_code(image: &str, finding: &Finding) -> Result<bool> {
         code,
         ..
     } = finding;
-    let Some(head) = git_in_image(image, &["rev-parse", "HEAD"], Stdio::null())? else {
+    let Some(head) = git_in_image(image, &["rev-parse", "HEAD"])? else {
         return Ok(false);
     };
     if head.trim_ascii_end() != commit.as_bytes() {
         return Err(refused("commit isn't the one in the image"));
     }
     let blob = format!("HEAD:{file}");
-    let Some(source) = git_in_image(image, &["cat-file", "blob", &blob], Stdio::null())
+    let Some(source) = git_in_image(image, &["cat-file", "blob", &blob])
         .map_err(|_| refused(&format!("there is no file {file}")))?
     else {
         return Ok(false);

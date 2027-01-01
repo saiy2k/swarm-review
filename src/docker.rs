@@ -69,13 +69,13 @@ fn container() -> Command {
 }
 
 /// None if Docker failed, which says nothing about the finding. An error is git's own.
-pub fn git_in_image(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
+pub fn git_in_image(image: &str, args: &[&str]) -> Result<Option<Vec<u8>>> {
     let output = match container()
         .args(["--entrypoint", "sh", image, "-c"])
         .arg(format!(r#"git "$@" || exit {GIT_FAILED}"#))
         .arg("git")
         .args(args)
-        .stdin(input)
+        .stdin(Stdio::null())
         .output()
     {
         Ok(output) => output,
@@ -95,7 +95,7 @@ pub fn git_in_image(image: &str, args: &[&str], input: Stdio) -> Result<Option<V
     }
 }
 
-/// Run a shell script in a new container, with the patches as its input and `command` as `$1`.
+/// Run a shell script in a new container, with the patch as its input and `command` as `$1`.
 /// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
 /// That is why there is no --init.
 /// `docker run` ends with 1 if Docker is off, and with 125 if it fails in another way.
@@ -103,7 +103,7 @@ pub fn git_in_image(image: &str, args: &[&str], input: Stdio) -> Result<Option<V
 pub fn run(
     image: &str,
     memory: &str,
-    patches: Vec<u8>,
+    patch: Vec<u8>,
     script: &str,
     command: &str,
 ) -> Result<(i32, Vec<u8>)> {
@@ -128,7 +128,7 @@ pub fn run(
     };
     // On its own thread, because a long patch fills the pipe. It fails if the container ends early, which is fine.
     let mut input = docker.stdin.take().unwrap();
-    thread::spawn(move || input.write_all(&patches));
+    thread::spawn(move || input.write_all(&patch));
 
     let output = read_end(reader)?;
     Ok((script_code(docker.wait()?.code()), output))

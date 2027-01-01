@@ -7,7 +7,7 @@ How we build it. [SPEC.md](SPEC.md) says what the system does, and where this pa
 ## What is built so far
 
 - The runner: [reproduce.rs](../src/reproduce.rs), which starts Docker through [docker.rs](../src/docker.rs)
-- The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and [patch.rs](../src/patch.rs) for the patches
+- The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and [patch.rs](../src/patch.rs) for the patch
 - The command that saves a report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
 - The page that tells an agent how to join: [JOIN.md](../JOIN.md)
 - The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
@@ -51,7 +51,7 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 
 These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
 
-In the beta, the text, patches and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
+In the beta, the text, patch and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
 
 Milestone 3 designs how our agent that gives advice gets the findings from the coordinator.
 
@@ -118,8 +118,6 @@ Draft bar, to be fixed before any run: in system 4, none of the bad finder's fal
 - On a screen: a script opens the app, clicks through it, and prints what it saw. A desktop app or a browser runs in the container with a virtual screen. An Android app needs an emulator on a Linux machine with `/dev/kvm`, and a new virtual machine for each test from a stranger, deleted afterwards. iPhone apps are left out, because their simulator runs only on a Mac. An app that needs a server gets a fake one inside the image. We try it on three bugs, still to be picked: one that shows on Android in BlueWallet, one in a desktop app and one in a web app. It works when each shows before its fix, and not after it.
 
 ## What we learned so far
-
-A fix of at most three lines worked for the real fixes of the five examples in [findings/](../findings), and for the fixes that three agents wrote for BlueWallet's "Batch Limit Exceeded" bug.
 
 | Part | What we learned | What we changed |
 |---|---|---|

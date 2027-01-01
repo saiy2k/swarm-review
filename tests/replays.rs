@@ -122,14 +122,9 @@ fn findings_before_and_after_their_fix() {
         let (before, after) = (format!("{name}:before"), format!("{name}:after"));
         build(&before, project, text("commit"));
         build(&after, project, fix);
-        let expected = if name == "embit-extra-space" {
-            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
-        } else {
-            "FAILS_AS_CLAIMED"
-        };
         assert_eq!(
             answer(&["check", &before, &format!("findings/{name}")]),
-            expected
+            "FAILS_AS_CLAIMED"
         );
         let patch = format!("findings/{name}/test.patch");
         assert_eq!(
@@ -316,15 +311,7 @@ fn wrong_arguments() {
         &["check"],
         &["check", "image", "finding", "more"],
         &["reproduce", "image", "patch", "command"],
-        &[
-            "reproduce",
-            "image",
-            "patch",
-            "command",
-            "failure",
-            "fix",
-            "more",
-        ],
+        &["reproduce", "image", "patch", "command", "failure", "more"],
         &["fetch", "owner/name", "1"],
         &["fetch", "owner/name", "1", "folder", "more"],
     ] {
@@ -359,153 +346,6 @@ fn example_in_schema() {
     assert_eq!(
         answer(&["check", "no-such-image", path]),
         format!("REFUSED: {path}/test.patch isn't a file, or is empty")
-    );
-}
-
-/// A fix can be refused, or not work. With `upstream`, it changes the project's copy of the other repository.
-#[test]
-fn fixes() {
-    let name = "embit-extra-space";
-    let mut json = finding(name);
-    let image = "embit-extra-space:fixes";
-    build(image, "embit", json["commit"].as_str().unwrap());
-    let folder = folder("fixes");
-    let path = folder.0.to_str().unwrap();
-    let read = |file: &str| fs::read_to_string(format!("findings/{name}/{file}")).unwrap();
-    let write = |file: &str, text: &str| fs::write(folder.0.join(file), text).unwrap();
-    write("test.patch", &read("test.patch"));
-    write("finding.json", &json.to_string());
-
-    let good = read("fix.patch");
-    let file = "src/embit/bip39.py";
-    let four = "+    pass\n".repeat(3) + "+    words = mnemonic.split(\" \")";
-    let long = good
-        .replace("+    words = mnemonic.split(\" \")", &four)
-        .replace("+10,7", "+10,10");
-    for (fix, expected) in [
-        (
-            String::new(),
-            format!("REFUSED: {path}/fix.patch isn't a file, or is empty"),
-        ),
-        (
-            "not a patch\n".into(),
-            "REFUSED: the fix isn't a patch for this code".into(),
-        ),
-        (
-            good.replace("Jimmy", "Another"),
-            "REFUSED: the fix isn't a patch for this code".into(),
-        ),
-        (
-            long,
-            "REFUSED: the fix adds or removes more than three lines".into(),
-        ),
-        (
-            "--- a/src/embit/bip32.py\n+++ b/src/embit/bip32.py\n@@ -1,4 +1,3 @@\n-from . import ec\n from .base import EmbitKey, EmbitError\n from .misc import copy, const, secp256k1\n from .networks import NETWORKS\n".into(),
-            format!("REFUSED: the fix changes src/embit/bip32.py, not only {file}"),
-        ),
-        (
-            good.replace("split(\" \")", "split( )"),
-            "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX".into(),
-        ),
-        (
-            good.clone(),
-            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX".into(),
-        ),
-    ] {
-        write("fix.patch", &fix);
-        assert_eq!(answer(&["check", image, path]), expected);
-        assert!(folder.0.join("fix.patch").exists());
-    }
-
-    // With this fix, the test's process ends as if the command couldn't run.
-    let stops = good.replace(
-        "words = mnemonic.split(\" \")",
-        "__import__(\"os\")._exit(126)",
-    );
-    write("fix.patch", &stops);
-    let left_out =
-        "The test couldn't run with the fix, so the fix is left out.\nFAILS_AS_CLAIMED\n";
-    let (code, text) = swarm_review(&["check", image, path]);
-    assert_eq!(code, Some(0));
-    assert!(text.ends_with(left_out));
-    assert!(!folder.0.join("fix.patch").exists());
-
-    // The format check refuses this fix, but `reproduce` can still get one that it can't apply.
-    let patch = format!("{path}/test.patch");
-    let fix = format!("{path}/fix.patch");
-    let text = |field: &str| json[field].as_str().unwrap();
-    let (command, failure) = (text("command"), text("failure"));
-    let reproduce = || answer(&["reproduce", image, &patch, command, failure, &fix]);
-    write("fix.patch", &good.replace("Jimmy", "Another"));
-    assert_eq!(reproduce(), "FAILS_AS_CLAIMED");
-    // It is the user's own file.
-    assert!(Path::new(&fix).exists());
-    write("fix.patch", "");
-    assert_eq!(
-        reproduce(),
-        format!("REFUSED: {fix} isn't a file, or is empty")
-    );
-
-    // The test has the same line as the code, and would pass if the fix changed it there.
-    let inline = "inline-test";
-    extend(
-        inline,
-        image,
-        r#"RUN printf "def add(x):\n    # 1\n    # 2\n    # 3\n    n = 1\n\n    return x + 2 * n\n" > add.py"#,
-    );
-    write(
-        "test.patch",
-        "--- a/add.py\n+++ b/add.py\n@@ -1,3 +1,8 @@\n+def test_add():\n+    n = 1\n+\n+    assert add(n) == 4\n+\n def add(x):\n     # 1\n     # 2\n",
-    );
-    write(
-        "fix.patch",
-        "--- a/add.py\n+++ b/add.py\n@@ -5,2 +5,2 @@\n-    n = 1\n+    n = 2\n \n",
-    );
-    let command = "pytest -q --no-cov add.py";
-    assert_eq!(
-        answer(&["reproduce", inline, &patch, command, "assert 3 == 4", &fix]),
-        "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX"
-    );
-    json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
-    write("finding.json", &json.to_string());
-    assert_eq!(
-        answer(&["check", inline, path]),
-        "REFUSED: the fix and the test are too close together in add.py"
-    );
-    write("test.patch", &read("test.patch"));
-    write("fix.patch", &good);
-
-    // The tests use a copy of src that isn't in the project's repository.
-    extend(
-        "upstream-copy",
-        image,
-        "RUN cp -r src copy\nENV PYTHONPATH=copy",
-    );
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        format!("REFUSED: the fix changes {file}, which isn't upstream's")
-    );
-    // It changes the finding's own test, which isn't in the project's repository either.
-    write(
-        "fix.patch",
-        "--- a/tests/tests/test_extra_space.py\n+++ b/tests/tests/test_extra_space.py\n@@ -13 +13 @@\n-        self.assertEqual(seed[:4].hex(), mnemonic_to_seed(phrase)[:4].hex())\n+        pass\n",
-    );
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        "REFUSED: the fix isn't a patch for this code"
-    );
-    write(
-        "fix.patch",
-        "diff --git a/README.md b/copy/README.md\nsimilarity index 100%\nrename from README.md\nrename to copy/README.md\n",
-    );
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        "REFUSED: the fix does more than change lines"
-    );
-    write("fix.patch", &good.replace("src/", "copy/"));
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
     );
 }
 
@@ -560,7 +400,7 @@ fn own_tests_that_fail() {
     );
 }
 
-/// The format check, the project's own tests, the finding's test, and that test with the fix.
+/// The format check, the project's own tests and the finding's test.
 /// They run in this order, and `check` stops at the first one that fails.
 #[test]
 fn steps_of_check() {
@@ -570,9 +410,8 @@ fn steps_of_check() {
     extend("steps", "steps:before", r#"LABEL test="echo own tests""#);
     let folder = folder("steps");
     let folder = &folder.0;
-    for patch in ["test.patch", "fix.patch"] {
-        fs::copy(format!("findings/{name}/{patch}"), folder.join(patch)).unwrap();
-    }
+    let patch = format!("findings/{name}/test.patch");
+    fs::copy(&patch, folder.join("test.patch")).unwrap();
     let check = |json: &Value| {
         fs::write(folder.join("finding.json"), json.to_string()).unwrap();
         swarm_review(&["check", "steps", folder.to_str().unwrap()])
@@ -586,17 +425,10 @@ fn steps_of_check() {
     assert_eq!(code, Some(0));
     let own = "[swarm-review] The project's own tests\nown tests\n\n";
     let applied = "[swarm-review] The finding's test, test.patch applied\n";
-    let mut rest = text.strip_prefix(&format!("{own}{applied}")).unwrap();
-    for step in [
-        "\nExit code: 1\n",
-        "\n[swarm-review] The finding's test with the fix, fix.patch and test.patch applied\n",
-        "\nExit code: 0\n",
-    ] {
-        rest = rest.split_once(step).unwrap().1;
-    }
-    assert_eq!(rest, "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n");
+    assert!(text.starts_with(&format!("{own}{applied}")));
+    assert!(text.ends_with("\nExit code: 1\nFAILS_AS_CLAIMED\n"));
 
-    // The finding's test doesn't fail as claimed, so it doesn't run with the fix.
+    // The finding's test doesn't fail as claimed.
     for (command, end) in [
         ("true", "Exit code: 0\nDOESNT_FAIL\n"),
         ("exit 3", "Exit code: 3\nCOULDNT_RUN\n"),
@@ -606,7 +438,6 @@ fn steps_of_check() {
     }
 
     // A heading of ours isn't the test's output.
-    let patch = format!("findings/{name}/test.patch");
     let (_, text) = swarm_review(&["reproduce", "steps", &patch, "exit 1", "applied"]);
     assert!(text.contains(applied) && text.ends_with("\nCOULDNT_RUN\n"));
 
@@ -627,7 +458,7 @@ fn steps_of_check() {
     assert_eq!(code, Some(2));
 }
 
-/// Docker stops in the middle of `check`. That says nothing about the finding or its fix.
+/// Docker stops in the middle of `check`. That says nothing about the finding.
 #[test]
 fn docker_stops() {
     let name = "embit-extra-space";
@@ -656,40 +487,25 @@ fn docker_stops() {
             .unwrap()
     };
     let path = format!("findings/{name}");
-    for (step, (how, error)) in [
-        ("rev-parse", off),
-        ("cat-file", off),
-        ("--numstat", off),
-        ("cksum", off),
-        ("rev-parse", gone),
-        ("cat-file", gone),
-        ("--numstat", gone),
-    ] {
+    for (step, (how, error)) in [("rev-parse", off), ("cat-file", off), ("rev-parse", gone)] {
         let output = run(step, how, &["check", image, &path]);
         assert_eq!(String::from_utf8_lossy(&output.stderr), error, "{step}");
         assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
     }
 
-    // The finding's test runs, and then Docker fails, before or during the run with the fix.
-    let copy = folder.0.join("finding");
-    fs::create_dir(&copy).unwrap();
-    for file in ["finding.json", "test.patch", "fix.patch"] {
-        fs::copy(format!("{path}/{file}"), copy.join(file)).unwrap();
-    }
-    let second = |end: &str| {
-        format!("[ -e \"$0\"'.{end}' ] && {{ echo off; {end}; }}; touch \"$0\"'.{end}'")
-    };
-    for (how, error) in [
-        (second("exit 1"), "off\n"),
-        (second("exit 125"), "off\n"),
-        (second("kill -9 $$"), "off\n"),
-        (gone.0.into(), gone.1.trim_end()),
+    // The project's own tests run, and then Docker fails, before or during the finding's test.
+    let second = "[ -e \"$0.labels\" ] && chmod -x \"$0\"; touch \"$0.labels\"";
+    for (step, how, error) in [
+        ("log=", "echo off; exit 1", "off\n"),
+        ("log=", "echo off; exit 125", "off\n"),
+        ("log=", "echo off; kill -9 $$", "off\n"),
+        // The labels are read twice, and the finding's test comes after the second time.
+        ("inspect", second, gone.1.trim_end()),
     ] {
-        let output = run("log=", &how, &["check", image, copy.to_str().unwrap()]);
+        let output = run(step, how, &["check", image, &path]);
         let text = String::from_utf8_lossy(&output.stdout);
-        let end = format!("the fix\n{error}\nExit code: 125\nCOULDNT_RUN\n");
+        let end = format!("The finding's test\n{error}\nExit code: 125\nCOULDNT_RUN\n");
         assert!(text.ends_with(&end), "{how}\n{text}");
-        assert!(copy.join("fix.patch").exists(), "{how}");
     }
 }
 
@@ -707,11 +523,7 @@ fn empty_settings_count_as_not_set() {
         .args(["check", "empty-labels", "findings/embit-extra-space"])
         .output()
         .unwrap();
-    assert!(
-        output
-            .stdout
-            .ends_with(b"FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n")
-    );
+    assert!(output.stdout.ends_with(b"FAILS_AS_CLAIMED\n"));
 }
 
 /// cryobrick's extra comma, before and after the fix, and tests that can't give an answer.

@@ -3,7 +3,6 @@
 ## Review notes
 
 - **Minor:** in the beta, two reports about the same bug can each get a comment, and nobody approves them first. Each counts towards the project's weekly limit.
-- **Minor:** a fix can make the test pass without touching the cause. It can switch the test off, end it early or, with `upstream`, change another dependency, such as the test tool. The runner can't tell, so the agents that try to disprove a finding must read the fix too.
 - **Minor:** if a signal stops `review.sh`, its temporary folder can stay behind.
 - **Minor:** if a signal stops only `review.sh`, the reviewers it started keep running, and the answers and `private.md` are unlocked while they do.
 - **Minor:** the pipe that takes Fable's answer isn't locked like the saved answers, so another reviewer could read from it while Claude sends the answer.
@@ -11,8 +10,8 @@
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
 - **Minor:** if GitHub's query fails, the last line of `fetch` is the error from `gh`, and not one of the answers in the help. `check` and `reproduce` do the same if Docker fails while they read the image's labels. If it fails at another step, they answer `COULDNT_RUN`.
 - **Minor:** the replay tests don't compile on Windows, because `tests/replays.rs` uses `std::os::unix` for the test that stops Docker. The program itself isn't affected.
-- **Minor:** if a test's command can't be executed, the runner's log doesn't say that the patches were applied, and shows the same exit code, 126, as for a patch that doesn't apply. The line above the code still says which it was.
-- **Minor:** the containers in which `check` runs `git` have no internet, but they keep Docker's usual privileges and have no limit on memory, processes or time, unlike the ones that run tests. One of them reads a finding's fix.
+- **Minor:** if a test's command can't be executed, the runner's log doesn't say that the patch was applied, and shows the same exit code, 126, as for a patch that doesn't apply. The line above the code still says which it was.
+- **Minor:** the containers in which `check` runs `git` have no internet, but they keep Docker's usual privileges and have no limit on memory, processes or time, unlike the ones that run tests.
 - **Minor:** in the runner's code, a refusal is a plain string that starts with `REFUSED: `, so only its text tells it apart from other errors. The answers are an enum.
 - **Minor:** `reproduce` asks Docker for the image's labels twice, once for the project's own tests and once for the memory limit.
 - **Minor, to decide:** if disprovers disagree about a private finding, SPEC.md says that it goes on marked as disputed. For any other answer, a third disprover decides. Should they decide here too?

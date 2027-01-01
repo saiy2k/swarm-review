@@ -1,4 +1,4 @@
-//! A finding is a folder with finding.json, test.patch and sometimes fix.patch.
+//! A finding is a folder with finding.json and test.patch.
 //! finding.schema.json describes finding.json, and the check here uses it.
 
 use crate::{
@@ -18,10 +18,7 @@ pub struct Finding {
     pub code: String,
     pub command: String,
     pub failure: String,
-    /// The cause is in another repository.
-    pub upstream: bool,
     pub test: PathBuf,
-    pub fix: Option<PathBuf>,
 }
 
 impl Finding {
@@ -31,10 +28,6 @@ impl Finding {
         let json = parse(&json)?;
         let test = folder.join("test.patch");
         non_empty_file(&test)?;
-        let fix = Some(folder.join("fix.patch")).filter(|fix| fix.exists());
-        if let Some(fix) = &fix {
-            non_empty_file(fix)?;
-        }
         let text = |field: &str| {
             let text = json[field].as_str().unwrap_or_default();
             text.trim_end_matches('\n').to_owned()
@@ -46,9 +39,7 @@ impl Finding {
             code: text("code"),
             command: text("command"),
             failure: text("failure"),
-            upstream: json.get("upstream").is_some(),
             test,
-            fix,
         })
     }
 }
@@ -92,6 +83,8 @@ mod tests {
     fn right_format() {
         assert_eq!(parse(GOOD.as_bytes()).unwrap()["line"], 13);
         assert!(parse(format!("\u{feff}{GOOD}").as_bytes()).is_ok());
+        let upstream = GOOD.replace('{', r#"{"upstream": "https://example.com/library", "#);
+        assert!(parse(upstream.as_bytes()).is_ok());
     }
 
     #[test]

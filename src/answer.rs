@@ -11,8 +11,6 @@ pub enum Answer {
     DoesntFail,
     CouldntRun,
     FailsAsClaimed,
-    FailsAsClaimedAndPassesWithFix,
-    FailsAsClaimedButFailsWithFix,
     Saved,
 }
 
@@ -24,8 +22,6 @@ impl fmt::Display for Answer {
             Self::DoesntFail => "DOESNT_FAIL",
             Self::CouldntRun => "COULDNT_RUN",
             Self::FailsAsClaimed => "FAILS_AS_CLAIMED",
-            Self::FailsAsClaimedAndPassesWithFix => "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX",
-            Self::FailsAsClaimedButFailsWithFix => "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX",
             Self::Saved => "SAVED",
         })
     }

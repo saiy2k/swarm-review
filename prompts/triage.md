@@ -31,13 +31,9 @@ Follow what the user saw back to the line that has to change, which may not be t
 
 ## The test
 
-- Put it in one new file, in the style of the project's own tests. If the project keeps such tests inside its code files, it can go there instead, well away from the lines that your fix changes.
+- Put it in one new file, in the style of the project's own tests. If the project keeps such tests inside its code files, it can go there instead.
 - Let it go through the project's real code, and check what the user should have seen. Don't check how the bug is fixed: the test must pass with any right fix.
 - It runs in a container with no internet and no device, so imitate a server the way the real one behaves. Read the code that it uses closely.
-
-## The fix
-
-Add one only if it adds at most three lines and removes at most three, all in the blamed file, and makes your test pass. With `upstream`, it changes only the project's copy of that code, such as in `node_modules`. Otherwise leave it out. It is only there to check the cause.
 
 ## The answer
 
@@ -45,9 +41,8 @@ Put your finding in a new folder called `finding` in the task folder:
 
 - `finding.json`: `prompts/finding.schema.json` describes every field, and has an example from another project.
 - `test.patch`: adds your test.
-- `fix.patch`: your fix. Leave it out if you have none.
 
-The patches are for `git apply`, with paths from the project's top folder. Leave the issue reporter's addresses and contact details out of all of it.
+The patch is for `git apply`, with paths from the project's top folder. Leave the issue reporter's addresses and contact details out of all of it.
 
 If you can't find the cause, or no test in this container can show the bug, there is no finding. Delete the `finding` folder if you made one, and write a file called `NOT_REPRODUCED.md` in the task folder instead, with what you tried, what information is missing, and whether the report is about a security problem. The `security` field in `prompts/finding.schema.json` says what counts as one.
 
@@ -59,11 +54,11 @@ Do this before you hand in a finding. In the task folder, with the next number i
 ./swarm-review check IMAGE finding > checkN.log 2>&1
 ```
 
-It checks the format. Then it runs the project's own tests, your test, and your test with the fix, each in Docker with no internet. This takes a few minutes, and can take much longer, so run it in the background if your commands have a time limit.
+It checks the format. Then it runs the project's own tests and your test, each in Docker with no internet. This takes a few minutes, and can take much longer, so run it in the background if your commands have a time limit.
 
 Once the runner has ended, the last line of the log is its answer, and the lines above it say why:
 
-- `FAILS_AS_CLAIMED`, or with a fix, `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX`: if the log shows that your test failed because of the bug, you are done. Don't change the finding any more. If your test couldn't run with the fix, the runner has deleted `fix.patch`, and the finding counts without it.
+- `FAILS_AS_CLAIMED`: if the log shows that your test failed because of the bug, you are done. Don't change the finding any more.
 - The project's own tests fail, which isn't about your finding: run it again once.
 - The commit isn't the one in the image: if `finding.json` doesn't have the commit from `task.json`, correct it, and run it again.
 - It does have that commit, the project's own tests fail again, or Docker doesn't work: don't try to repair it. Tell the operator, and stop.
