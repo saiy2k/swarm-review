@@ -162,14 +162,15 @@ fn findings_that_are_refused() {
         );
     };
 
-    check(&good.to_string(), "the patch isn't a file, or is empty");
+    let no_patch = format!("{path}/test.patch isn't a file, or is empty");
+    check(&good.to_string(), &no_patch);
     // The format is checked before Docker starts.
     assert_eq!(
         answer(&["check", "no-such-image", path]),
-        "REFUSED: the patch isn't a file, or is empty"
+        format!("REFUSED: {no_patch}")
     );
     fs::create_dir(bad.join("test.patch")).unwrap();
-    check(&good.to_string(), "the patch isn't a file, or is empty");
+    check(&good.to_string(), &no_patch);
     fs::remove_dir(bad.join("test.patch")).unwrap();
     fs::copy(
         format!("findings/{name}/test.patch"),
@@ -354,9 +355,10 @@ fn example_in_schema() {
         schema["examples"][0].to_string(),
     )
     .unwrap();
+    let path = folder.0.to_str().unwrap();
     assert_eq!(
-        answer(&["check", "no-such-image", folder.0.to_str().unwrap()]),
-        "REFUSED: the patch isn't a file, or is empty"
+        answer(&["check", "no-such-image", path]),
+        format!("REFUSED: {path}/test.patch isn't a file, or is empty")
     );
 }
 
@@ -383,7 +385,7 @@ fn fixes() {
     for (fix, expected) in [
         (
             String::new(),
-            "REFUSED: the patch isn't a file, or is empty".into(),
+            format!("REFUSED: {path}/fix.patch isn't a file, or is empty"),
         ),
         (
             "not a patch\n".into(),
@@ -439,7 +441,10 @@ fn fixes() {
     // It is the user's own file.
     assert!(Path::new(&fix).exists());
     write("fix.patch", "");
-    assert_eq!(reproduce(), "REFUSED: the patch isn't a file, or is empty");
+    assert_eq!(
+        reproduce(),
+        format!("REFUSED: {fix} isn't a file, or is empty")
+    );
 
     // The test has the same line as the code, and would pass if the fix changed it there.
     let inline = "inline-test";
