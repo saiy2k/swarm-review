@@ -3,7 +3,7 @@
 
 use crate::{
     answer::{Result, refused},
-    patch::check_patch,
+    patch::non_empty_file,
 };
 use serde_json::{Map, Value};
 use std::{
@@ -30,10 +30,10 @@ impl Finding {
         let json = fs::read(folder.join("finding.json")).unwrap_or_default();
         let json = parse(&json)?;
         let test = folder.join("test.patch");
-        check_patch(&test)?;
+        non_empty_file(&test)?;
         let fix = Some(folder.join("fix.patch")).filter(|fix| fix.exists());
         if let Some(fix) = &fix {
-            check_patch(fix)?;
+            non_empty_file(fix)?;
         }
         let text = |field: &str| {
             let text = json[field].as_str().unwrap_or_default();

@@ -10,7 +10,7 @@ use std::{
     process::Stdio,
 };
 
-pub fn check_patch(patch: &Path) -> Result<()> {
+pub fn non_empty_file(patch: &Path) -> Result<()> {
     if !fs::metadata(patch).is_ok_and(|patch| patch.is_file() && patch.len() > 0) {
         return Err(refused("the patch isn't a file, or is empty"));
     }

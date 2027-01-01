@@ -4,7 +4,7 @@ use crate::{
     answer::{Answer, Result, refused},
     docker::{DOCKER_FAILED, Labels, run, stopped},
     own_tests::own_tests,
-    patch::check_patch,
+    patch::non_empty_file,
 };
 use std::{
     fs,
@@ -26,9 +26,9 @@ pub fn reproduce(
     if command.is_empty() || failure.is_empty() {
         return Err(refused("the command or the failure text is empty"));
     }
-    check_patch(patch)?;
+    non_empty_file(patch)?;
     if let Some(fix) = fix {
-        check_patch(fix)?;
+        non_empty_file(fix)?;
     }
     let name = |file: &Path| file.file_name().unwrap_or_default().display().to_string();
     let test_name = name(patch);
