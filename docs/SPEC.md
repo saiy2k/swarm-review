@@ -100,7 +100,12 @@ Finder:
 
 Format check:
 
-- `REFUSED`: a file of the finding is missing, empty or in the wrong format, or the finding isn't about the code in the image. Or its fix doesn't fit that code, changes more than it may, or is so close to the test in the same file that the result depends on which is applied first. The finding goes back to the finder.
+- `REFUSED`: something is wrong with the finding, so it goes back to the finder. The reason is one of these:
+  - One of its files is missing, empty or in the wrong format.
+  - It isn't about the code in the image.
+  - Its fix doesn't fit that code.
+  - Its fix changes more than it may.
+  - Its fix and its test are so close together in one file that the result depends on which is applied first.
 - `COULDNT_RUN`: Docker failed, which says nothing about the finding. It goes back to the finder too, as after the runner's `COULDNT_RUN`.
 
 Runner, which first runs the project's own tests:
