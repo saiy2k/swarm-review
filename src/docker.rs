@@ -61,15 +61,17 @@ impl Labels {
     }
 }
 
-/// A new container that takes input, has no internet, and is deleted when it ends. The image must be on this computer.
+/// A new container that takes input, has no internet and no log, and is deleted when it ends.
+/// The image must be on this computer.
 fn container() -> Command {
     let mut docker = Command::new("docker");
     docker.args(["run", "--rm", "-i", "--pull", "never", "--network", "none"]);
+    docker.args(["--log-driver", "none"]);
     docker
 }
 
 /// None if Docker failed, which says nothing about the finding. An error is git's own.
-pub fn git(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
+pub fn git_in_image(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> {
     let output = match container()
         .args(["--entrypoint", "sh", image, "-c"])
         .arg(format!(r#"git "$@" || exit {GIT_FAILED}"#))
@@ -95,7 +97,7 @@ pub fn git(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> 
     }
 }
 
-/// Run a shell script in a new container, with the patches as its input and `command` as `$1`.
+/// Run a shell script in a new container, with the patch as its input and `command` as `$1`.
 /// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
 /// That is why there is no --init.
 /// `docker run` ends with 1 if Docker is off, and with 125 if it fails in another way.
@@ -103,7 +105,7 @@ pub fn git(image: &str, args: &[&str], input: Stdio) -> Result<Option<Vec<u8>>> 
 pub fn run(
     image: &str,
     memory: &str,
-    patches: Vec<u8>,
+    patch: Vec<u8>,
     script: &str,
     command: &str,
 ) -> Result<(i32, Vec<u8>)> {
@@ -113,7 +115,7 @@ pub fn run(
     let (reader, writer) = io::pipe()?;
     // The command is dropped here, and its ends of the pipe with it, or the reading below would never end.
     let docker = container()
-        .args(["--log-driver", "none", "--cap-drop", "ALL"])
+        .args(["--cap-drop", "ALL"])
         .args(["--security-opt", "no-new-privileges"])
         .args(["--pids-limit", "1024", "--memory", memory])
         .args(["--entrypoint", "timeout", image, "-s", "KILL", limit])
@@ -128,7 +130,7 @@ pub fn run(
     };
     // On its own thread, because a long patch fills the pipe. It fails if the container ends early, which is fine.
     let mut input = docker.stdin.take().unwrap();
-    thread::spawn(move || input.write_all(&patches));
+    thread::spawn(move || input.write_all(&patch));
 
     let output = read_end(reader)?;
     Ok((script_code(docker.wait()?.code()), output))

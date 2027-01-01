@@ -20,10 +20,14 @@ Put the details and reasons in the pull request description. GitHub adds the pul
 
 If you are Claude, run the [second-opinion](.agents/skills/second-opinion/SKILL.md) skill on each pull request right after you open it. Don't wait to be asked.
 
+## Tests
+
+Read [TESTING.md](TESTING.md) before you write or change a test.
+
 ## Keep it small
 
 Write the least that does the job. Leave out any file, option or check that the change works without.
 
 If a fix needs another layer of bookkeeping, make the design simpler instead. If a change grows well past what was asked, stop and say so before you go on.
 
-Once something in `docs/SPEC.md` or `docs/TECH-DESIGN.md` is built, as code or as a page like `JOIN.md`, remove it there. Keep the reasons, and what isn't built yet.
+Once something in `docs/SPEC.md` or `docs/TECH-DESIGN.md` is built, as code or as a page like `JOIN.md`, remove it there. Keep the reasons, and what isn't built yet. The exception is "How each step can end" in `docs/SPEC.md`: its flow chart and the states below it stay until all the code is finished, and say what the code does.

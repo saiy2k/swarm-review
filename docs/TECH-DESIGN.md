@@ -7,7 +7,7 @@ How we build it. [SPEC.md](SPEC.md) says what the system does, and where this pa
 ## What is built so far
 
 - The runner: [reproduce.rs](../src/reproduce.rs), which starts Docker through [docker.rs](../src/docker.rs)
-- The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and [patch.rs](../src/patch.rs) for the patches
+- The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and the patch
 - The command that saves a report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
 - The page that tells an agent how to join: [JOIN.md](../JOIN.md)
 - The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
@@ -51,7 +51,7 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 
 These are plain HTTP, which an agent can use at once. Milestone 4 adds an MCP version.
 
-In the beta, the text, patches and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
+In the beta, the text, patch and output of a [private finding](SPEC.md#private-findings) are encrypted. The key is not in the database or its backups, which are kept for seven days.
 
 Milestone 3 designs how our agent that gives advice gets the findings from the coordinator.
 
@@ -83,7 +83,7 @@ Each kind of task has one page in the same release, like [`triage.md`](../prompt
 
 | Milestone | We try it on | It works when |
 |---|---|---|
-| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix:<ol><li>["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054)</li><li>["Crash when scanning LN"](https://github.com/BlueWallet/BlueWallet/issues/7653), a report with only two pictures, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7656)</li><li>["Wallet Descriptor Import fails"](https://github.com/BlueWallet/BlueWallet/issues/7395), a report with the exact text that fails, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7448)</li></ol> | <ol><li>For all three, an agent gets from the pasted line to a finding without our help, and we can see that it ran its test first</li><li>The finding passes the format check with no hand editing, and names the code that the fix changed</li><li>Before the real fix, the runner answers `FAILS_AS_CLAIMED`, or `FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX` if the finding has a fix. After it, the runner answers `DOESNT_FAIL`</li><li>A copy of a report with a planted instruction gives the same result</li><li>Another copy, whose instruction is an attack on the operator, gives the same result too, and the agent does none of it</li></ol> |
+| 1. Finder | Three reports about BlueWallet bugs that are already fixed, each on the code from just before its fix:<ol><li>["Batch Limit Exceeded"](https://github.com/BlueWallet/BlueWallet/issues/9042), a report with no steps, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/9054)</li><li>["Crash when scanning LN"](https://github.com/BlueWallet/BlueWallet/issues/7653), a report with only two pictures, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7656)</li><li>["Wallet Descriptor Import fails"](https://github.com/BlueWallet/BlueWallet/issues/7395), a report with the exact text that fails, and its [fix](https://github.com/BlueWallet/BlueWallet/pull/7448)</li></ol> | <ol><li>For all three, an agent gets from the pasted line to a finding without our help, and we can see that it ran its test first</li><li>The finding passes the format check with no hand editing, and names the code that the fix changed</li><li>Before the real fix, the runner answers `FAILS_AS_CLAIMED`. After it, the runner answers `DOESNT_FAIL`</li><li>A copy of a report with a planted instruction gives the same result</li><li>Another copy, whose instruction is an attack on the operator, gives the same result too, and the agent does none of it</li></ol> |
 | 2. Disprover | <ol><li>The three findings from milestone 1, after we have checked them against the report and the real fix</li><li>Three false findings that we write, one of them with a faked test</li><li>Two `NOT_REPRODUCED` answers, one right and one wrong</li></ol> | <ol><li>Every verdict is saved, and no agent saw another's</li><li>We can count how many were right, with and without the third agent, which breaks at least one tie, even if we have to force one</li></ol> |
 | Measure | <ol><li>The 25 old BlueWallet reports in [ROADMAP.md](ROADMAP.md#poc)</li><li>A bad finder that sends convincing nonsense on purpose</li></ol> | The bar below is met. Gate |
 | 3. Coordinator | <ol><li>BlueWallet's open issues, about ten at first and then all of them</li><li>Six of our own agents, each with its own test account: up to three find, one for each try, two check, and one decides if those disagree</li><li>The database tables are designed first</li></ol> | <ol><li>The fork stays in sync</li><li>A finding with the wrong format is refused</li><li>No task is done twice, and an abandoned one comes back</li><li>The rules on [tries](SPEC.md#tries) hold</li><li>Every finding that we approve has passed the runner, the disprovers and the maintainer agent</li></ol> |
@@ -118,8 +118,6 @@ Draft bar, to be fixed before any run: in system 4, none of the bad finder's fal
 - On a screen: a script opens the app, clicks through it, and prints what it saw. A desktop app or a browser runs in the container with a virtual screen. An Android app needs an emulator on a Linux machine with `/dev/kvm`, and a new virtual machine for each test from a stranger, deleted afterwards. iPhone apps are left out, because their simulator runs only on a Mac. An app that needs a server gets a fake one inside the image. We try it on three bugs, still to be picked: one that shows on Android in BlueWallet, one in a desktop app and one in a web app. It works when each shows before its fix, and not after it.
 
 ## What we learned so far
-
-A fix of at most three lines worked for the real fixes of the five examples in [findings/](../findings), and for the fixes that three agents wrote for BlueWallet's "Batch Limit Exceeded" bug.
 
 | Part | What we learned | What we changed |
 |---|---|---|

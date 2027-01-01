@@ -1,10 +1,7 @@
-//! A finding is a folder with finding.json, test.patch and sometimes fix.patch.
+//! A finding is a folder with finding.json and test.patch.
 //! finding.schema.json describes finding.json, and the check here uses it.
 
-use crate::{
-    answer::{Result, refused},
-    patch::check_patch,
-};
+use crate::answer::{Result, refused};
 use serde_json::{Map, Value};
 use std::{
     fs,
@@ -18,10 +15,7 @@ pub struct Finding {
     pub code: String,
     pub command: String,
     pub failure: String,
-    /// The cause is in another repository.
-    pub upstream: bool,
     pub test: PathBuf,
-    pub fix: Option<PathBuf>,
 }
 
 impl Finding {
@@ -30,11 +24,7 @@ impl Finding {
         let json = fs::read(folder.join("finding.json")).unwrap_or_default();
         let json = parse(&json)?;
         let test = folder.join("test.patch");
-        check_patch(&test)?;
-        let fix = Some(folder.join("fix.patch")).filter(|fix| fix.exists());
-        if let Some(fix) = &fix {
-            check_patch(fix)?;
-        }
+        non_empty_file(&test)?;
         let text = |field: &str| {
             let text = json[field].as_str().unwrap_or_default();
             text.trim_end_matches('\n').to_owned()
@@ -46,11 +36,19 @@ impl Finding {
             code: text("code"),
             command: text("command"),
             failure: text("failure"),
-            upstream: json.get("upstream").is_some(),
             test,
-            fix,
         })
     }
+}
+
+pub fn non_empty_file(path: &Path) -> Result<()> {
+    if !fs::metadata(path).is_ok_and(|file| file.is_file() && file.len() > 0) {
+        return Err(refused(&format!(
+            "{} isn't a file, or is empty",
+            path.display()
+        )));
+    }
+    Ok(())
 }
 
 /// Parse finding.json, and check it with the schema.
@@ -85,13 +83,36 @@ fn parse(json: &[u8]) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::{env, process};
 
     const GOOD: &str = r#"{"commit": "3f09c99", "file": "a.py", "line": 13, "code": "n = 1", "problem": "It is 2.", "command": "pytest", "failure": "3 == 4"}"#;
+
+    #[test]
+    fn files_that_are_refused() {
+        let folder = env::temp_dir().join(format!("swarm-review-files-{}", process::id()));
+        fs::create_dir(&folder).unwrap();
+        let [text, empty, missing] = ["text", "empty", "missing"].map(|name| folder.join(name));
+        fs::write(&text, "text").unwrap();
+        fs::write(&empty, "").unwrap();
+        let passes = non_empty_file(&text).is_ok();
+        let refusals = [&empty, &missing, &folder].map(|path| (path, non_empty_file(path)));
+        fs::remove_dir_all(&folder).unwrap();
+        assert!(passes);
+        for (path, result) in refusals {
+            let reason = format!("REFUSED: {} isn't a file, or is empty", path.display());
+            assert_eq!(result.unwrap_err().to_string(), reason);
+        }
+    }
 
     #[test]
     fn right_format() {
         assert_eq!(parse(GOOD.as_bytes()).unwrap()["line"], 13);
         assert!(parse(format!("\u{feff}{GOOD}").as_bytes()).is_ok());
+        let optional_field = GOOD.replace(
+            '{',
+            r#"{"optional_field": "An extra field that the runner doesn't read is fine.", "#,
+        );
+        assert!(parse(optional_field.as_bytes()).is_ok());
     }
 
     #[test]
@@ -101,10 +122,6 @@ mod tests {
             (String::new(), not_one),
             ("[]".into(), not_one),
             (format!("{GOOD}{GOOD}"), not_one),
-            (
-                GOOD.replace("commit", "hash"),
-                "\"commit\" is a required property",
-            ),
             (
                 GOOD.replace("13", "\"13\""),
                 "line: value is not of type \"integer\"",
@@ -116,6 +133,54 @@ mod tests {
         ] {
             let error = parse(json.as_bytes()).unwrap_err().to_string();
             assert_eq!(error, format!("REFUSED: {reason}"));
+        }
+    }
+
+    #[test]
+    fn required_fields() {
+        let good: Value = serde_json::from_str(GOOD).unwrap();
+        let error = |json: Value| parse(json.to_string().as_bytes()).unwrap_err().to_string();
+        let text = ["commit", "file", "code", "problem", "command", "failure"];
+        for field in text.into_iter().chain(["line"]) {
+            let mut json = good.clone();
+            json.as_object_mut().unwrap().remove(field);
+            let reason = format!("REFUSED: \"{field}\" is a required property");
+            assert_eq!(error(json), reason);
+        }
+        for field in text {
+            let mut json = good.clone();
+            json[field] = 1.into();
+            let reason = format!("REFUSED: {field}: value is not of type \"string\"");
+            assert_eq!(error(json), reason);
+        }
+        for field in text {
+            for empty in ["", " \n", "\0", "text\0"] {
+                let mut json = good.clone();
+                json[field] = empty.into();
+                let reason = format!(
+                    r#"REFUSED: {field}: value does not match "^[^\u0000]*[^\s\u0000][^\u0000]*$""#
+                );
+                assert_eq!(error(json), reason, "{empty:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn range_of_line() {
+        let parse_line = |line: i64| parse(GOOD.replace("13", &line.to_string()).as_bytes());
+        for line in [1, 999_999_999] {
+            assert_eq!(parse_line(line).unwrap()["line"], line);
+        }
+        for (line, reason) in [
+            (-1, "less than the minimum of 1"),
+            (0, "less than the minimum of 1"),
+            (
+                1_000_000_000,
+                "greater than or equal to the maximum of 1000000000",
+            ),
+        ] {
+            let error = parse_line(line).unwrap_err().to_string();
+            assert_eq!(error, format!("REFUSED: line: value is {reason}"));
         }
     }
 }

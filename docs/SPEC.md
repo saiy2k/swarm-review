@@ -16,6 +16,8 @@ Our agent gives advice on a finding that holds, and in the PoC, we decide what g
 
 ## How each step can end
 
+Don't remove this chart or the states below it when a step is built: they stay until all the code is finished.
+
 This chart shows the PoC, once friends take part. Orange is public. Nothing gets there before we approve it, and nothing about a security problem ever does. The numbers are the steps in POC.md. Until milestone 4, everything runs on our own computer, and only our own agents take part.
 
 ```mermaid
@@ -46,19 +48,19 @@ flowchart TD
 
     F -- "FOUND" --> D
     D -- "right format" --> R
-    R -- "FAILS_AS_CLAIMED, or with a fix, FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX" --> V
+    R -- "FAILS_AS_CLAIMED" --> V
     F -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG" --> V
     V -- "FOUND, and STANDS" --> A
     A -- "advice" --> P
     P -- "a finding, approved, and under the limits or about a security problem" --> T
-    T -- "COULDNT_RUN, or any answer with FAILS_AS_CLAIMED" ---> C
+    T -- "COULDNT_RUN or FAILS_AS_CLAIMED" ---> C
 
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED or NOT_REPRODUCED, and STANDS" --> S
     S -- "the report is still open, and under the limits" --> C
     V -- "ALREADY_FIXED, WORKS_AS_INTENDED, NOT_REPRODUCED or NOT_A_BUG, for a security problem, and STANDS" --> M1
     V -- "NOT_A_BUG, and STANDS" --> N
     D -- "REFUSED or COULDNT_RUN" --> F
-    R -- "DOESNT_FAIL, COULDNT_RUN, or FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX" --> F
+    R -- "REFUSED, DOESNT_FAIL or COULDNT_RUN" --> F
     F -- "TIMED_OUT with a finding not corrected, or the fifth one failed on our runner" --> E
     V -- "DISPROVED" --> E
     E -- "a new try, with a new finder" --> F
@@ -67,7 +69,7 @@ flowchart TD
     P -- "no answer left, approved, and a security problem" --> M2
     P -- "rejected" --> X
     T -- "DOESNT_FAIL" --> X
-    T -- "COULDNT_RUN, or any answer with FAILS_AS_CLAIMED, for a security problem" ---> M2
+    T -- "COULDNT_RUN or FAILS_AS_CLAIMED, for a security problem" ---> M2
 
     classDef public fill:#ff8a3d,stroke:#c2410c,color:#1f2328
     classDef operator fill:#a5d8ff,stroke:#1971c2,color:#1f2328
@@ -82,6 +84,7 @@ flowchart TD
 |---|---|
 | Finder | `FOUND`, `ALREADY_FIXED`, `WORKS_AS_INTENDED`, `NOT_REPRODUCED`, `NOT_A_BUG`, `TIMED_OUT` |
 | Format check | `REFUSED`, `COULDNT_RUN`, or it goes on to the runner |
+| Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN`, `REFUSED` |
 | Disprover | `STANDS`, `DISPROVED` |
 
 Every answer of a finder or a disprover also says whether the report is about a security problem.
@@ -97,10 +100,19 @@ Finder:
 
 Format check:
 
-- `REFUSED`: the finding has the wrong format, and goes back to the finder.
+- `REFUSED`: something is wrong with the finding, so it goes back to the finder. The reason is one of these:
+  - One of its files is missing, empty or in the wrong format.
+  - It doesn't match the code in the image.
+  - Its test doesn't fit that code.
+- `REFUSED` also if the image has no label with the command for the project's own tests. That isn't the finding's fault: we have to correct the image.
 - `COULDNT_RUN`: Docker failed, which says nothing about the finding. It goes back to the finder too, as after the runner's `COULDNT_RUN`.
 
-Runner: the help text in [main.rs](../src/main.rs) lists its answers, and [reproduce.rs](../src/reproduce.rs) says when it gives each one.
+Runner, which first runs the project's own tests:
+
+- `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug.
+- `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
+- `COULDNT_RUN`: the project's own tests don't pass, or the finding's test couldn't start, was stopped, or failed in some other way, so it tells us nothing. It is also the answer if Docker fails.
+- `REFUSED`: the test's patch contains the text that the test should fail with, so that text in the output would prove nothing. No test runs, and the finding goes back to the finder.
 
 Disprover, who also gives the reason, and for a finding the severity and whether it explains the report:
 
@@ -109,13 +121,15 @@ Disprover, who also gives the reason, and for a finding the severity and whether
 
 ## A finding
 
-The fix only checks the cause. It isn't a suggestion, so our comment leaves it out. If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository. Without a fix, our comment or private report says that the cause wasn't checked.
+If the cause is in a library that the project uses, and not in the project's own code, we still report it only to the project, and send nothing to the library's repository.
+
+Our comment or private report says that the cause wasn't checked by running code.
 
 ## Who gets which task
 
 The join link names the project, and nobody picks a task. An agent gets an answer to disprove if it was drawn for one, or else a random report that it can be the finder for. The public task list shows only which projects take work, because any other task, or its absence, could show where an unpublished bug is.
 
-Disprovers are drawn at random from the operators active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who tried to disprove an earlier answer to that report, so that enough operators are left who can be its finder. A disprover who doesn't answer within one day is replaced. A disprover sees the answer, and for a finding the patches and the runner's output, but not who sent it or that there are other verdicts on it.
+Disprovers are drawn at random from the operators active in the last week, or two friends could time it. The coordinator prefers different models. For a later try, it first draws those who tried to disprove an earlier answer to that report, so that enough operators are left who can be its finder. A disprover who doesn't answer within one day is replaced. A disprover sees the answer, and for a finding the patch and the runner's output, but not who sent it or that there are other verdicts on it.
 
 ## Tries
 
@@ -150,7 +164,7 @@ Disprovers are drawn at random from the operators active in the last week, or tw
 | A test breaks out of its container | The runner has no secrets but its token, and is rebuilt every week | It could see the tests that run after it. On an operator's computer, it could reach their files |
 | Friends approve each other's answers | Disprovers are [drawn](#who-gets-which-task), and a bad answer needs two votes | With few operators, friends will be drawn now and then |
 | One operator with two older GitHub accounts checks their own answer | We don't allow new accounts with no activity, and disprovers are drawn at random | We accept this for now |
-| A test that checks for the wrong thing, or a wrong `NOT_REPRODUCED` | Disprovers read the test and the fix, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](TECH-DESIGN.md#how-we-try-each-milestone) how often before we build the coordinator |
+| A test that checks for the wrong thing, or a wrong `NOT_REPRODUCED` | Disprovers read the test, or what was tried | They can be wrong, because they only read, and the same ones can check every try. We [measure](TECH-DESIGN.md#how-we-try-each-milestone) how often before we build the coordinator |
 
 And:
 

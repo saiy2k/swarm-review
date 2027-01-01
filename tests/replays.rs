@@ -4,8 +4,9 @@
 use serde_json::{Value, json};
 use std::{
     env,
+    ffi::OsStr,
     fs::{self, File, Permissions},
-    os::unix::fs::PermissionsExt,
+    os::unix::{ffi::OsStrExt, fs::PermissionsExt},
     path::{Path, PathBuf},
     process::{self, Command, Stdio},
 };
@@ -91,11 +92,6 @@ fn finding(name: &str) -> Value {
 fn findings_before_and_after_their_fix() {
     for (project, name, fix) in [
         (
-            "cryobrick",
-            "cryobrick-psbt-import",
-            "da66b5e171f407ac63c0989a259eb3e603ffb847",
-        ),
-        (
             "embit",
             "embit-cut-off-number",
             "ff98e0f34661773c37bdf4bdbbaa282992627b27",
@@ -121,14 +117,9 @@ fn findings_before_and_after_their_fix() {
         let (before, after) = (format!("{name}:before"), format!("{name}:after"));
         build(&before, project, text("commit"));
         build(&after, project, fix);
-        let expected = if name == "embit-extra-space" {
-            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
-        } else {
-            "FAILS_AS_CLAIMED"
-        };
         assert_eq!(
             answer(&["check", &before, &format!("findings/{name}")]),
-            expected
+            "FAILS_AS_CLAIMED"
         );
         let patch = format!("findings/{name}/test.patch");
         assert_eq!(
@@ -161,14 +152,15 @@ fn findings_that_are_refused() {
         );
     };
 
-    check(&good.to_string(), "the patch isn't a file, or is empty");
+    let no_patch = format!("{path}/test.patch isn't a file, or is empty");
+    check(&good.to_string(), &no_patch);
     // The format is checked before Docker starts.
     assert_eq!(
         answer(&["check", "no-such-image", path]),
-        "REFUSED: the patch isn't a file, or is empty"
+        format!("REFUSED: {no_patch}")
     );
     fs::create_dir(bad.join("test.patch")).unwrap();
-    check(&good.to_string(), "the patch isn't a file, or is empty");
+    check(&good.to_string(), &no_patch);
     fs::remove_dir(bad.join("test.patch")).unwrap();
     fs::copy(
         format!("findings/{name}/test.patch"),
@@ -302,6 +294,60 @@ fn findings_that_are_refused() {
         &format!("{{}} {good}"),
         "finding.json is missing, or isn't one JSON object",
     );
+
+    // The third one changes a line that isn't in the code, and the last one adds a file beneath a file.
+    fs::write(bad.join("finding.json"), good.to_string()).unwrap();
+    for (patch, git) in [
+        ("not a patch\n", "error: No valid patches in input"),
+        (
+            "--- a/missing.py\n+++ b/missing.py\n@@ -1 +1 @@\n-a\n+b\n",
+            "error: missing.py: No such file or directory",
+        ),
+        (
+            "--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-not in the file\n+b\n",
+            "error: README.md: patch does not apply",
+        ),
+        (
+            "--- /dev/null\n+++ b/src/embit/bip39.py/test.py\n@@ -0,0 +1 @@\n+a\n",
+            "src/embit/bip39.py/test.py",
+        ),
+    ] {
+        fs::write(bad.join("test.patch"), patch).unwrap();
+        let (code, text) = swarm_review(&["check", image, path]);
+        assert_eq!(code, Some(2));
+        let end = "\nREFUSED: test.patch isn't a patch for this code\n";
+        assert!(text.strip_suffix(end).unwrap().contains(git), "{text}");
+    }
+}
+
+/// Too few and too many for each command, and some that no command takes. This doesn't need Docker.
+#[test]
+fn wrong_arguments() {
+    for args in [
+        &[][..],
+        &["unknown"],
+        &["unknown", "image"],
+        &["check"],
+        &["check", "image", "finding", "more"],
+        &["reproduce", "image", "patch", "command"],
+        &["reproduce", "image", "patch", "command", "failure", "more"],
+        &["fetch", "owner/name", "1"],
+        &["fetch", "owner/name", "1", "folder", "more"],
+    ] {
+        prints_usage(&args.iter().map(OsStr::new).collect::<Vec<_>>());
+    }
+    // Not UTF-8.
+    prints_usage(&[OsStr::new("check"), OsStr::from_bytes(b"\xff")]);
+}
+
+fn prints_usage(args: &[&OsStr]) {
+    let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+        .args(args)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2), "{args:?}");
+    assert!(output.stdout.is_empty(), "{args:?}");
+    assert!(output.stderr.starts_with(b"USAGE\n"), "{args:?}");
 }
 
 /// The example in finding.schema.json passes the format check, which then asks for the patch.
@@ -315,153 +361,10 @@ fn example_in_schema() {
         schema["examples"][0].to_string(),
     )
     .unwrap();
-    assert_eq!(
-        answer(&["check", "no-such-image", folder.0.to_str().unwrap()]),
-        "REFUSED: the patch isn't a file, or is empty"
-    );
-}
-
-/// A fix can be refused, or not work. With `upstream`, it changes the project's copy of the other repository.
-#[test]
-fn fixes() {
-    let name = "embit-extra-space";
-    let mut json = finding(name);
-    let image = "embit-extra-space:fixes";
-    build(image, "embit", json["commit"].as_str().unwrap());
-    let folder = folder("fixes");
     let path = folder.0.to_str().unwrap();
-    let read = |file: &str| fs::read_to_string(format!("findings/{name}/{file}")).unwrap();
-    let write = |file: &str, text: &str| fs::write(folder.0.join(file), text).unwrap();
-    write("test.patch", &read("test.patch"));
-    write("finding.json", &json.to_string());
-
-    let good = read("fix.patch");
-    let file = "src/embit/bip39.py";
-    let four = "+    pass\n".repeat(3) + "+    words = mnemonic.split(\" \")";
-    let long = good
-        .replace("+    words = mnemonic.split(\" \")", &four)
-        .replace("+10,7", "+10,10");
-    for (fix, expected) in [
-        (
-            String::new(),
-            "REFUSED: the patch isn't a file, or is empty".into(),
-        ),
-        (
-            "not a patch\n".into(),
-            "REFUSED: the fix isn't a patch for this code".into(),
-        ),
-        (
-            good.replace("Jimmy", "Another"),
-            "REFUSED: the fix isn't a patch for this code".into(),
-        ),
-        (
-            long,
-            "REFUSED: the fix adds or removes more than three lines".into(),
-        ),
-        (
-            "--- a/src/embit/bip32.py\n+++ b/src/embit/bip32.py\n@@ -1,4 +1,3 @@\n-from . import ec\n from .base import EmbitKey, EmbitError\n from .misc import copy, const, secp256k1\n from .networks import NETWORKS\n".into(),
-            format!("REFUSED: the fix changes src/embit/bip32.py, not only {file}"),
-        ),
-        (
-            good.replace("split(\" \")", "split( )"),
-            "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX".into(),
-        ),
-        (
-            good.clone(),
-            "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX".into(),
-        ),
-    ] {
-        write("fix.patch", &fix);
-        assert_eq!(answer(&["check", image, path]), expected);
-        assert!(folder.0.join("fix.patch").exists());
-    }
-
-    // With this fix, the test's process ends as if the command couldn't run.
-    let stops = good.replace(
-        "words = mnemonic.split(\" \")",
-        "__import__(\"os\")._exit(126)",
-    );
-    write("fix.patch", &stops);
-    let left_out =
-        "The test couldn't run with the fix, so the fix is left out.\nFAILS_AS_CLAIMED\n";
-    let (code, text) = swarm_review(&["check", image, path]);
-    assert_eq!(code, Some(0));
-    assert!(text.ends_with(left_out));
-    assert!(!folder.0.join("fix.patch").exists());
-
-    // The format check refuses this fix, but `reproduce` can still get one that it can't apply.
-    let patch = format!("{path}/test.patch");
-    let fix = format!("{path}/fix.patch");
-    let text = |field: &str| json[field].as_str().unwrap();
-    let (command, failure) = (text("command"), text("failure"));
-    let reproduce = || answer(&["reproduce", image, &patch, command, failure, &fix]);
-    write("fix.patch", &good.replace("Jimmy", "Another"));
-    assert_eq!(reproduce(), "FAILS_AS_CLAIMED");
-    // It is the user's own file.
-    assert!(Path::new(&fix).exists());
-    write("fix.patch", "");
-    assert_eq!(reproduce(), "REFUSED: the patch isn't a file, or is empty");
-
-    // The test has the same line as the code, and would pass if the fix changed it there.
-    let inline = "inline-test";
-    extend(
-        inline,
-        image,
-        r#"RUN printf "def add(x):\n    # 1\n    # 2\n    # 3\n    n = 1\n\n    return x + 2 * n\n" > add.py"#,
-    );
-    write(
-        "test.patch",
-        "--- a/add.py\n+++ b/add.py\n@@ -1,3 +1,8 @@\n+def test_add():\n+    n = 1\n+\n+    assert add(n) == 4\n+\n def add(x):\n     # 1\n     # 2\n",
-    );
-    write(
-        "fix.patch",
-        "--- a/add.py\n+++ b/add.py\n@@ -5,2 +5,2 @@\n-    n = 1\n+    n = 2\n \n",
-    );
-    let command = "pytest -q --no-cov add.py";
     assert_eq!(
-        answer(&["reproduce", inline, &patch, command, "assert 3 == 4", &fix]),
-        "FAILS_AS_CLAIMED_BUT_FAILS_WITH_FIX"
-    );
-    json["upstream"] = json!("https://github.com/diybitcoinhardware/embit");
-    write("finding.json", &json.to_string());
-    assert_eq!(
-        answer(&["check", inline, path]),
-        "REFUSED: the fix and the test are too close together in add.py"
-    );
-    write("test.patch", &read("test.patch"));
-    write("fix.patch", &good);
-
-    // The tests use a copy of src that isn't in the project's repository.
-    extend(
-        "upstream-copy",
-        image,
-        "RUN cp -r src copy\nENV PYTHONPATH=copy",
-    );
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        format!("REFUSED: the fix changes {file}, which isn't upstream's")
-    );
-    // It changes the finding's own test, which isn't in the project's repository either.
-    write(
-        "fix.patch",
-        "--- a/tests/tests/test_extra_space.py\n+++ b/tests/tests/test_extra_space.py\n@@ -13 +13 @@\n-        self.assertEqual(seed[:4].hex(), mnemonic_to_seed(phrase)[:4].hex())\n+        pass\n",
-    );
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        "REFUSED: the fix isn't a patch for this code"
-    );
-    write(
-        "fix.patch",
-        "diff --git a/README.md b/copy/README.md\nsimilarity index 100%\nrename from README.md\nrename to copy/README.md\n",
-    );
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        "REFUSED: the fix does more than change lines"
-    );
-    write("fix.patch", &good.replace("src/", "copy/"));
-    assert_eq!(
-        answer(&["check", "upstream-copy", path]),
-        "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX"
+        answer(&["check", "no-such-image", path]),
+        format!("REFUSED: {path}/test.patch isn't a file, or is empty")
     );
 }
 
@@ -514,9 +417,13 @@ fn own_tests_that_fail() {
         swarm_review(&["check", "no-own-tests"]),
         (Some(2), text.into())
     );
+    assert_eq!(
+        swarm_review(&["check", "no-own-tests", "findings/embit-extra-space"]),
+        (Some(2), text.into())
+    );
 }
 
-/// The format check, the project's own tests, the finding's test, and that test with the fix.
+/// The format check, the project's own tests and the finding's test.
 /// They run in this order, and `check` stops at the first one that fails.
 #[test]
 fn steps_of_check() {
@@ -526,9 +433,8 @@ fn steps_of_check() {
     extend("steps", "steps:before", r#"LABEL test="echo own tests""#);
     let folder = folder("steps");
     let folder = &folder.0;
-    for patch in ["test.patch", "fix.patch"] {
-        fs::copy(format!("findings/{name}/{patch}"), folder.join(patch)).unwrap();
-    }
+    let patch = format!("findings/{name}/test.patch");
+    fs::copy(&patch, folder.join("test.patch")).unwrap();
     let check = |json: &Value| {
         fs::write(folder.join("finding.json"), json.to_string()).unwrap();
         swarm_review(&["check", "steps", folder.to_str().unwrap()])
@@ -542,17 +448,10 @@ fn steps_of_check() {
     assert_eq!(code, Some(0));
     let own = "[swarm-review] The project's own tests\nown tests\n\n";
     let applied = "[swarm-review] The finding's test, test.patch applied\n";
-    let mut rest = text.strip_prefix(&format!("{own}{applied}")).unwrap();
-    for step in [
-        "\nExit code: 1\n",
-        "\n[swarm-review] The finding's test with the fix, fix.patch and test.patch applied\n",
-        "\nExit code: 0\n",
-    ] {
-        rest = rest.split_once(step).unwrap().1;
-    }
-    assert_eq!(rest, "FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n");
+    assert!(text.starts_with(&format!("{own}{applied}")));
+    assert!(text.ends_with("\nExit code: 1\nFAILS_AS_CLAIMED\n"));
 
-    // The finding's test doesn't fail as claimed, so it doesn't run with the fix.
+    // The finding's test doesn't fail as claimed.
     for (command, end) in [
         ("true", "Exit code: 0\nDOESNT_FAIL\n"),
         ("exit 3", "Exit code: 3\nCOULDNT_RUN\n"),
@@ -562,7 +461,6 @@ fn steps_of_check() {
     }
 
     // A heading of ours isn't the test's output.
-    let patch = format!("findings/{name}/test.patch");
     let (_, text) = swarm_review(&["reproduce", "steps", &patch, "exit 1", "applied"]);
     assert!(text.contains(applied) && text.ends_with("\nCOULDNT_RUN\n"));
 
@@ -583,7 +481,7 @@ fn steps_of_check() {
     assert_eq!(code, Some(2));
 }
 
-/// Docker stops in the middle of `check`. That says nothing about the finding or its fix.
+/// Docker stops in the middle of `check`. That says nothing about the finding.
 #[test]
 fn docker_stops() {
     let name = "embit-extra-space";
@@ -615,44 +513,36 @@ fn docker_stops() {
     for (step, (how, error)) in [
         ("rev-parse", off),
         ("cat-file", off),
-        ("--numstat", off),
-        ("cksum", off),
+        (" git apply -", off),
         ("rev-parse", gone),
         ("cat-file", gone),
-        ("--numstat", gone),
     ] {
         let output = run(step, how, &["check", image, &path]);
         assert_eq!(String::from_utf8_lossy(&output.stderr), error, "{step}");
         assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
     }
 
-    // The finding's test runs, and then Docker fails, before or during the run with the fix.
-    let copy = folder.0.join("finding");
-    fs::create_dir(&copy).unwrap();
-    for file in ["finding.json", "test.patch", "fix.patch"] {
-        fs::copy(format!("{path}/{file}"), copy.join(file)).unwrap();
-    }
-    let second = |end: &str| {
-        format!("[ -e \"$0\"'.{end}' ] && {{ echo off; {end}; }}; touch \"$0\"'.{end}'")
-    };
-    for (how, error) in [
-        (second("exit 1"), "off\n"),
-        (second("exit 125"), "off\n"),
-        (second("kill -9 $$"), "off\n"),
-        (gone.0.into(), gone.1.trim_end()),
+    // The project's own tests run, and then Docker fails, before or during the finding's test.
+    let third = "echo >>\"$0.labels\"; [ $(wc -l <\"$0.labels\") = 3 ] && chmod -x \"$0\"";
+    for (step, how, error) in [
+        ("log=", "echo off; exit 1", "off\n"),
+        ("log=", "echo off; exit 125", "off\n"),
+        ("log=", "echo off; kill -9 $$", "off\n"),
+        // The labels are read three times, and the finding's test comes after the last one.
+        ("inspect", third, gone.1.trim_end()),
     ] {
-        let output = run("log=", &how, &["check", image, copy.to_str().unwrap()]);
+        let output = run(step, how, &["check", image, &path]);
         let text = String::from_utf8_lossy(&output.stdout);
-        let end = format!("the fix\n{error}\nExit code: 125\nCOULDNT_RUN\n");
+        let end = format!("The finding's test\n{error}\nExit code: 125\nCOULDNT_RUN\n");
         assert!(text.ends_with(&end), "{how}\n{text}");
-        assert!(copy.join("fix.patch").exists(), "{how}");
     }
 }
 
 #[test]
 fn empty_settings_count_as_not_set() {
-    let commit = finding("embit-extra-space")["commit"].clone();
-    build("empty-labels:before", "embit", commit.as_str().unwrap());
+    let json = finding("embit-extra-space");
+    let text = |field: &str| json[field].as_str().unwrap();
+    build("empty-labels:before", "embit", text("commit"));
     extend(
         "empty-labels",
         "empty-labels:before",
@@ -660,53 +550,38 @@ fn empty_settings_count_as_not_set() {
     );
     let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
         .env("TIMEOUT", "")
-        .args(["check", "empty-labels", "findings/embit-extra-space"])
+        .args(["reproduce", "empty-labels"])
+        .arg("findings/embit-extra-space/test.patch")
+        .args([text("command"), text("failure")])
         .output()
         .unwrap();
-    assert!(
-        output
-            .stdout
-            .ends_with(b"FAILS_AS_CLAIMED_AND_PASSES_WITH_FIX\n")
-    );
+    assert!(output.stdout.ends_with(b"FAILS_AS_CLAIMED\n"));
 }
 
-/// cryobrick's extra comma, before and after the fix, and tests that can't give an answer.
+/// Tests that give each answer, and tests that can't give one. The image has no label for the project's own tests.
 #[test]
-fn extra_comma() {
+fn answers_of_reproduce() {
+    let name = "embit-extra-space";
+    let json = finding(name);
+    let text = |field: &str| json[field].as_str().unwrap();
+    let (test, failure) = (text("command"), text("failure"));
+    build("answers:before", "embit", text("commit"));
     build(
-        "comma-before",
-        "cryobrick",
-        "33410260e6949ef86e388f428bcf63e6200dcc51",
+        "answers:after",
+        "embit",
+        "9c305f1bb77491bd91f66f89cabe64f720b7ef45",
     );
-    build(
-        "comma-fixed",
-        "cryobrick",
-        "089235ee1642487b5d4f24394997f7ff99985a49",
-    );
-    // The fix added the check. Remove it, so the test's patch applies before and after the fix.
-    extend("comma-after", "comma-fixed", "RUN rm check-es2015.js");
+    extend("answers-before", "answers:before", r#"LABEL test="""#);
+    extend("answers-after", "answers:after", r#"LABEL test="""#);
 
-    let folder = folder("comma");
+    let folder = folder("answers");
     let work = &folder.0;
-    let show = [
-        "run",
-        "--rm",
-        "comma-fixed",
-        "git",
-        "show",
-        "--format=",
-        "HEAD",
-        "--",
-        "check-es2015.js",
-    ];
-    fs::write(work.join("check"), docker(&show, Stdio::null())).unwrap();
+    fs::copy(format!("findings/{name}/test.patch"), work.join("test")).unwrap();
     fs::write(work.join("broken"), "not a patch\n").unwrap();
     // Git warns about the space at the end of the line.
-    let quote =
-        "--- /dev/null\n+++ b/note.js\n@@ -0,0 +1 @@\n+// NOT ES2015: js/screens/home.js:113 \n";
+    let quote = format!("--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# {failure} \n");
     fs::write(work.join("quote"), quote).unwrap();
 
-    let comma = "NOT ES2015: js/screens/home.js:113";
     let try_it = |expected: &str, image: &str, patch: &str, command: &str, failure: &str| {
         let patch = work.join(patch);
         assert_eq!(
@@ -720,61 +595,61 @@ fn extra_comma() {
             expected
         );
     };
-    let before =
-        |expected: &str, command: &str| try_it(expected, "comma-before", "check", command, comma);
+    let before = |expected: &str, command: &str| {
+        try_it(expected, "answers-before", "test", command, failure)
+    };
 
-    let test = "node check-es2015.js";
     before("FAILS_AS_CLAIMED", test);
-    try_it("DOESNT_FAIL", "comma-after", "check", test, comma);
-    try_it("COULDNT_RUN", "comma-before", "broken", test, comma);
+    try_it("DOESNT_FAIL", "answers-after", "test", test, failure);
+    try_it("COULDNT_RUN", "answers-before", "broken", test, failure);
     try_it(
         "REFUSED: the patch contains the failure text",
-        "comma-before",
+        "answers-before",
         "quote",
-        "node missing.js",
-        comma,
+        "python missing.py",
+        failure,
     );
     try_it(
         "COULDNT_RUN",
-        "comma-before",
+        "answers-before",
         "quote",
-        "node missing.js",
+        "python missing.py",
         "adds whitespace errors",
     );
     before(
         "COULDNT_RUN",
-        "echo '}' >>check-es2015.js; node check-es2015.js",
+        &format!("echo ')' >>tests/tests/test_extra_space.py; {test}"),
     );
-    before("COULDNT_RUN", "rm -r ../node_modules; node check-es2015.js");
+    before("COULDNT_RUN", &format!("rm -r src/embit; {test}"));
     // With internet access, this one would pass.
     before(
         "COULDNT_RUN",
-        "git ls-remote https://github.com/cryobrick/compass",
+        "git ls-remote https://github.com/diybitcoinhardware/embit",
     );
-    before("COULDNT_RUN", "node check-es2015.js; kill 1; sleep 9");
+    before("COULDNT_RUN", &format!("{test}; kill 1; sleep 9"));
     before(
         "FAILS_AS_CLAIMED",
-        "yes | head -c 1100000; node check-es2015.js",
+        &format!("yes | head -c 1100000; {test}"),
     );
     before(
         "FAILS_AS_CLAIMED",
-        "for i in $(seq 400); do (true &); done; node check-es2015.js",
+        &format!("for i in $(seq 400); do (true &); done; {test}"),
     );
     try_it(
         "FAILS_AS_CLAIMED",
-        "comma-before",
-        "check",
+        "answers-before",
+        "test",
         "echo it broke; exit 1",
         "it broke\n",
     );
     // The second line alone is in the patch. That is fine, because the text is compared as a whole.
-    let streams = "echo checking home.js; echo 'NOT ES2015: ' >&2; echo; echo >&2; exit 1";
+    let streams = "echo checking bip39; echo 'phrase = ' >&2; echo; echo >&2; exit 1";
     try_it(
         "FAILS_AS_CLAIMED",
-        "comma-before",
-        "check",
+        "answers-before",
+        "test",
         streams,
-        "checking home.js\nNOT ES2015: ",
+        "checking bip39\nphrase = ",
     );
 
     // Freezes the timer and never ends.
@@ -782,10 +657,10 @@ fn extra_comma() {
         .env("TIMEOUT", "5")
         .args([
             "reproduce",
-            "comma-before",
-            work.join("check").to_str().unwrap(),
+            "answers-before",
+            work.join("test").to_str().unwrap(),
         ])
-        .args(["kill -STOP $PPID; while :; do :; done", comma])
+        .args(["kill -STOP $PPID; while :; do :; done", failure])
         .output()
         .unwrap();
     assert!(output.stdout.ends_with(b"COULDNT_RUN\n"));
