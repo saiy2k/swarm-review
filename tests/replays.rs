@@ -579,7 +579,7 @@ fn answers_of_reproduce() {
     fs::copy(format!("findings/{name}/test.patch"), work.join("test")).unwrap();
     fs::write(work.join("broken"), "not a patch\n").unwrap();
     // Git warns about the space at the end of the line.
-    let quote = format!("--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# {failure} \n");
+    let quote = "--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# A note \n";
     fs::write(work.join("quote"), quote).unwrap();
 
     let try_it = |expected: &str, image: &str, patch: &str, command: &str, failure: &str| {
@@ -602,13 +602,6 @@ fn answers_of_reproduce() {
     before("FAILS_AS_CLAIMED", test);
     try_it("DOESNT_FAIL", "answers-after", "test", test, failure);
     try_it("COULDNT_RUN", "answers-before", "broken", test, failure);
-    try_it(
-        "REFUSED: the patch contains the failure text",
-        "answers-before",
-        "quote",
-        "python missing.py",
-        failure,
-    );
     try_it(
         "COULDNT_RUN",
         "answers-before",

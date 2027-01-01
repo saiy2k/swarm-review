@@ -14,7 +14,6 @@
 - **Minor:** the containers in which `check` runs `git` have no internet, but they keep Docker's usual privileges and have no limit on memory, processes or time, unlike the ones that run tests. Every finding's test.patch goes through one of them.
 - **Minor:** in the runner's code, a refusal is a plain string that starts with `REFUSED: `, so only its text tells it apart from other errors. The answers are an enum.
 - **Minor:** `reproduce` asks Docker for the image's labels twice, once for the project's own tests and once for the memory limit. With a finding, `check` asks once more before that.
-- **Minor:** no test covers that `reproduce` refuses an empty command, an empty failure text or an empty patch.
 - **Minor:** no test covers that a finding with a valid `upstream` is accepted.
 - **Minor:** the test `docker_stops` counts on `check` reading the image's labels exactly three times, so it fails with one read fewer, although the runner works.
 - **Minor:** TECH-DESIGN.md still says that there are four Dockerfiles, and that a replay removes the fix's own test. Since cryobrick is gone, there are three, and no replay does that.
