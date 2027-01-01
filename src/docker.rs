@@ -26,7 +26,7 @@ const SCRIPT_ENDED_WITH_1: i32 = 99;
 pub const CANNOT_RUN: i32 = 126;
 
 /// The shell's code for a command that doesn't exist.
-pub const COMMAND_NOT_FOUND: i32 = 127;
+const COMMAND_NOT_FOUND: i32 = 127;
 
 /// Killed, by the time limit or for memory.
 pub const KILLED: i32 = 137;
@@ -188,31 +188,21 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// With the numbers themselves, or a wrong one behind a name would go unnoticed.
     #[test]
     fn codes() {
         for (docker, script) in [
             (Some(0), 0),
-            (Some(SCRIPT_ENDED_WITH_1), 1),
+            (Some(99), 1),
             (Some(2), 2),
             (Some(1), DOCKER_FAILED),
-            (Some(DOCKER_FAILED), DOCKER_FAILED),
+            (Some(125), DOCKER_FAILED),
             (None, DOCKER_FAILED),
         ] {
             assert_eq!(script_code(docker), script, "{docker:?}");
         }
-        let codes = [
-            DOCKER_FAILED,
-            CANNOT_RUN,
-            COMMAND_NOT_FOUND,
-            KILLED,
-            TERMINATED,
-        ];
-        assert!(codes.into_iter().all(stopped));
-        assert!(
-            ![0, 1, 2, SCRIPT_ENDED_WITH_1, 101, 139]
-                .into_iter()
-                .any(stopped)
-        );
+        assert!([125, 126, 127, 137, 143].into_iter().all(stopped));
+        assert!(![0, 1, 2, 99, 101, 139].into_iter().any(stopped));
     }
 
     #[test]

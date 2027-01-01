@@ -1,4 +1,5 @@
-//! Try both commands on real bugs that are already fixed, and on findings they must refuse.
+//! Try `check` and `reproduce` on real bugs that are already fixed, and on findings they must refuse.
+//! Try `fetch` with stand-ins for `gh` and `curl`.
 //! Needs Docker. The first run takes about 15 minutes, most of it building rust-payjoin twice.
 
 use serde_json::{Value, json};
@@ -579,8 +580,8 @@ fn answers_of_reproduce() {
     fs::copy(format!("findings/{name}/test.patch"), work.join("test")).unwrap();
     fs::write(work.join("broken"), "not a patch\n").unwrap();
     // Git warns about the space at the end of the line.
-    let quote = "--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# A note \n";
-    fs::write(work.join("quote"), quote).unwrap();
+    let warning = "--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# A note \n";
+    fs::write(work.join("warning"), warning).unwrap();
 
     let try_it = |expected: &str, image: &str, patch: &str, command: &str, failure: &str| {
         let patch = work.join(patch);
@@ -605,7 +606,7 @@ fn answers_of_reproduce() {
     try_it(
         "COULDNT_RUN",
         "answers-before",
-        "quote",
+        "warning",
         "python missing.py",
         "adds whitespace errors",
     );
@@ -664,14 +665,14 @@ fn answers_of_reproduce() {
 fn reports_from_github() {
     let folder = folder("reports-from-github");
     let gh = "#!/bin/sh\nprintf '%s\\n' \"$@\" >\"$0.args\"\neval \"$GH\"\n";
-    // The third picture never ends, so this test only ends if the download stops at the limit.
+    // The third picture is too big. If the download stops at the limit, `curl` is ended before it can say that it finished.
     let curl = r#"#!/bin/sh
 PATH=$REAL_PATH
 for address; do :; done
 case $address in
 *1) printf '\211PNG\r\n\032\n' ;;
 *2) exit 22 ;;
-*3) printf '\211PNG\r\n\032\n'; exec cat /dev/zero ;;
+*3) printf '\211PNG\r\n\032\n'; head -c 20000000 /dev/zero && : >"$0.finished" ;;
 esac
 "#;
     for (name, script) in [("gh", gh), ("curl", curl)] {
@@ -700,6 +701,9 @@ esac
     let failed = fetch("echo 'gh: Not Found' >&2; exit 1", &json!(null));
     assert_eq!(failed.0, Some(2));
     assert_eq!(failed.2.trim_end(), "gh: Not Found");
+    let (code, _, error) = fetch("echo Not JSON", &json!(null));
+    assert_eq!(code, Some(2));
+    assert_eq!(error, "expected value at line 1 column 1\n");
     for wrong in [
         json!(null),
         json!({"body": "Text"}),
@@ -727,6 +731,7 @@ esac
             {c} [not saved: it is bigger than 10 MB]\n"
         )
     );
+    assert!(!folder.0.join("curl.finished").exists());
     let picture = fs::read(report.join("picture-1.png")).unwrap();
     assert_eq!(picture, b"\x89PNG\r\n\x1a\n");
     let asked = fs::read_to_string(folder.0.join("gh.args")).unwrap();
@@ -741,4 +746,9 @@ esac
     let start = format!("REFUSED: {}: ", report.display());
     assert!(error.starts_with(&start), "{error}");
     assert_eq!(fs::read_to_string(report.join("report.md")).unwrap(), text);
+
+    fs::remove_file(folder.0.join("gh")).unwrap();
+    let (code, _, error) = fetch(sends, &good);
+    assert_eq!(code, Some(2));
+    assert!(error.starts_with("gh: No such file"), "{error}");
 }

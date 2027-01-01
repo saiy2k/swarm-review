@@ -64,7 +64,6 @@ pub fn contains(text: &[u8], part: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::docker::COMMAND_NOT_FOUND;
     use std::{env, process};
 
     /// All of this is refused before Docker starts.
@@ -110,10 +109,10 @@ mod tests {
     #[test]
     fn heading_says_applied_only_if_we_know() {
         let applied = "\n[swarm-review] The finding's test, a.patch applied";
-        for code in [0, 1, COMMAND_NOT_FOUND] {
+        for code in [0, 1, 127] {
             assert_eq!(heading("a.patch", code), applied);
         }
-        for code in [DOCKER_FAILED, CANNOT_RUN, KILLED, TERMINATED] {
+        for code in [125, 126, 137, 143] {
             assert_eq!(
                 heading("a.patch", code),
                 "\n[swarm-review] The finding's test"
