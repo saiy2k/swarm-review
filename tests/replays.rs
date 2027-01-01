@@ -92,11 +92,6 @@ fn finding(name: &str) -> Value {
 fn findings_before_and_after_their_fix() {
     for (project, name, fix) in [
         (
-            "cryobrick",
-            "cryobrick-psbt-import",
-            "da66b5e171f407ac63c0989a259eb3e603ffb847",
-        ),
-        (
             "embit",
             "embit-cut-off-number",
             "ff98e0f34661773c37bdf4bdbbaa282992627b27",
@@ -526,43 +521,30 @@ fn empty_settings_count_as_not_set() {
     assert!(output.stdout.ends_with(b"FAILS_AS_CLAIMED\n"));
 }
 
-/// cryobrick's extra comma, before and after the fix, and tests that can't give an answer.
+/// Tests that give each answer, and tests that can't give one. The image has no label for the project's own tests.
 #[test]
-fn extra_comma() {
+fn answers_of_reproduce() {
+    let name = "embit-extra-space";
+    let json = finding(name);
+    let text = |field: &str| json[field].as_str().unwrap();
+    let (test, failure) = (text("command"), text("failure"));
+    build("answers:before", "embit", text("commit"));
     build(
-        "comma-before",
-        "cryobrick",
-        "33410260e6949ef86e388f428bcf63e6200dcc51",
+        "answers:after",
+        "embit",
+        "9c305f1bb77491bd91f66f89cabe64f720b7ef45",
     );
-    build(
-        "comma-fixed",
-        "cryobrick",
-        "089235ee1642487b5d4f24394997f7ff99985a49",
-    );
-    // The fix added the check. Remove it, so the test's patch applies before and after the fix.
-    extend("comma-after", "comma-fixed", "RUN rm check-es2015.js");
+    extend("answers-before", "answers:before", r#"LABEL test="""#);
+    extend("answers-after", "answers:after", r#"LABEL test="""#);
 
-    let folder = folder("comma");
+    let folder = folder("answers");
     let work = &folder.0;
-    let show = [
-        "run",
-        "--rm",
-        "comma-fixed",
-        "git",
-        "show",
-        "--format=",
-        "HEAD",
-        "--",
-        "check-es2015.js",
-    ];
-    fs::write(work.join("check"), docker(&show, Stdio::null())).unwrap();
+    fs::copy(format!("findings/{name}/test.patch"), work.join("test")).unwrap();
     fs::write(work.join("broken"), "not a patch\n").unwrap();
     // Git warns about the space at the end of the line.
-    let quote =
-        "--- /dev/null\n+++ b/note.js\n@@ -0,0 +1 @@\n+// NOT ES2015: js/screens/home.js:113 \n";
+    let quote = format!("--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# {failure} \n");
     fs::write(work.join("quote"), quote).unwrap();
 
-    let comma = "NOT ES2015: js/screens/home.js:113";
     let try_it = |expected: &str, image: &str, patch: &str, command: &str, failure: &str| {
         let patch = work.join(patch);
         assert_eq!(
@@ -576,61 +558,61 @@ fn extra_comma() {
             expected
         );
     };
-    let before =
-        |expected: &str, command: &str| try_it(expected, "comma-before", "check", command, comma);
+    let before = |expected: &str, command: &str| {
+        try_it(expected, "answers-before", "test", command, failure)
+    };
 
-    let test = "node check-es2015.js";
     before("FAILS_AS_CLAIMED", test);
-    try_it("DOESNT_FAIL", "comma-after", "check", test, comma);
-    try_it("COULDNT_RUN", "comma-before", "broken", test, comma);
+    try_it("DOESNT_FAIL", "answers-after", "test", test, failure);
+    try_it("COULDNT_RUN", "answers-before", "broken", test, failure);
     try_it(
         "REFUSED: the patch contains the failure text",
-        "comma-before",
+        "answers-before",
         "quote",
-        "node missing.js",
-        comma,
+        "python missing.py",
+        failure,
     );
     try_it(
         "COULDNT_RUN",
-        "comma-before",
+        "answers-before",
         "quote",
-        "node missing.js",
+        "python missing.py",
         "adds whitespace errors",
     );
     before(
         "COULDNT_RUN",
-        "echo '}' >>check-es2015.js; node check-es2015.js",
+        &format!("echo ')' >>tests/tests/test_extra_space.py; {test}"),
     );
-    before("COULDNT_RUN", "rm -r ../node_modules; node check-es2015.js");
+    before("COULDNT_RUN", &format!("rm -r src/embit; {test}"));
     // With internet access, this one would pass.
     before(
         "COULDNT_RUN",
-        "git ls-remote https://github.com/cryobrick/compass",
+        "git ls-remote https://github.com/diybitcoinhardware/embit",
     );
-    before("COULDNT_RUN", "node check-es2015.js; kill 1; sleep 9");
+    before("COULDNT_RUN", &format!("{test}; kill 1; sleep 9"));
     before(
         "FAILS_AS_CLAIMED",
-        "yes | head -c 1100000; node check-es2015.js",
+        &format!("yes | head -c 1100000; {test}"),
     );
     before(
         "FAILS_AS_CLAIMED",
-        "for i in $(seq 400); do (true &); done; node check-es2015.js",
+        &format!("for i in $(seq 400); do (true &); done; {test}"),
     );
     try_it(
         "FAILS_AS_CLAIMED",
-        "comma-before",
-        "check",
+        "answers-before",
+        "test",
         "echo it broke; exit 1",
         "it broke\n",
     );
     // The second line alone is in the patch. That is fine, because the text is compared as a whole.
-    let streams = "echo checking home.js; echo 'NOT ES2015: ' >&2; echo; echo >&2; exit 1";
+    let streams = "echo checking bip39; echo 'phrase = ' >&2; echo; echo >&2; exit 1";
     try_it(
         "FAILS_AS_CLAIMED",
-        "comma-before",
-        "check",
+        "answers-before",
+        "test",
         streams,
-        "checking home.js\nNOT ES2015: ",
+        "checking bip39\nphrase = ",
     );
 
     // Freezes the timer and never ends.
@@ -638,10 +620,10 @@ fn extra_comma() {
         .env("TIMEOUT", "5")
         .args([
             "reproduce",
-            "comma-before",
-            work.join("check").to_str().unwrap(),
+            "answers-before",
+            work.join("test").to_str().unwrap(),
         ])
-        .args(["kill -STOP $PPID; while :; do :; done", comma])
+        .args(["kill -STOP $PPID; while :; do :; done", failure])
         .output()
         .unwrap();
     assert!(output.stdout.ends_with(b"COULDNT_RUN\n"));
