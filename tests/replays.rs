@@ -658,3 +658,87 @@ fn answers_of_reproduce() {
         .unwrap();
     assert!(output.stdout.ends_with(b"COULDNT_RUN\n"));
 }
+
+/// With stand-ins for `gh` and `curl`, so it needs no internet.
+#[test]
+fn reports_from_github() {
+    let folder = folder("reports-from-github");
+    let gh = "#!/bin/sh\nprintf '%s\\n' \"$@\" >\"$0.args\"\neval \"$GH\"\n";
+    // The third picture never ends, so this test only ends if the download stops at the limit.
+    let curl = r#"#!/bin/sh
+PATH=$REAL_PATH
+for address; do :; done
+case $address in
+*1) printf '\211PNG\r\n\032\n' ;;
+*2) exit 22 ;;
+*3) printf '\211PNG\r\n\032\n'; exec cat /dev/zero ;;
+esac
+"#;
+    for (name, script) in [("gh", gh), ("curl", curl)] {
+        let file = folder.0.join(name);
+        fs::write(&file, script).unwrap();
+        fs::set_permissions(&file, Permissions::from_mode(0o755)).unwrap();
+    }
+    let report = folder.0.join("report");
+    let fetch = |how: &str, answer: &Value| {
+        let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+            .env("REAL_PATH", env::var("PATH").unwrap())
+            .env("PATH", &folder.0)
+            .env("GH", how)
+            .env("ANSWER", answer.to_string())
+            .args(["fetch", "owner/name", "12"])
+            .arg(&report)
+            .output()
+            .unwrap();
+        let [out, err] =
+            [output.stdout, output.stderr].map(|text| String::from_utf8(text).unwrap());
+        (output.status.code(), out, err)
+    };
+    let sends = "printf %s \"$ANSWER\"";
+    let issue = |issue: Value| json!({"data": {"repository": {"issue": issue}}});
+
+    let failed = fetch("echo 'gh: Not Found' >&2; exit 1", &json!(null));
+    assert_eq!(failed.0, Some(2));
+    assert_eq!(failed.2.trim_end(), "gh: Not Found");
+    for wrong in [
+        json!(null),
+        json!({"body": "Text"}),
+        json!({"title": 1, "body": "Text"}),
+        json!({"title": "Title"}),
+        json!({"title": "Title", "body": 1}),
+    ] {
+        let (code, _, error) = fetch(sends, &issue(wrong.clone()));
+        assert_eq!(code, Some(2), "{wrong}");
+        assert_eq!(error, "GitHub sent no title or no text\n", "{wrong}");
+    }
+    assert!(!report.exists());
+
+    let [a, b, c] = [1, 2, 3].map(|number| {
+        format!("https://github.com/user-attachments/assets/00000000-0000-0000-0000-{number:012}")
+    });
+    let good = issue(json!({"title": "Title", "body": format!("Text\n![]({a})\n{b}\n{c}")}));
+    let (code, out, _) = fetch(sends, &good);
+    assert_eq!((code, out.as_str()), (Some(0), "SAVED\n"));
+    let text = fs::read_to_string(report.join("report.md")).unwrap();
+    assert_eq!(
+        text,
+        format!(
+            "# Title\n\nText\n![](picture-1.png)\n{b} [not saved: it didn't load]\n\
+            {c} [not saved: it is bigger than 10 MB]\n"
+        )
+    );
+    let picture = fs::read(report.join("picture-1.png")).unwrap();
+    assert_eq!(picture, b"\x89PNG\r\n\x1a\n");
+    let asked = fs::read_to_string(folder.0.join("gh.args")).unwrap();
+    assert!(
+        asked.ends_with("-f\nowner=owner\n-f\nname=name\n-F\nnumber=12\n"),
+        "{asked}"
+    );
+
+    // The folder is there now.
+    let (code, _, error) = fetch(sends, &good);
+    assert_eq!(code, Some(2));
+    let start = format!("REFUSED: {}: ", report.display());
+    assert!(error.starts_with(&start), "{error}");
+    assert_eq!(fs::read_to_string(report.join("report.md")).unwrap(), text);
+}

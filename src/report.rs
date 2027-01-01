@@ -43,3 +43,27 @@ pub fn fetch(repository: &str, issue: &str, folder: &Path) -> Result<Answer> {
     fs::write(folder.join("report.md"), format!("# {title}\n\n{text}\n"))?;
     Ok(Answer::Saved)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// All of this is refused before `gh` starts. tests/replays.rs has the rest, with a stand-in for `gh`.
+    #[test]
+    fn what_is_refused() {
+        let no_repository = "the repository isn't OWNER/NAME";
+        let no_number = "the issue isn't a number";
+        for (repository, issue, reason) in [
+            ("", "1", no_repository),
+            ("owner", "1", no_repository),
+            ("owner/name", "", no_number),
+            ("owner/name", "one", no_number),
+            ("owner/name", "-1", no_number),
+            ("owner/name", "1.5", no_number),
+        ] {
+            let error = fetch(repository, issue, Path::new("no-such-folder/report"));
+            let error = error.err().unwrap().to_string();
+            assert_eq!(error, format!("REFUSED: {reason}"), "{repository} {issue}");
+        }
+    }
+}
