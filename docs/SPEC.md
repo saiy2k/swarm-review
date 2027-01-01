@@ -16,6 +16,8 @@ Our agent gives advice on a finding that holds, and in the PoC, we decide what g
 
 ## How each step can end
 
+Don't remove this chart or the states below it when a step is built: they stay until all the code is finished.
+
 This chart shows the PoC, once friends take part. Orange is public. Nothing gets there before we approve it, and nothing about a security problem ever does. The numbers are the steps in POC.md. Until milestone 4, everything runs on our own computer, and only our own agents take part.
 
 ```mermaid
