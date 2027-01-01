@@ -296,14 +296,27 @@ fn findings_that_are_refused() {
     );
 
     // The third one changes a line that isn't in the code, and the last one adds a file beneath a file.
-    for patch in [
-        "not a patch\n",
-        "--- a/missing.py\n+++ b/missing.py\n@@ -1 +1 @@\n-a\n+b\n",
-        "--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-not in the file\n+b\n",
-        "--- /dev/null\n+++ b/src/embit/bip39.py/test.py\n@@ -0,0 +1 @@\n+a\n",
+    fs::write(bad.join("finding.json"), good.to_string()).unwrap();
+    for (patch, git) in [
+        ("not a patch\n", "error: No valid patches in input"),
+        (
+            "--- a/missing.py\n+++ b/missing.py\n@@ -1 +1 @@\n-a\n+b\n",
+            "error: missing.py: No such file or directory",
+        ),
+        (
+            "--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-not in the file\n+b\n",
+            "error: README.md: patch does not apply",
+        ),
+        (
+            "--- /dev/null\n+++ b/src/embit/bip39.py/test.py\n@@ -0,0 +1 @@\n+a\n",
+            "src/embit/bip39.py/test.py",
+        ),
     ] {
         fs::write(bad.join("test.patch"), patch).unwrap();
-        check(&good.to_string(), "test.patch isn't a patch for this code");
+        let (code, text) = swarm_review(&["check", image, path]);
+        assert_eq!(code, Some(2));
+        let end = "\nREFUSED: test.patch isn't a patch for this code\n";
+        assert!(text.strip_suffix(end).unwrap().contains(git), "{text}");
     }
 }
 

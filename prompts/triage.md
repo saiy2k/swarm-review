@@ -31,7 +31,7 @@ Follow what the user saw back to the line that has to change, which may not be t
 
 ## The test
 
-- Put it in one new file, in the style of the project's own tests. If the project keeps such tests inside its code files, it can go there instead.
+- Put it in one new file, in the style of the project's own tests. If the project keeps such tests inside its code files, it can go there instead, well away from the lines at fault. Otherwise the patch may not apply once the bug is fixed.
 - Let it go through the project's real code, and check what the user should have seen. Don't check how the bug is fixed: the test must pass with any right fix.
 - It runs in a container with no internet and no device, so imitate a server the way the real one behaves. Read the code that it uses closely.
 

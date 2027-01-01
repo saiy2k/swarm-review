@@ -70,7 +70,9 @@ fn check_code(image: &str, finding: &Finding) -> Result<bool> {
 /// The patch with the test must fit the code. It is applied in a container of its own, because with `--check`,
 /// git accepts a new file beneath an existing file. False if Docker failed.
 fn check_test(image: &str, test: &Path) -> Result<bool> {
-    let fits = git_in_image(image, &["apply", "-"], File::open(test)?.into())
-        .map_err(|_| refused("test.patch isn't a patch for this code"))?;
+    let fits = git_in_image(image, &["apply", "-"], File::open(test)?.into()).map_err(|error| {
+        eprintln!("{}", error.to_string().trim_end());
+        refused("test.patch isn't a patch for this code")
+    })?;
     Ok(fits.is_some())
 }
