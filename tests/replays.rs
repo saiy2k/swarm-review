@@ -4,8 +4,9 @@
 use serde_json::{Value, json};
 use std::{
     env,
+    ffi::OsStr,
     fs::{self, File, Permissions},
-    os::unix::fs::PermissionsExt,
+    os::unix::{ffi::OsStrExt, fs::PermissionsExt},
     path::{Path, PathBuf},
     process::{self, Command, Stdio},
 };
@@ -302,6 +303,44 @@ fn findings_that_are_refused() {
         &format!("{{}} {good}"),
         "finding.json is missing, or isn't one JSON object",
     );
+}
+
+/// Too few and too many for each command, and some that no command takes. This doesn't need Docker.
+#[test]
+fn wrong_arguments() {
+    for args in [
+        &[][..],
+        &["unknown"],
+        &["unknown", "image"],
+        &["check"],
+        &["check", "image", "finding", "more"],
+        &["reproduce", "image", "patch", "command"],
+        &[
+            "reproduce",
+            "image",
+            "patch",
+            "command",
+            "failure",
+            "fix",
+            "more",
+        ],
+        &["fetch", "owner/name", "1"],
+        &["fetch", "owner/name", "1", "folder", "more"],
+    ] {
+        prints_usage(&args.iter().map(OsStr::new).collect::<Vec<_>>());
+    }
+    // Not UTF-8.
+    prints_usage(&[OsStr::new("check"), OsStr::from_bytes(b"\xff")]);
+}
+
+fn prints_usage(args: &[&OsStr]) {
+    let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+        .args(args)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2), "{args:?}");
+    assert!(output.stdout.is_empty(), "{args:?}");
+    assert!(output.stderr.starts_with(b"USAGE\n"), "{args:?}");
 }
 
 /// The example in finding.schema.json passes the format check, which then asks for the patch.
