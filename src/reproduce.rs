@@ -2,7 +2,7 @@
 
 use crate::{
     answer::{Answer, Result, refused},
-    docker::{DOCKER_FAILED, Labels, run, stopped},
+    docker::{CANNOT_RUN, DOCKER_FAILED, KILLED, Labels, TERMINATED, run, stopped},
     finding::non_empty_file,
     own_tests::own_tests,
 };
@@ -31,9 +31,10 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
     }
     let labels = Labels::read(image)?;
     // Git's warnings are left out.
-    let script =
-        r#"log=$(git apply - 2>&1) || { echo "$log"; exit 126; }; exec sh -c "$1" </dev/null 2>&1"#;
-    let (code, output) = run(image, labels.memory(), patch, script, command)?;
+    let script = format!(
+        r#"log=$(git apply - 2>&1) || {{ echo "$log"; exit {CANNOT_RUN}; }}; exec sh -c "$1" </dev/null 2>&1"#
+    );
+    let (code, output) = run(image, labels.memory(), patch, &script, command)?;
     println!("{}", heading(&name, code));
     io::stdout().write_all(&output)?;
     println!("\nExit code: {code}");
@@ -49,7 +50,7 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
 /// Printed outside the container's output, so it can't count as the failure text.
 /// After these codes we don't know whether the patch was applied, so it doesn't say so.
 fn heading(patch: &str, code: i32) -> String {
-    if matches!(code, DOCKER_FAILED | 126 | 137 | 143) {
+    if matches!(code, DOCKER_FAILED | CANNOT_RUN | KILLED | TERMINATED) {
         "\n[swarm-review] The finding's test".into()
     } else {
         format!("\n[swarm-review] The finding's test, {patch} applied")
@@ -63,6 +64,39 @@ pub fn contains(text: &[u8], part: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::{env, process};
+
+    /// All of this is refused before Docker starts.
+    #[test]
+    fn what_is_refused() {
+        let folder = env::temp_dir().join(format!("swarm-review-reproduce-{}", process::id()));
+        fs::create_dir(&folder).unwrap();
+        let [good, empty] = ["good.patch", "empty.patch"].map(|name| folder.join(name));
+        fs::write(&good, "+assert add(1) == 4\n").unwrap();
+        fs::write(&empty, "").unwrap();
+        let no_text = "the command or the failure text is empty";
+        let no_patch = format!("{} isn't a file, or is empty", empty.display());
+        let cases = [
+            (&good, "", "3 == 4", no_text),
+            (&good, "pytest", "", no_text),
+            (&good, "pytest", "\n", no_text),
+            (&empty, "pytest", "3 == 4", &no_patch),
+            (
+                &good,
+                "pytest",
+                "add(1) == 4",
+                "the patch contains the failure text",
+            ),
+        ]
+        .map(|(patch, command, failure, reason)| {
+            (reproduce("no-such-image", patch, command, failure), reason)
+        });
+        fs::remove_dir_all(&folder).unwrap();
+        for (answer, reason) in cases {
+            let error = answer.err().unwrap().to_string();
+            assert_eq!(error, format!("REFUSED: {reason}"));
+        }
+    }
 
     #[test]
     fn text_in_the_output() {

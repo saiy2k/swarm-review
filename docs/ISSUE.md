@@ -9,12 +9,11 @@
 - **Minor:** if a signal stops `review.sh` where `/bin/sh` is dash, the answers and `private.md` stay locked until its next run.
 - **Minor:** if two reviewers find the same minor defect, SKILL.md doesn't say to add it to ISSUE.md only once.
 - **Minor:** if GitHub's query fails, the last line of `fetch` is the error from `gh`, and not one of the answers in the help. `check` and `reproduce` do the same if Docker fails while they read the image's labels. If it fails at another step, they answer `COULDNT_RUN`, which is what SPEC.md promises for every step.
-- **Minor:** the replay tests don't compile on Windows, because `tests/replays.rs` uses `std::os::unix` for the test that stops Docker and for the one on wrong arguments. The program itself isn't affected.
+- **Minor:** the replay tests don't compile on Windows, because `tests/replays.rs` uses `std::os::unix`. The program itself isn't affected.
 - **Minor:** if a test's command can't be executed, the runner's log doesn't say that the patch was applied, and shows the same exit code, 126, as for a patch that doesn't apply. The line above the code still says which it was.
 - **Minor:** the containers in which `check` runs `git` have no internet, but they keep Docker's usual privileges and have no limit on memory, processes or time, unlike the ones that run tests. Every finding's test.patch goes through one of them.
 - **Minor:** in the runner's code, a refusal is a plain string that starts with `REFUSED: `, so only its text tells it apart from other errors. The answers are an enum.
 - **Minor:** `reproduce` asks Docker for the image's labels twice, once for the project's own tests and once for the memory limit. With a finding, `check` asks once more before that.
-- **Minor:** no test covers that `reproduce` refuses an empty command, an empty failure text or an empty patch.
 - **Minor:** no test covers that a finding with a valid `upstream` is accepted.
 - **Minor:** the test `docker_stops` counts on `check` reading the image's labels exactly three times, so it fails with one read fewer, although the runner works.
 - **Minor:** TECH-DESIGN.md still says that there are four Dockerfiles, and that a replay removes the fix's own test. Since cryobrick is gone, there are three, and no replay does that.

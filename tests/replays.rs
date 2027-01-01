@@ -1,4 +1,5 @@
-//! Try both commands on real bugs that are already fixed, and on findings they must refuse.
+//! Try `check` and `reproduce` on real bugs that are already fixed, and on findings they must refuse.
+//! Try `fetch` with stand-ins for `gh` and `curl`.
 //! Needs Docker. The first run takes about 15 minutes, most of it building rust-payjoin twice.
 
 use serde_json::{Value, json};
@@ -579,8 +580,8 @@ fn answers_of_reproduce() {
     fs::copy(format!("findings/{name}/test.patch"), work.join("test")).unwrap();
     fs::write(work.join("broken"), "not a patch\n").unwrap();
     // Git warns about the space at the end of the line.
-    let quote = format!("--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# {failure} \n");
-    fs::write(work.join("quote"), quote).unwrap();
+    let warning = "--- /dev/null\n+++ b/note.py\n@@ -0,0 +1 @@\n+# A note \n";
+    fs::write(work.join("warning"), warning).unwrap();
 
     let try_it = |expected: &str, image: &str, patch: &str, command: &str, failure: &str| {
         let patch = work.join(patch);
@@ -603,16 +604,9 @@ fn answers_of_reproduce() {
     try_it("DOESNT_FAIL", "answers-after", "test", test, failure);
     try_it("COULDNT_RUN", "answers-before", "broken", test, failure);
     try_it(
-        "REFUSED: the patch contains the failure text",
-        "answers-before",
-        "quote",
-        "python missing.py",
-        failure,
-    );
-    try_it(
         "COULDNT_RUN",
         "answers-before",
-        "quote",
+        "warning",
         "python missing.py",
         "adds whitespace errors",
     );
@@ -664,4 +658,97 @@ fn answers_of_reproduce() {
         .output()
         .unwrap();
     assert!(output.stdout.ends_with(b"COULDNT_RUN\n"));
+}
+
+/// With stand-ins for `gh` and `curl`, so it needs no internet.
+#[test]
+fn reports_from_github() {
+    let folder = folder("reports-from-github");
+    let gh = "#!/bin/sh\nprintf '%s\\n' \"$@\" >\"$0.args\"\neval \"$GH\"\n";
+    // The third picture is too big. If the download stops at the limit, `curl` is ended before it can say that it finished.
+    let curl = r#"#!/bin/sh
+PATH=$REAL_PATH
+for address; do :; done
+case $address in
+*1) printf '\211PNG\r\n\032\n' ;;
+*2) exit 22 ;;
+*3) printf '\211PNG\r\n\032\n'; head -c 20000000 /dev/zero && : >"$0.finished" ;;
+esac
+"#;
+    for (name, script) in [("gh", gh), ("curl", curl)] {
+        let file = folder.0.join(name);
+        fs::write(&file, script).unwrap();
+        fs::set_permissions(&file, Permissions::from_mode(0o755)).unwrap();
+    }
+    let report = folder.0.join("report");
+    let fetch = |how: &str, answer: &Value| {
+        let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
+            .env("REAL_PATH", env::var("PATH").unwrap())
+            .env("PATH", &folder.0)
+            .env("GH", how)
+            .env("ANSWER", answer.to_string())
+            .args(["fetch", "owner/name", "12"])
+            .arg(&report)
+            .output()
+            .unwrap();
+        let [out, err] =
+            [output.stdout, output.stderr].map(|text| String::from_utf8(text).unwrap());
+        (output.status.code(), out, err)
+    };
+    let sends = "printf %s \"$ANSWER\"";
+    let issue = |issue: Value| json!({"data": {"repository": {"issue": issue}}});
+
+    let failed = fetch("echo 'gh: Not Found' >&2; exit 1", &json!(null));
+    assert_eq!(failed.0, Some(2));
+    assert_eq!(failed.2.trim_end(), "gh: Not Found");
+    let (code, _, error) = fetch("echo Not JSON", &json!(null));
+    assert_eq!(code, Some(2));
+    assert_eq!(error, "expected value at line 1 column 1\n");
+    for wrong in [
+        json!(null),
+        json!({"body": "Text"}),
+        json!({"title": 1, "body": "Text"}),
+        json!({"title": "Title"}),
+        json!({"title": "Title", "body": 1}),
+    ] {
+        let (code, _, error) = fetch(sends, &issue(wrong.clone()));
+        assert_eq!(code, Some(2), "{wrong}");
+        assert_eq!(error, "GitHub sent no title or no text\n", "{wrong}");
+    }
+    assert!(!report.exists());
+
+    let [a, b, c] = [1, 2, 3].map(|number| {
+        format!("https://github.com/user-attachments/assets/00000000-0000-0000-0000-{number:012}")
+    });
+    let good = issue(json!({"title": "Title", "body": format!("Text\n![]({a})\n{b}\n{c}")}));
+    let (code, out, _) = fetch(sends, &good);
+    assert_eq!((code, out.as_str()), (Some(0), "SAVED\n"));
+    let text = fs::read_to_string(report.join("report.md")).unwrap();
+    assert_eq!(
+        text,
+        format!(
+            "# Title\n\nText\n![](picture-1.png)\n{b} [not saved: it didn't load]\n\
+            {c} [not saved: it is bigger than 10 MB]\n"
+        )
+    );
+    assert!(!folder.0.join("curl.finished").exists());
+    let picture = fs::read(report.join("picture-1.png")).unwrap();
+    assert_eq!(picture, b"\x89PNG\r\n\x1a\n");
+    let asked = fs::read_to_string(folder.0.join("gh.args")).unwrap();
+    assert!(
+        asked.ends_with("-f\nowner=owner\n-f\nname=name\n-F\nnumber=12\n"),
+        "{asked}"
+    );
+
+    // The folder is there now.
+    let (code, _, error) = fetch(sends, &good);
+    assert_eq!(code, Some(2));
+    let start = format!("REFUSED: {}: ", report.display());
+    assert!(error.starts_with(&start), "{error}");
+    assert_eq!(fs::read_to_string(report.join("report.md")).unwrap(), text);
+
+    fs::remove_file(folder.0.join("gh")).unwrap();
+    let (code, _, error) = fetch(sends, &good);
+    assert_eq!(code, Some(2));
+    assert!(error.starts_with("gh: No such file"), "{error}");
 }

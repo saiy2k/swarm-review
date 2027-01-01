@@ -19,10 +19,27 @@ pub const DOCKER_FAILED: i32 = 125;
 /// Says that git itself failed. Its own codes don't, because `docker run` also ends with 1 if Docker is off.
 const GIT_FAILED: i32 = 99;
 
-/// 126: the patch didn't apply. 126 and 127: no such command.
-/// 137: killed, by the time limit or for memory. 143: stopped from outside.
+/// Stands for a script's own 1, because `docker run` also ends with 1 if Docker is off.
+const SCRIPT_ENDED_WITH_1: i32 = 99;
+
+/// The shell's code for a command that it can't execute. Ours too, for a patch that doesn't apply.
+pub const CANNOT_RUN: i32 = 126;
+
+/// The shell's code for a command that doesn't exist.
+const COMMAND_NOT_FOUND: i32 = 127;
+
+/// Killed, by the time limit or for memory.
+pub const KILLED: i32 = 137;
+
+/// Stopped from outside.
+pub const TERMINATED: i32 = 143;
+
+/// Whether the test couldn't start, or didn't get to its end.
 pub fn stopped(code: i32) -> bool {
-    matches!(code, DOCKER_FAILED | 126 | 127 | 137 | 143)
+    matches!(
+        code,
+        DOCKER_FAILED | CANNOT_RUN | COMMAND_NOT_FOUND | KILLED | TERMINATED
+    )
 }
 
 /// An empty label counts as not set.
@@ -100,8 +117,8 @@ pub fn git_in_image(image: &str, args: &[&str], input: Stdio) -> Result<Option<V
 /// Run a shell script in a new container, with the patch as its input and `command` as `$1`.
 /// timeout is the container's first process, so the test can't freeze it, and everything stops when it ends.
 /// That is why there is no --init.
-/// `docker run` ends with 1 if Docker is off, and with 125 if it fails in another way.
-/// So in the container, a script's own 1 becomes 99, and its own 125 becomes 126.
+/// `docker run` ends with 1 if Docker is off, and with `DOCKER_FAILED` if it fails in another way. So in the container,
+/// a script's own 1 becomes `SCRIPT_ENDED_WITH_1`, and its own `DOCKER_FAILED` becomes `CANNOT_RUN`.
 pub fn run(
     image: &str,
     memory: &str,
@@ -111,7 +128,9 @@ pub fn run(
 ) -> Result<(i32, Vec<u8>)> {
     let limit = env::var("TIMEOUT").unwrap_or_default();
     let limit = if limit.is_empty() { "300" } else { &limit };
-    let outer = r#"sh -c "$1" sh "$2"; code=$?; case $code in 1) exit 99 ;; 125) exit 126 ;; esac; exit $code"#;
+    let outer = format!(
+        r#"sh -c "$1" sh "$2"; code=$?; case $code in 1) exit {SCRIPT_ENDED_WITH_1} ;; {DOCKER_FAILED}) exit {CANNOT_RUN} ;; esac; exit $code"#
+    );
     let (reader, writer) = io::pipe()?;
     // The command is dropped here, and its ends of the pipe with it, or the reading below would never end.
     let docker = container()
@@ -119,7 +138,7 @@ pub fn run(
         .args(["--security-opt", "no-new-privileges"])
         .args(["--pids-limit", "1024", "--memory", memory])
         .args(["--entrypoint", "timeout", image, "-s", "KILL", limit])
-        .args(["sh", "-c", outer, "sh", script, command])
+        .args(["sh", "-c", &outer, "sh", script, command])
         .stdin(Stdio::piped())
         .stdout(writer.try_clone()?)
         .stderr(writer)
@@ -159,7 +178,7 @@ fn script_code(code: Option<i32>) -> i32 {
     match code {
         // Without a code, the docker command itself was killed.
         Some(1) | None => DOCKER_FAILED,
-        Some(99) => 1,
+        Some(SCRIPT_ENDED_WITH_1) => 1,
         Some(code) => code,
     }
 }
@@ -169,6 +188,7 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// With the numbers themselves, or a wrong one behind a name would go unnoticed.
     #[test]
     fn codes() {
         for (docker, script) in [

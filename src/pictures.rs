@@ -171,6 +171,7 @@ mod tests {
             "it is bigger than 10 MB"
         );
         assert_eq!(kind(b"RIFF\0\0\0\0WEBP").unwrap(), "webp");
+        assert_eq!(kind(b"GIF87a").unwrap(), "gif");
         for wrong in [
             "",
             "Not Found",
