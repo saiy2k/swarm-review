@@ -108,8 +108,11 @@ mod tests {
     fn right_format() {
         assert_eq!(parse(GOOD.as_bytes()).unwrap()["line"], 13);
         assert!(parse(format!("\u{feff}{GOOD}").as_bytes()).is_ok());
-        let upstream = GOOD.replace('{', r#"{"upstream": "https://example.com/library", "#);
-        assert!(parse(upstream.as_bytes()).is_ok());
+        let optional_field = GOOD.replace(
+            '{',
+            r#"{"optional_field": "An extra field that the runner doesn't read is fine.", "#,
+        );
+        assert!(parse(optional_field.as_bytes()).is_ok());
     }
 
     #[test]
