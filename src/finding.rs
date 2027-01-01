@@ -102,10 +102,6 @@ mod tests {
             ("[]".into(), not_one),
             (format!("{GOOD}{GOOD}"), not_one),
             (
-                GOOD.replace("commit", "hash"),
-                "\"commit\" is a required property",
-            ),
-            (
                 GOOD.replace("13", "\"13\""),
                 "line: value is not of type \"integer\"",
             ),
@@ -116,6 +112,25 @@ mod tests {
         ] {
             let error = parse(json.as_bytes()).unwrap_err().to_string();
             assert_eq!(error, format!("REFUSED: {reason}"));
+        }
+    }
+
+    #[test]
+    fn required_fields() {
+        let good: Value = serde_json::from_str(GOOD).unwrap();
+        let error = |json: Value| parse(json.to_string().as_bytes()).unwrap_err().to_string();
+        let text = ["commit", "file", "code", "problem", "command", "failure"];
+        for field in text.into_iter().chain(["line"]) {
+            let mut json = good.clone();
+            json.as_object_mut().unwrap().remove(field);
+            let reason = format!("REFUSED: \"{field}\" is a required property");
+            assert_eq!(error(json), reason);
+        }
+        for field in text {
+            let mut json = good.clone();
+            json[field] = 1.into();
+            let reason = format!("REFUSED: {field}: value is not of type \"string\"");
+            assert_eq!(error(json), reason);
         }
     }
 }
