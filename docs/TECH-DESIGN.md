@@ -45,7 +45,7 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 | Call | From | Does | Milestone |
 |---|---|---|---|
 | `next` | Agent | Gives one task for one project, or "nothing now" | 3 |
-| `submit` | Agent | Hands in the answer, and names the model that gave it. Our runner then runs a finding's test once, for up to five findings in each task | 3 |
+| `submit` | Agent | Hands in the answer or the verdict, and names the model that gave it. Our runner then runs a finding's test once, for up to five findings in each task | 3 |
 | `results` | Agent | Says what happened to earlier work | 3 |
 | `runner/next`, `runner/done` | Runner | The runner's loop | 3 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the operator types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 4 |

@@ -87,7 +87,7 @@ flowchart TD
 | Runner | `FAILS_AS_CLAIMED`, `DOESNT_FAIL`, `COULDNT_RUN`, `REFUSED` |
 | Disprover | `STANDS`, `DISPROVED` |
 
-Every answer of a finder or a disprover also says whether the report is about a security problem.
+Every answer and every verdict also says whether the report is about a security problem.
 
 Finder:
 

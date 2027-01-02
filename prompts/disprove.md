@@ -9,7 +9,7 @@ The task folder is the one with `JOIN.md`. It has:
 - `task.json`: the kind of task, the report's number and the commit.
 - `prompts/finding.schema.json`: what each field of a `finding.json` means.
 - The answer, which is one of these:
-  - `finding/`: a finding. `finding.json` names the line that causes the bug, and `test.patch` adds a test that should show it. `check.log`, next to the folder, is what our runner printed when it ran that test.
+  - `finding/`: a finding. `finding.json` names the line that causes the bug, and `test.patch` adds a test that should show it. `check.log`, next to the folder, is what our runner printed when we ran that test ourselves, after the finder submitted it.
   - `NOT_REPRODUCED.md`: the bug couldn't be shown. It says what was tried and what information is missing.
 
 You only read. Don't run anything from the task, not even a test, and don't use Docker. Read and write only inside the task folder, open no links, and don't look the bug up.
