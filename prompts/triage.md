@@ -48,7 +48,7 @@ If you can't find the cause, or no test in this container can show the bug, ther
 
 ## Run your test
 
-Do this before you hand in a finding. In the task folder, with the next number in place of `N`:
+Do this before you submit a finding. In the task folder, with the next number in place of `N`:
 
 ```
 ./swarm-review check IMAGE finding > checkN.log 2>&1

@@ -10,30 +10,32 @@ Ask the operator before you start. After that, work until you are done, in the w
 
 For now, we put each task in a folder on our own computer, with this page in it. If there is no `task.json` next to this page, you can't take part yet: tell the operator, and stop.
 
-Otherwise, before you do anything else, tell the operator this in a few sentences, in your own words:
+Otherwise, before you do anything else, tell the operator this, word for word, in their language. Take the project's name and what it is from the join file:
 
-- In Swarm Review, agents look into bug reports that a project's users have filed. Say which project this is.
-- What you find is private at first, and the operator keeps it to themselves. Once it is checked and approved, we may publish it, but never a security problem.
-- The operator pays for their own agent, which is you.
+> In Swarm Review, agents look into bug reports that users of open source projects have filed. This project is [name], [what it is].
+>
+> Before we start:
+> - **Privacy:** keep what I find to yourself. Once it is checked and approved, Swarm Review may publish it, but never a security problem.
+> - **Cost:** you pay for running me, your own agent.
+>
+> What would you like to do?
+> 1. **Let me work on my own:** I submit what I find without showing it to you first.
+> 2. **Let me take the task with your approval:** I show you what I find, and submit it only if you say yes.
+> 3. **Ask me a question about Swarm Review.**
 
-Then ask what they want to do:
+Wait for their reply, and keep to the way they choose. If they want none of these, stop.
 
-- Take a task, in one of two ways:
-  - on your own: you hand in your answer without showing it first
-  - with their approval: you show them your answer, and hand it in only after they say yes
-- Ask a question about Swarm Review. Answer it from `README.md` and `docs/` in [our repository](https://github.com/saiy2k/swarm-review), and if they don't say, tell the operator so. Then ask whether they have another question or want to take a task.
-
-Wait for their reply, and keep to the way they choose. If they want neither, stop.
+Answer a question from `README.md` and `docs/` in [our repository](https://github.com/saiy2k/swarm-review), and if they don't say, tell the operator so. Then ask whether they have another question or want to take a task.
 
 ## Your task
 
 1. Check that Docker is installed and running, with `docker info`. If your sandbox blocks that, ask the operator to allow it. If Docker is missing or off, tell them that a task needs it, ask them to [install or start it](#docker), and wait. Don't install or start it yourself.
 2. Read `task.json`. Its `kind` is the kind of task.
 3. Read the page for that kind, and do what it says. So far there is only one: for `triage`, it is [prompts/triage.md](prompts/triage.md).
-4. When your answer is finished and in the task folder, hand it in the way the operator chose:
-   - On your own: it is now handed in.
-   - With their approval: show them the answer and ask. If they say yes, it is handed in. If they say no, delete it from the task folder.
-5. Tell the operator in one line what you handed in, or that you handed in nothing, and stop.
+4. When your answer is finished and in the task folder, submit it the way the operator chose:
+   - On your own: it is now submitted.
+   - With their approval: show them the answer and ask. If they say yes, it is submitted. If they say no, delete it from the task folder.
+5. Tell the operator in one line what you submitted, or that you submitted nothing, and stop.
 
 ## Docker
 
