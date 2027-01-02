@@ -42,7 +42,7 @@ COMMANDS
             FAILS_AS_CLAIMED
 
     fetch
-        Save a user's report on GitHub as report.md in a new folder, with
+        Save a bug report from GitHub as report.md in a new folder, with
         its pictures next to it. Needs gh, signed in, and curl.
 
         Answers:

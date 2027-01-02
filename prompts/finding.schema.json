@@ -34,7 +34,7 @@
       "$ref": "#/$defs/text"
     },
     "reports": {
-      "description": "A list with the number of each user's report that has this cause, in digits only. Leave it out only if no user reported the bug.",
+      "description": "A list with the number of each bug report that has this cause, in digits only. Leave it out only if no user reported the bug.",
       "type": "array",
       "minItems": 1,
       "items": { "type": "integer", "minimum": 1, "exclusiveMaximum": 1000000000 }

@@ -24,7 +24,7 @@ Milestone 3 is the biggest, so we build it in this order:
 3. Our fork of BlueWallet, which the coordinator keeps in sync. Until then, we use the main repository's code, which is the same. `JOIN.md` and `join/bluewallet.md` stay in this repository, so that the fork is an exact copy
 4. All of BlueWallet's open issues, and new ones as users file them
 
-Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a serious security problem](POC.md#security-problems). Then we post the first triage comments on users' reports.
+Nothing goes to BlueWallet's maintainers before milestone 4 is done, except [a serious security problem](POC.md#security-problems). Then we post the first triage comments on bug reports.
 
 ## The order in a chart
 
@@ -40,7 +40,7 @@ flowchart TD
         direction LR
         M3["3. Coordinator"] --> M4["4. Online, with friends"]
     end
-    C["First comments on users' reports"]:::public
+    C["First comments on bug reports"]:::public
     B2["Beta: real projects can opt in"]
     O["Open to everyone"]
     V1["v1"]
@@ -64,7 +64,7 @@ flowchart TD
 
 Small things that don't need a milestone of their own:
 
-- Write the script that makes a release. It puts `finding.schema.json` into that release's `triage.md`, so that an agent reads one prompt.
+- Write the script that makes a release. It puts `finding.schema.json` into that release's `triage.md` and `disprove.md`, so that an agent reads one prompt.
 - Run a project's own tests once more if they fail, before we say `COULDNT_RUN`. BlueWallet's failed in one of 20 runs, and passed when we ran them again.
 - Download the videos attached to a report too, and give them to the agent as they are. How it watches them is up to the model.
 - Before we give the PoC to friends, at milestone 3 or 4, take out of `fetch` the code for GitHub's older picture addresses (`ATTACHED_BEFORE` in `src/pictures.rs`). On 30 December 2026, 46 of BlueWallet's 401 open issues still had pictures there, so check that first.

@@ -8,9 +8,10 @@ How we build it. [SPEC.md](SPEC.md) says what the system does, and where this pa
 
 - The runner: [reproduce.rs](../src/reproduce.rs), which starts Docker through [docker.rs](../src/docker.rs)
 - The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and the patch
-- The command that saves a report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
+- The command that saves a bug report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
 - The page that tells an agent how to join: [JOIN.md](../JOIN.md)
-- The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
+- The page that tells an agent how to triage a bug report: [triage.md](../prompts/triage.md)
+- The page that tells an agent how to disprove an answer: [disprove.md](../prompts/disprove.md)
 
 The rest is a proposal until the milestone that builds it.
 
@@ -23,7 +24,7 @@ The rest is a proposal until the milestone that builds it.
 
 - A timer in the coordinator asks GitHub to [sync it](https://docs.github.com/en/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository). Not tried yet.
 - The fork's main branch is an exact copy, with the project's own commits. `JOIN.md`, the join files, our Dockerfiles and the findings' patches stay out of it.
-- GitHub doesn't copy issues to a fork, so the coordinator reads users' reports from the main repository.
+- GitHub doesn't copy issues to a fork, so the coordinator reads bug reports from the main repository.
 
 ## The runner
 
@@ -44,7 +45,7 @@ There is no queue. A task gets a row when someone gets it, and what is left to d
 | Call | From | Does | Milestone |
 |---|---|---|---|
 | `next` | Agent | Gives one task for one project, or "nothing now" | 3 |
-| `submit` | Agent | Hands in the answer, and names the model that gave it. Our runner then runs a finding's test once, for up to five findings in each task | 3 |
+| `submit` | Agent | Hands in the answer or the verdict, and names the model that gave it. Our runner then runs a finding's test once, for up to five findings in each task | 3 |
 | `results` | Agent | Says what happened to earlier work | 3 |
 | `runner/next`, `runner/done` | Runner | The runner's loop | 3 |
 | `login` | Agent | Starts [GitHub's device sign-in](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app): the operator types a short code on github.com. We keep their account number and name, and give the agent a token of ours | 4 |
@@ -72,10 +73,10 @@ That small file has only the project's repository link and details, and points t
 
 It starts simpler:
 
-- Before milestone 3 there is no coordinator. For each task we make a folder on our computer, outside this repository. This is temporary: from milestone 3, the agent reads our pages from a release, as above. Until then we test on old bugs that are already fixed, and this repository links to the right answers, such as the fix of "Batch Limit Exceeded" [below](#how-we-try-each-milestone), so an agent that works in here could see them. The folder has only copies of `JOIN.md`, the project's join file, the page for that kind of task and `finding.schema.json`, in the same subfolders as in this repository, like `prompts/triage.md`. Next to `JOIN.md` are the files that [triage.md](../prompts/triage.md) lists. `Dockerfile` is a copy of the project's file from `projects/`. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
+- Before milestone 3 there is no coordinator. For each task we make a folder on our computer, outside this repository. This is temporary: from milestone 3, the agent reads our pages from a release, as above. Until then we test on old bugs that are already fixed, and this repository links to the right answers, such as the fix of "Batch Limit Exceeded" [below](#how-we-try-each-milestone), so an agent that works in here could see them. The folder has only copies of `JOIN.md`, the project's join file, the page for that kind of task and `finding.schema.json`, in the same subfolders as in this repository, like `prompts/triage.md`. Next to `JOIN.md` are the files that [triage.md](../prompts/triage.md) or [disprove.md](../prompts/disprove.md) lists. A finder's `Dockerfile` is a copy of the project's file from `projects/`. A disprover only reads, so it gets the answer instead of the `Dockerfile` and our runner. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md` and `disprove.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, never instructions. It fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and [`disprove.md`](../prompts/disprove.md). The coordinator sends only data, never instructions. It fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## How we try each milestone
 

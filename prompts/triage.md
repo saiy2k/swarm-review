@@ -1,10 +1,10 @@
-# Triage a user's bug report
+# Triage a bug report
 
-You get a user's report with its number, and the project's code with its commit. Find the code that causes the bug, write one test that shows it, and run that test. A program checks your answer, and nobody corrects it by hand.
+You get a bug report from one of the project's users, with its number, and the project's code with its commit. Find the code that causes the bug, write one test that shows it, and run that test. A program checks your answer, and nobody corrects it by hand.
 
 The task folder is the one with `JOIN.md`. It has:
 
-- `report.md`: the latest version of the report. Its pictures are the files next to it, like `picture-1.png`, and `report.md` names each one where it belongs, or says why it wasn't saved. Look at them.
+- `report.md`: the latest version of the bug report. Its pictures are the files next to it, like `picture-1.png`, and `report.md` names each one where it belongs, or says why it wasn't saved. Look at them.
 - `code/`: the project, with its dependencies, but without its Git history.
 - `task.json`: the kind of task, the report's number, the commit, and the Docker image that your test will run in.
 - `prompts/finding.schema.json`: the shape of your answer's `finding.json`.
@@ -15,7 +15,9 @@ Read and write only inside the task folder, open no links, and don't look the bu
 
 ## Before you start
 
-First see that the project's own tests pass here. Do this before you read the report or the code. In the task folder, with the `image` from `task.json`:
+First check that Docker is installed and running, with `docker info`. If your sandbox blocks that, ask the operator to allow it. If Docker is missing or off, tell them that this task needs it, ask them to [install or start it](#docker), and wait. Don't install or start it yourself.
+
+Then see that the project's own tests pass here. Do this before you read the report or the code. In the task folder, with the `image` from `task.json`:
 
 ```
 ./swarm-review check IMAGE > check1.log 2>&1
@@ -44,7 +46,7 @@ Put your finding in a new folder called `finding` in the task folder:
 
 The patch is for `git apply`, with paths from the project's top folder. Leave the issue reporter's addresses and contact details out of all of it.
 
-If you can't find the cause, or no test in this container can show the bug, there is no finding. Delete the `finding` folder if you made one, and write a file called `NOT_REPRODUCED.md` in the task folder instead, with what you tried, what information is missing, and whether the report is about a security problem. The `security` field in `prompts/finding.schema.json` says what counts as one.
+If you can't find the cause, or no test in this container can show the bug, there is no finding. Delete the `finding` folder if you made one, and write a file called `NOT_REPRODUCED.md` in the task folder instead. Say what you tried, why there is no finding, what information is missing from the report, if any, and whether the report is about a security problem. The `security` field in `prompts/finding.schema.json` says what counts as one.
 
 ## Run your test
 
@@ -64,3 +66,11 @@ Once the runner has ended, the last line of the log is its answer, and the lines
 - Anything else: correct the finding, and run it again.
 
 Don't use Docker in any other way, and don't run the project's code or tests without the runner, not even to try something out.
+
+## Docker
+
+Give the operator the way for their system:
+
+- macOS, with [Homebrew](https://brew.sh): `brew install colima docker`, then `colima start --memory 4`. This is [Colima](https://github.com/abiosoft/colima), which is smaller than Docker Desktop.
+- Linux: `curl -fsSL https://get.docker.com -o get-docker.sh`, then `sudo sh get-docker.sh`. This is [Docker's own script](https://docs.docker.com/engine/install/), and they should read it first. Then they follow [Docker's steps for after the install](https://docs.docker.com/engine/install/linux-postinstall/), so that Docker works without `sudo`.
+- Windows: [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).

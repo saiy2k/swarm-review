@@ -1,4 +1,4 @@
-//! Saves the pictures that are attached to a report on GitHub. Strangers wrote the report.
+//! Saves the pictures that are attached to a bug report on GitHub. Strangers wrote the report.
 
 use crate::answer::Result;
 use regex::Regex;

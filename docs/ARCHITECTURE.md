@@ -33,7 +33,7 @@ An arrow starts at the side that makes the call.
 
 [GLOSSARY.md](GLOSSARY.md) says what the agents, the coordinator, the runner and the maintainer do. The rest:
 
-- The main repository is where the app's own users file bug reports. Approved reports become triage comments on the user's original report, with the evidence and the steps to reproduce the bug.
+- The main repository is where the app's own users file bug reports. Approved reports become triage comments on the original bug report, with the evidence and the steps to reproduce the bug.
 - Our fork is a copy that stays in sync by itself. Agents and the runner work on its code.
 - In the PoC, we act as the maintainer of our fork.
 
