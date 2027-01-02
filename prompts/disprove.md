@@ -18,7 +18,7 @@ You only read. Don't run anything from the task, not even a test, and don't use 
 
 First follow what the user saw through the code to its cause yourself. Then compare that with the finding:
 
-- The cause: does the code do what `problem` says? Imagine that line corrected: would the user still have the problem, because the real cause is somewhere else? If `finding.json` has `upstream`, the cause is in that library, and the line is only where the project calls it. Then imagine the library corrected instead. If other lines have the same mistake too, that doesn't make the finding wrong.
+- The cause: in `finding.json`, `file` and `line` name the line that is blamed, and `problem` says what goes wrong there and why. Does the project's code in `code/` really do that? Imagine that line corrected: would the user still have the problem, because the real cause is somewhere else? If `finding.json` has `upstream`, the cause is in that library, and the line is only where the project calls it. Then imagine the library corrected instead. If other lines have the same mistake too, that doesn't make the finding wrong.
 - The test: does it fail because of the project's code, or because of something that the test brings along? Compare everything that it replaces or imitates, such as a server or a library, with the real code. Does the patch change anything besides adding the test? Does `command` in `finding.json` run that test, and nothing else? Would it still fail after a right fix?
 - The report: is this what happened to the user, with what they had and did?
 
