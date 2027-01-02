@@ -22,7 +22,7 @@ First follow what the user saw through the code to its cause yourself. Then comp
 - The test: does it fail because of the project's code, or because of something that the test brings along? Compare everything that it replaces or imitates, such as a server or a library, with the real code. Does the patch change anything besides adding the test? Does `command` in `finding.json` run that test, and nothing else? Would it still fail after a right fix?
 - The report: is this what happened to the user, with what they had and did?
 
-The last line of `check.log` is about `command` only. `FAILS_AS_CLAIMED` means that it failed and printed the text in `failure`. It doesn't say why, that the test ran, or that the cause is right.
+The last line of `check.log` is about `command` only. `FAILS_AS_CLAIMED` means that it failed and printed the text in `failure`. It doesn't say why, that the test ran, or that the cause is right. So read the lines above it, to see what really failed.
 
 ## Check a `NOT_REPRODUCED`
 
@@ -34,7 +34,7 @@ A finder's test runs in a container with no internet and no device. If no test t
 
 ## The verdict
 
-- `DISPROVED`: the report or the code shows that the answer is wrong. A finding is wrong if its cause isn't the cause, if its test doesn't show the bug or would still fail after a right fix, or if it is about another bug than the user's. A `NOT_REPRODUCED` is wrong if the report and the code show the bug and its cause, and a test in the container could have shown it, if the finder could have tried what the user did but tried something else, or if the information that it calls missing is in the report or its pictures, or isn't needed.
+- `DISPROVED`: the report or the code shows that the answer is wrong. A finding is wrong if its cause isn't the cause, if its test doesn't show the bug or would still fail after a right fix, or if it is about another bug than the user's. A `NOT_REPRODUCED` is wrong if the report and the code show the bug and its cause, and a test in the container could have shown it, if the finder could have tried what the user did but tried something else, if the information that it calls missing is in the report or its pictures or isn't needed, or if it doesn't say what was tried or what information is missing.
 - `STANDS`: you tried, and couldn't prove it wrong.
 
 A doubt, or a small mistake that changes nothing, doesn't disprove an answer.
