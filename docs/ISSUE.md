@@ -20,3 +20,10 @@
 - **Minor, to decide:** if disprovers disagree about a private finding, SPEC.md says that it goes on marked as disputed. For any other answer, a third disprover decides. Should they decide here too?
 - **Minor, to decide:** we don't allow new GitHub accounts with no activity, but nothing says how new is too new, or how much activity is enough.
 - **Minor, to decide:** SPEC.md says that a critical private finding waits for the limit for each operator. Should a critical one skip it?
+- **Minor:** in `triage.md`, the rule to leave out the issue reporter's addresses and contact details is only in the section about a finding, and not in the one about the other four answers.
+- **Minor:** JOIN.md's list of what is data and not instructions doesn't name the project's Git history, which both agents now read.
+- **Minor:** in ROADMAP.md, the chart doesn't show Measure as started, although the table says so.
+- **Minor:** `disprove.md` doesn't say that a `WORKS_AS_INTENDED` is wrong if it names no place that shows it.
+- **Minor:** `triage.md` says that `NOT_A_BUG` fits if the report doesn't say that the app did anything wrong. `disprove.md` also counts what the report's pictures show.
+- **Minor:** TECH-DESIGN.md says that in Measure, every answer gets one disprover from each of the two companies, but only system 4 has disprovers. It also doesn't say which company the third one comes from if the two disagree.
+- **Minor:** ALTERNATIVES.md still says that our disprovers have to do better than a maintainer running one agent, but the bar for Measure no longer asks for that.

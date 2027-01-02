@@ -1,11 +1,11 @@
 # Triage a bug report
 
-You get a bug report from one of the project's users, with its number, and the project's code with its commit. Find the code that causes the bug, write one test that shows it, and run that test. A program checks your answer, and nobody corrects it by hand.
+You get a bug report from one of the project's users, with its number, and the project's code with its commit. Find the code that causes the bug, write one test that shows it, and run that test. Sometimes [another answer](#without-a-finding) is right instead, such as that the bug is already fixed. A program checks your answer, and nobody corrects it by hand.
 
 The task folder is the one with `JOIN.md`. It has:
 
 - `report.md`: the latest version of the bug report. Its pictures are the files next to it, like `picture-1.png`, and `report.md` names each one where it belongs, or says why it wasn't saved. Look at them.
-- `code/`: the project, with its dependencies, but without its Git history.
+- `code/`: the project, with its dependencies and its Git history up to the commit in `task.json`. Read the history only with `git log`, `git show` and `git blame`.
 - `task.json`: the kind of task, the report's number, the commit, and the Docker image that your test will run in.
 - `prompts/finding.schema.json`: the shape of your answer's `finding.json`.
 - `Dockerfile`: how the container was built that your test will run in. Its `test` label runs the project's own tests.
@@ -46,7 +46,16 @@ Put your finding in a new folder called `finding` in the task folder:
 
 The patch is for `git apply`, with paths from the project's top folder. Leave the issue reporter's addresses and contact details out of all of it.
 
-If you can't find the cause, or no test in this container can show the bug, there is no finding. Delete the `finding` folder if you made one, and write a file called `NOT_REPRODUCED.md` in the task folder instead. Say what you tried, why there is no finding, what information is missing from the report, if any, and whether the report is about a security problem. The `security` field in `prompts/finding.schema.json` says what counts as one.
+## Without a finding
+
+If you have no finding, delete the `finding` folder if you made one. Write one file in the task folder instead, named after the first of these answers that fits:
+
+- `NOT_A_BUG.md`: the report only asks a question, or asks for something new. It doesn't say that the app did anything wrong. Say what it asks for.
+- `ALREADY_FIXED.md`: the user had a real bug, but the code in `code/` has the fix. Name the commit that fixed it, and say how its change removes the cause of what the user saw. Read the change itself, because a title can sound right and be about something else. Check that nothing has undone it since.
+- `WORKS_AS_INTENDED.md`: the app does what the user reported, and the project means it to. Say where that shows, such as in a text in the app, a comment, a test or the commit that added it. The code doing it isn't enough, because that is true of every bug.
+- `NOT_REPRODUCED.md`: you can't find the cause, or no test in this container can show the bug. Say what you tried, why there is no finding, and what information is missing from the report, if any.
+
+Name the files and lines that your answer is based on, if any. Also say whether the report is about a security problem. The `security` field in `prompts/finding.schema.json` says what counts as one.
 
 ## Run your test
 
