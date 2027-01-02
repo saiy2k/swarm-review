@@ -107,11 +107,11 @@ Format check:
 - `REFUSED` also if the image has no label with the command for the project's own tests. That isn't the finding's fault: we have to correct the image.
 - `COULDNT_RUN`: Docker failed, which says nothing about the finding. It goes back to the finder too, as after the runner's `COULDNT_RUN`.
 
-Runner, which first runs the project's own tests:
+Runner, which runs only the finding's test. The project's own tests don't depend on the finding, so they run separately, before the agent starts:
 
 - `FAILS_AS_CLAIMED`: the test fails in the way the finder said, so it shows the bug.
 - `DOESNT_FAIL`: the test passes, so it doesn't show the bug.
-- `COULDNT_RUN`: the project's own tests don't pass, or the finding's test couldn't start, was stopped, or failed in some other way, so it tells us nothing. It is also the answer if Docker fails.
+- `COULDNT_RUN`: the finding's test couldn't start, was stopped, or failed in some other way, so it tells us nothing. It is also the answer if Docker fails.
 - `REFUSED`: the test's patch contains the text that the test should fail with, so that text in the output would prove nothing. No test runs, and the finding goes back to the finder.
 
 Disprover, who also gives the reason, and for a finding the severity and whether it explains the report:

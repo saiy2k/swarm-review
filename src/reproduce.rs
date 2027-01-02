@@ -1,10 +1,10 @@
-//! Runs a finding's test, to see if it fails as claimed. The project's own tests go first, and must pass.
+//! Runs a finding's test, to see if it fails as claimed.
+//! The project's own tests don't run here, only in `check` without a finding.
 
 use crate::{
     answer::{Answer, Result, refused},
     docker::{CANNOT_RUN, DOCKER_FAILED, KILLED, Labels, TERMINATED, run, stopped},
     finding::non_empty_file,
-    own_tests::own_tests,
 };
 use std::{
     fs,
@@ -26,9 +26,6 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
         return Err(refused("the patch contains the failure text"));
     }
 
-    if own_tests(image)? == Some(false) {
-        return Ok(Answer::CouldntRun);
-    }
     let labels = Labels::read(image)?;
     // Git's warnings are left out.
     let script = format!(
@@ -51,9 +48,9 @@ pub fn reproduce(image: &str, patch: &Path, command: &str, failure: &str) -> Res
 /// After these codes we don't know whether the patch was applied, so it doesn't say so.
 fn heading(patch: &str, code: i32) -> String {
     if matches!(code, DOCKER_FAILED | CANNOT_RUN | KILLED | TERMINATED) {
-        "\n[swarm-review] The finding's test".into()
+        "[swarm-review] The finding's test".into()
     } else {
-        format!("\n[swarm-review] The finding's test, {patch} applied")
+        format!("[swarm-review] The finding's test, {patch} applied")
     }
 }
 
@@ -108,14 +105,14 @@ mod tests {
 
     #[test]
     fn heading_says_applied_only_if_we_know() {
-        let applied = "\n[swarm-review] The finding's test, a.patch applied";
+        let applied = "[swarm-review] The finding's test, a.patch applied";
         for code in [0, 1, 127] {
             assert_eq!(heading("a.patch", code), applied);
         }
         for code in [125, 126, 137, 143] {
             assert_eq!(
                 heading("a.patch", code),
-                "\n[swarm-review] The finding's test"
+                "[swarm-review] The finding's test"
             );
         }
     }

@@ -13,9 +13,9 @@
 - **Minor:** if a test's command can't be executed, the runner's log doesn't say that the patch was applied, and shows the same exit code, 126, as for a patch that doesn't apply. The line above the code still says which it was.
 - **Minor:** the containers in which `check` runs `git` have no internet, but they keep Docker's usual privileges and have no limit on memory, processes or time, unlike the ones that run tests. Every finding's test.patch goes through one of them.
 - **Minor:** in the runner's code, a refusal is a plain string that starts with `REFUSED: `, so only its text tells it apart from other errors. The answers are an enum.
-- **Minor:** `reproduce` asks Docker for the image's labels twice, once for the project's own tests and once for the memory limit. With a finding, `check` asks once more before that.
+- **Minor:** with a finding, `check` asks Docker for the image's labels twice, once to see that there is a command for the project's own tests and once for the memory limit.
 - **Minor:** no test covers that a finding with a valid `upstream` is accepted.
-- **Minor:** the test `docker_stops` counts on `check` reading the image's labels exactly three times, so it fails with one read fewer, although the runner works.
+- **Minor:** the test `docker_stops` counts on `check` reading the image's labels exactly twice, so it fails with one read fewer, although the runner works.
 - **Minor:** TECH-DESIGN.md still says that there are four Dockerfiles, and that a replay removes the fix's own test. Since cryobrick is gone, there are three, and no replay does that.
 - **Minor, to decide:** if disprovers disagree about a private finding, SPEC.md says that it goes on marked as disputed. For any other answer, a third disprover decides. Should they decide here too?
 - **Minor, to decide:** we don't allow new GitHub accounts with no activity, but nothing says how new is too new, or how much activity is enough.

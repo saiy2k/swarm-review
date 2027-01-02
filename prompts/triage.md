@@ -54,14 +54,13 @@ Do this before you hand in a finding. In the task folder, with the next number i
 ./swarm-review check IMAGE finding > checkN.log 2>&1
 ```
 
-It checks the format. Then it runs the project's own tests and your test, each in Docker with no internet. This takes a few minutes, and can take much longer, so run it in the background if your commands have a time limit.
+It checks the format. Then it runs your test in Docker with no internet. This can take several minutes, so run it in the background if your commands have a time limit.
 
 Once the runner has ended, the last line of the log is its answer, and the lines above it say why:
 
 - `FAILS_AS_CLAIMED`: if the log shows that your test failed because of the bug, you are done. Don't change the finding any more.
-- The project's own tests fail, which isn't about your finding: run it again once.
 - The commit isn't the one in the image: if `finding.json` doesn't have the commit from `task.json`, correct it, and run it again.
-- It does have that commit, the project's own tests fail again, or Docker doesn't work: don't try to repair it. Tell the operator, and stop.
+- It does have that commit, or Docker doesn't work: don't try to repair it. Tell the operator, and stop.
 - Anything else: correct the finding, and run it again.
 
 Don't use Docker in any other way, and don't run the project's code or tests without the runner, not even to try something out.
