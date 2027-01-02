@@ -15,7 +15,9 @@ Read and write only inside the task folder, open no links, and don't look the bu
 
 ## Before you start
 
-First see that the project's own tests pass here. Do this before you read the report or the code. In the task folder, with the `image` from `task.json`:
+First check that Docker is installed and running, with `docker info`. If your sandbox blocks that, ask the operator to allow it. If Docker is missing or off, tell them that this task needs it, ask them to [install or start it](#docker), and wait. Don't install or start it yourself.
+
+Then see that the project's own tests pass here. Do this before you read the report or the code. In the task folder, with the `image` from `task.json`:
 
 ```
 ./swarm-review check IMAGE > check1.log 2>&1
@@ -64,3 +66,11 @@ Once the runner has ended, the last line of the log is its answer, and the lines
 - Anything else: correct the finding, and run it again.
 
 Don't use Docker in any other way, and don't run the project's code or tests without the runner, not even to try something out.
+
+## Docker
+
+Give the operator the way for their system:
+
+- macOS, with [Homebrew](https://brew.sh): `brew install colima docker`, then `colima start --memory 4`. This is [Colima](https://github.com/abiosoft/colima), which is smaller than Docker Desktop.
+- Linux: `curl -fsSL https://get.docker.com -o get-docker.sh`, then `sudo sh get-docker.sh`. This is [Docker's own script](https://docs.docker.com/engine/install/), and they should read it first. Then they follow [Docker's steps for after the install](https://docs.docker.com/engine/install/linux-postinstall/), so that Docker works without `sudo`.
+- Windows: [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).

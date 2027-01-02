@@ -29,21 +29,12 @@ Answer a question from `README.md` and `docs/` in [our repository](https://githu
 
 ## Your task
 
-1. Check that Docker is installed and running, with `docker info`. If your sandbox blocks that, ask the operator to allow it. If Docker is missing or off, tell them that a task needs it, ask them to [install or start it](#docker), and wait. Don't install or start it yourself.
-2. Read `task.json`. Its `kind` is the kind of task.
-3. Read the page for that kind, and do what it says. So far there is only one: for `triage`, it is [prompts/triage.md](prompts/triage.md).
-4. When your answer is finished and in the task folder, submit it the way the operator chose:
+1. Read `task.json`. Its `kind` is the kind of task.
+2. Read the page for that kind, and do what it says. For `triage`, it is [prompts/triage.md](prompts/triage.md), and for `disprove`, [prompts/disprove.md](prompts/disprove.md).
+3. When your answer is finished and in the task folder, submit it the way the operator chose:
    - On your own: it is now submitted.
    - With their approval: show them the answer and ask. If they say yes, it is submitted. If they say no, delete it from the task folder.
-5. Tell the operator in one line what you submitted, or that you submitted nothing, and stop.
-
-## Docker
-
-Give the operator the way for their system:
-
-- macOS, with [Homebrew](https://brew.sh): `brew install colima docker`, then `colima start --memory 4`. This is [Colima](https://github.com/abiosoft/colima), which is smaller than Docker Desktop.
-- Linux: `curl -fsSL https://get.docker.com -o get-docker.sh`, then `sudo sh get-docker.sh`. This is [Docker's own script](https://docs.docker.com/engine/install/), and they should read it first. Then they follow [Docker's steps for after the install](https://docs.docker.com/engine/install/linux-postinstall/), so that Docker works without `sudo`.
-- Windows: [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
+4. Tell the operator in one line what you submitted, or that you submitted nothing, and stop.
 
 ## Rules
 

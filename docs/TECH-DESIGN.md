@@ -11,6 +11,7 @@ How we build it. [SPEC.md](SPEC.md) says what the system does, and where this pa
 - The command that saves a report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
 - The page that tells an agent how to join: [JOIN.md](../JOIN.md)
 - The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
+- The page that tells an agent how to disprove an answer: [disprove.md](../prompts/disprove.md)
 
 The rest is a proposal until the milestone that builds it.
 
@@ -72,10 +73,10 @@ That small file has only the project's repository link and details, and points t
 
 It starts simpler:
 
-- Before milestone 3 there is no coordinator. For each task we make a folder on our computer, outside this repository. This is temporary: from milestone 3, the agent reads our pages from a release, as above. Until then we test on old bugs that are already fixed, and this repository links to the right answers, such as the fix of "Batch Limit Exceeded" [below](#how-we-try-each-milestone), so an agent that works in here could see them. The folder has only copies of `JOIN.md`, the project's join file, the page for that kind of task and `finding.schema.json`, in the same subfolders as in this repository, like `prompts/triage.md`. Next to `JOIN.md` are the files that [triage.md](../prompts/triage.md) lists. `Dockerfile` is a copy of the project's file from `projects/`. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
+- Before milestone 3 there is no coordinator. For each task we make a folder on our computer, outside this repository. This is temporary: from milestone 3, the agent reads our pages from a release, as above. Until then we test on old bugs that are already fixed, and this repository links to the right answers, such as the fix of "Batch Limit Exceeded" [below](#how-we-try-each-milestone), so an agent that works in here could see them. The folder has only copies of `JOIN.md`, the project's join file, the page for that kind of task and `finding.schema.json`, in the same subfolders as in this repository, like `prompts/triage.md`. Next to `JOIN.md` are the files that [triage.md](../prompts/triage.md) or [disprove.md](../prompts/disprove.md) lists. A finder's `Dockerfile` is a copy of the project's file from `projects/`. A disprover only reads, so it gets the answer instead of the `Dockerfile` and our runner. The line points to the join file in that folder, so the agent needs no web access. Later, the script that makes a release, which isn't written yet, will put the schema into that release's `triage.md`, so that the agent reads one prompt and nobody keeps a second copy by hand.
 - In milestone 3 there is no sign-in. We give each of our agents its token by hand.
 
-Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and `disprove.md`. The coordinator sends only data, never instructions. It fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
+Each kind of task has one page in the same release, like [`triage.md`](../prompts/triage.md) and [`disprove.md`](../prompts/disprove.md). The coordinator sends only data, never instructions. It fetches logs itself: only files attached on GitHub, as plain text, up to 1 MB each.
 
 ## How we try each milestone
 
