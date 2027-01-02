@@ -10,7 +10,7 @@ We build one small piece, try it on a real project, and only then start the next
 |---|---|---|
 | Before 1 | The [runner](GLOSSARY.md), and the check that a finding has the right format | Done |
 | 1. Finder | `JOIN.md` and `join/bluewallet.md`, for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Done |
-| 2. Disprover | The same for a [disprover](GLOSSARY.md). It gets right answers and wrong ones | |
+| 2. Disprover | The same for a [disprover](GLOSSARY.md). It gets right answers and wrong ones. Two disprovers checked each of eight answers, four right and four wrong, and all 16 verdicts were right. They never disagreed, so we swapped one verdict, only in the count, to force a tie. Without a third disprover, that leaves 7 of the 8 answers settled correctly and one open. With one, all 8 are settled correctly | Done |
 | Measure | The other answers, such as `ALREADY_FIXED`, for both agents. Then, before we build the coordinator, we run both on 25 old BlueWallet reports and count the mistakes. 12 are real bugs. The other 13 are not: 3 are `ALREADY_FIXED`, 4 are `WORKS_AS_INTENDED`, 3 are `NOT_REPRODUCED`, and 3 are feature requests or questions. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. The list of reports and their right answers is not in this repository, so that the agents can't see it | Reports picked |
 | 3. Coordinator | A coordinator with a database, which gives both agents their work on BlueWallet's open issues | |
 | 4. Online | The coordinator and the runner each get a machine, and friends take part. They sign in with GitHub, and we share the link only with them. We also build the page on our site for approved answers without a finding | |
@@ -34,7 +34,7 @@ Green is done, and a thick border means started. Orange is public.
 flowchart TD
     subgraph old["On old bugs that are already fixed"]
         direction LR
-        B["Runner and format check"]:::done --> M1["1. Finder"]:::done --> M2["2. Disprover"] --> ME["Measure"]
+        B["Runner and format check"]:::done --> M1["1. Finder"]:::done --> M2["2. Disprover"]:::done --> ME["Measure"]
     end
     subgraph kept["On today's reports, kept to ourselves"]
         direction LR
