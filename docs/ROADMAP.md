@@ -9,7 +9,7 @@ We build one small piece, try it on a real project, and only then start the next
 | Milestone | What we build | State |
 |---|---|---|
 | Before 1 | The [runner](GLOSSARY.md), and the check that a finding has the right format | Done |
-| 1. Finder | `JOIN.md` and `join/bluewallet.md`, for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Started |
+| 1. Finder | `JOIN.md` and `join/bluewallet.md`, for an agent that finds bugs. It gets one of three reports, finds the cause, writes a test, runs it in Docker and hands in a finding | Done |
 | 2. Disprover | The same for a [disprover](GLOSSARY.md). It gets right answers and wrong ones | |
 | Measure | The other answers, such as `ALREADY_FIXED`, for both agents. Then, before we build the coordinator, we run both on 25 old BlueWallet reports and count the mistakes. 12 are real bugs. The other 13 are not: 3 are `ALREADY_FIXED`, 4 are `WORKS_AS_INTENDED`, 3 are `NOT_REPRODUCED`, and 3 are feature requests or questions. We also add a bad finder that sends false reports on purpose: none of them may get through, and no real bug may be missed. The list of reports and their right answers is not in this repository, so that the agents can't see it | Reports picked |
 | 3. Coordinator | A coordinator with a database, which gives both agents their work on BlueWallet's open issues | |
@@ -34,7 +34,7 @@ Green is done, and a thick border means started. Orange is public.
 flowchart TD
     subgraph old["On old bugs that are already fixed"]
         direction LR
-        B["Runner and format check"]:::done --> M1["1. Finder"]:::started --> M2["2. Disprover"] --> ME["Measure"]
+        B["Runner and format check"]:::done --> M1["1. Finder"]:::done --> M2["2. Disprover"] --> ME["Measure"]
     end
     subgraph kept["On today's reports, kept to ourselves"]
         direction LR
