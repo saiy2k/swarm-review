@@ -1,4 +1,4 @@
-//! Saves a user's report from GitHub as report.md, with its pictures next to it, for a finder that can't open links.
+//! Saves a bug report from GitHub as report.md, with its pictures next to it, for a finder that can't open links.
 //! Strangers wrote all of it.
 
 use crate::{

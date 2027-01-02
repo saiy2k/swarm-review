@@ -2,7 +2,8 @@
 
 What our words mean in these documents.
 
-- Issue reporter: the person who filed the bug report, as an issue on the project's GitHub page.
+- Bug report: an issue that a user of the project filed on its GitHub page. Some turn out to be a question or a feature request.
+- Issue reporter: the person who filed the bug report.
 - Operator: someone who takes part, and runs an agent on their own computer.
 - Agent: an operator's AI, which can use any model. The project's join file and `JOIN.md` tell it what to do.
 - Finder: an agent that looks into a bug report and sends back an answer.

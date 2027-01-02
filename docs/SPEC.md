@@ -12,7 +12,7 @@ An operator pastes one line into their agent, and it asks the coordinator for wo
 
 We check the format of a finding, and the runner runs its test. Then two other operators' agents try to prove the answer wrong, whatever it is, and a third decides if they disagree. If the answer fails, the report gets another try, up to three.
 
-Our agent gives advice on a finding that holds, and in the PoC, we decide what goes out. We post it as a comment on the user's report, or tell the maintainers privately if it is about a security problem.
+Our agent gives advice on a finding that holds, and in the PoC, we decide what goes out. We post it as a comment on the bug report, or tell the maintainers privately if it is about a security problem.
 
 ## How each step can end
 
@@ -38,7 +38,7 @@ flowchart TD
     A["7. Advise"]:::ours
     P["8. We decide"]
     T["Test once more, on the newest code"]:::ours
-    C(["8. We post a comment on the user's report"]):::public
+    C(["8. We post a comment on the bug report"]):::public
     E["Answer dropped"]
     S(["On our site, once we approve"]):::public
     N(["Nothing is posted"])

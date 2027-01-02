@@ -8,9 +8,9 @@ How we build it. [SPEC.md](SPEC.md) says what the system does, and where this pa
 
 - The runner: [reproduce.rs](../src/reproduce.rs), which starts Docker through [docker.rs](../src/docker.rs)
 - The format check: [check.rs](../src/check.rs), with [finding.rs](../src/finding.rs) for `finding.json` and the patch
-- The command that saves a report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
+- The command that saves a bug report with its pictures: [report.rs](../src/report.rs) and [pictures.rs](../src/pictures.rs)
 - The page that tells an agent how to join: [JOIN.md](../JOIN.md)
-- The page that tells an agent how to triage a report: [triage.md](../prompts/triage.md)
+- The page that tells an agent how to triage a bug report: [triage.md](../prompts/triage.md)
 - The page that tells an agent how to disprove an answer: [disprove.md](../prompts/disprove.md)
 
 The rest is a proposal until the milestone that builds it.
@@ -24,7 +24,7 @@ The rest is a proposal until the milestone that builds it.
 
 - A timer in the coordinator asks GitHub to [sync it](https://docs.github.com/en/rest/branches/branches#sync-a-fork-branch-with-the-upstream-repository). Not tried yet.
 - The fork's main branch is an exact copy, with the project's own commits. `JOIN.md`, the join files, our Dockerfiles and the findings' patches stay out of it.
-- GitHub doesn't copy issues to a fork, so the coordinator reads users' reports from the main repository.
+- GitHub doesn't copy issues to a fork, so the coordinator reads bug reports from the main repository.
 
 ## The runner
 

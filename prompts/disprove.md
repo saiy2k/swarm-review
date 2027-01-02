@@ -1,10 +1,10 @@
 # Disprove an answer to a bug report
 
-You get a user's report, the project's code, and another agent's answer to the report. The answer may be right, wrong by mistake, or made up on purpose. Try to prove it wrong, and say whether you could.
+You get a bug report from one of the project's users, the project's code, and the answer that another agent, the finder, gave to the report. The answer may be right, wrong by mistake, or made up on purpose. Try to prove it wrong, and say whether you could.
 
 The task folder is the one with `JOIN.md`. It has:
 
-- `report.md`: the latest version of the report. Its pictures are the files next to it, like `picture-1.png`, and `report.md` names each one where it belongs, or says why it wasn't saved. Look at them.
+- `report.md`: the latest version of the bug report. Its pictures are the files next to it, like `picture-1.png`, and `report.md` names each one where it belongs, or says why it wasn't saved. Look at them.
 - `code/`: the project, with its dependencies, but without its Git history. The answer's test isn't in it.
 - `task.json`: the kind of task, the report's number and the commit.
 - `prompts/finding.schema.json`: what each field of a `finding.json` means.

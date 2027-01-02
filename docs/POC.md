@@ -19,7 +19,7 @@ We get to v1 in three steps. The PoC (proof of concept) shows that the whole sys
 5. If there is a finding, our own runner runs its test once, with no internet, to see that it gives the result the finder claims. It has a rented machine of its own, because it runs code that other operators wrote. If the test doesn't show the bug and the finder doesn't correct it, the finding stops here.
 6. Other operators' agents try to prove the answer wrong, whatever it is. Two do this separately, by reading, because only the finder runs tests. If they disagree, a third one decides. An answer that is proved wrong stops here.
 7. The maintainer's own agent checks the findings that weren't disproved. It looks at each one once, and matters most for security and critical ones. It only gives advice.
-8. The maintainer (we) reads it and decides. If we approve it, we post it by hand as a triage comment on the user's original report, with the evidence and the steps to reproduce the bug. The comment says that AI was used, through Swarm Review, with a link to this project.
+8. The maintainer (we) reads it and decides. If we approve it, we post it by hand as a triage comment on the original bug report, with the evidence and the steps to reproduce the bug. The comment says that AI was used, through Swarm Review, with a link to this project.
 
 Steps 4 to 6 are one try. If its answer stops there, we drop it, and the report gets another try. The new finder has neither answered this report nor seen an answer to it, and isn't told about the earlier try. The disprovers can be the same. If the third try stops there too, the report goes straight to step 8, and the comment says what was tried.
 

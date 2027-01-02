@@ -27,7 +27,7 @@ You need Rust and Docker. `cargo test` tries the first two commands on real bugs
 - `cargo run check IMAGE` runs the project's own tests.
 - `cargo run check IMAGE FINDING` checks that a finding has the right format, then reproduces it. [findings/](findings) has four examples.
 - `cargo run reproduce IMAGE PATCH COMMAND FAILURE` runs a finding's test in a container with no internet, and says whether it fails as claimed.
-- `cargo run fetch OWNER/NAME ISSUE FOLDER` saves a user's report on GitHub in a new folder, with its pictures. It needs `gh`, signed in, and `curl`.
+- `cargo run fetch OWNER/NAME ISSUE FOLDER` saves a bug report from GitHub in a new folder, with its pictures. It needs `gh`, signed in, and `curl`.
 
 ## What is fixed and what is fluid
 
