@@ -20,9 +20,10 @@ USAGE
 
 COMMANDS
     check
-        Run the project's own tests in a container with no internet.
-        With a finding, first check that it has the right format, and then
-        also reproduce it.
+        Without a finding, run the project's own tests in a container with
+        no internet.
+        With a finding, check that it has the right format, and then
+        reproduce it.
 
         Answers without a finding:
             OWN_TESTS_PASS

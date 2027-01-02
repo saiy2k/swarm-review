@@ -402,12 +402,7 @@ fn own_tests_that_fail() {
         "own-tests-fail:before",
         "LABEL test=false",
     );
-    // Nothing about the finding's test, because it doesn't run.
     let text = "[swarm-review] The project's own tests\nThe project's own tests fail, so a new failure proves nothing.\nCOULDNT_RUN\n";
-    assert_eq!(
-        swarm_review(&["check", "own-tests-fail", "findings/embit-extra-space"]),
-        (Some(0), text.into())
-    );
     assert_eq!(
         swarm_review(&["check", "own-tests-fail"]),
         (Some(0), text.into())
@@ -424,8 +419,7 @@ fn own_tests_that_fail() {
     );
 }
 
-/// The format check, the project's own tests and the finding's test.
-/// They run in this order, and `check` stops at the first one that fails.
+/// Without a finding, `check` runs the project's own tests. With one, it checks the format, and then runs only its test.
 #[test]
 fn steps_of_check() {
     let name = "embit-extra-space";
@@ -441,15 +435,13 @@ fn steps_of_check() {
         swarm_review(&["check", "steps", folder.to_str().unwrap()])
     };
 
-    // Without a finding, only the project's own tests run.
     let text = "[swarm-review] The project's own tests\nown tests\nOWN_TESTS_PASS\n";
     assert_eq!(swarm_review(&["check", "steps"]), (Some(0), text.into()));
 
     let (code, text) = check(&json);
     assert_eq!(code, Some(0));
-    let own = "[swarm-review] The project's own tests\nown tests\n\n";
     let applied = "[swarm-review] The finding's test, test.patch applied\n";
-    assert!(text.starts_with(&format!("{own}{applied}")));
+    assert!(text.starts_with(applied));
     assert!(text.ends_with("\nExit code: 1\nFAILS_AS_CLAIMED\n"));
 
     // The finding's test doesn't fail as claimed.
@@ -458,7 +450,7 @@ fn steps_of_check() {
         ("exit 3", "Exit code: 3\nCOULDNT_RUN\n"),
     ] {
         json["command"] = json!(command);
-        assert_eq!(check(&json), (Some(0), format!("{own}{applied}\n{end}")));
+        assert_eq!(check(&json), (Some(0), format!("{applied}\n{end}")));
     }
 
     // A heading of ours isn't the test's output.
@@ -523,14 +515,14 @@ fn docker_stops() {
         assert_eq!(output.stdout, b"COULDNT_RUN\n", "{step}");
     }
 
-    // The project's own tests run, and then Docker fails, before or during the finding's test.
-    let third = "echo >>\"$0.labels\"; [ $(wc -l <\"$0.labels\") = 3 ] && chmod -x \"$0\"";
+    // Docker fails before or during the finding's test.
+    let second = "echo >>\"$0.labels\"; [ $(wc -l <\"$0.labels\") = 2 ] && chmod -x \"$0\"";
     for (step, how, error) in [
         ("log=", "echo off; exit 1", "off\n"),
         ("log=", "echo off; exit 125", "off\n"),
         ("log=", "echo off; kill -9 $$", "off\n"),
-        // The labels are read three times, and the finding's test comes after the last one.
-        ("inspect", third, gone.1.trim_end()),
+        // The labels are read twice, and the finding's test comes after the last one.
+        ("inspect", second, gone.1.trim_end()),
     ] {
         let output = run(step, how, &["check", image, &path]);
         let text = String::from_utf8_lossy(&output.stdout);
@@ -544,11 +536,7 @@ fn empty_settings_count_as_not_set() {
     let json = finding("embit-extra-space");
     let text = |field: &str| json[field].as_str().unwrap();
     build("empty-labels:before", "embit", text("commit"));
-    extend(
-        "empty-labels",
-        "empty-labels:before",
-        r#"LABEL test="" memory="""#,
-    );
+    extend("empty-labels", "empty-labels:before", r#"LABEL memory="""#);
     let output = Command::new(env!("CARGO_BIN_EXE_swarm-review"))
         .env("TIMEOUT", "")
         .args(["reproduce", "empty-labels"])
@@ -559,7 +547,7 @@ fn empty_settings_count_as_not_set() {
     assert!(output.stdout.ends_with(b"FAILS_AS_CLAIMED\n"));
 }
 
-/// Tests that give each answer, and tests that can't give one. The image has no label for the project's own tests.
+/// Tests that give each answer, and tests that can't give one.
 #[test]
 fn answers_of_reproduce() {
     let name = "embit-extra-space";
@@ -572,8 +560,6 @@ fn answers_of_reproduce() {
         "embit",
         "9c305f1bb77491bd91f66f89cabe64f720b7ef45",
     );
-    extend("answers-before", "answers:before", r#"LABEL test="""#);
-    extend("answers-after", "answers:after", r#"LABEL test="""#);
 
     let folder = folder("answers");
     let work = &folder.0;
@@ -597,15 +583,15 @@ fn answers_of_reproduce() {
         );
     };
     let before = |expected: &str, command: &str| {
-        try_it(expected, "answers-before", "test", command, failure)
+        try_it(expected, "answers:before", "test", command, failure)
     };
 
     before("FAILS_AS_CLAIMED", test);
-    try_it("DOESNT_FAIL", "answers-after", "test", test, failure);
-    try_it("COULDNT_RUN", "answers-before", "broken", test, failure);
+    try_it("DOESNT_FAIL", "answers:after", "test", test, failure);
+    try_it("COULDNT_RUN", "answers:before", "broken", test, failure);
     try_it(
         "COULDNT_RUN",
-        "answers-before",
+        "answers:before",
         "warning",
         "python missing.py",
         "adds whitespace errors",
@@ -631,7 +617,7 @@ fn answers_of_reproduce() {
     );
     try_it(
         "FAILS_AS_CLAIMED",
-        "answers-before",
+        "answers:before",
         "test",
         "echo it broke; exit 1",
         "it broke\n",
@@ -640,7 +626,7 @@ fn answers_of_reproduce() {
     let streams = "echo checking bip39; echo 'phrase = ' >&2; echo; echo >&2; exit 1";
     try_it(
         "FAILS_AS_CLAIMED",
-        "answers-before",
+        "answers:before",
         "test",
         streams,
         "checking bip39\nphrase = ",
@@ -651,7 +637,7 @@ fn answers_of_reproduce() {
         .env("TIMEOUT", "5")
         .args([
             "reproduce",
-            "answers-before",
+            "answers:before",
             work.join("test").to_str().unwrap(),
         ])
         .args(["kill -STOP $PPID; while :; do :; done", failure])
