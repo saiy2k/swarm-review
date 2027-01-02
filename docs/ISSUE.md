@@ -17,6 +17,7 @@
 - **Minor:** no test covers that a finding with a valid `upstream` is accepted.
 - **Minor:** the test `docker_stops` counts on `check` reading the image's labels exactly twice, so it fails with one read fewer, although the runner works.
 - **Minor:** TECH-DESIGN.md still says that there are four Dockerfiles, and that a replay removes the fix's own test. Since cryobrick is gone, there are three, and no replay does that.
+- **Minor:** ROADMAP.md doesn't mark milestone 2 as started, in its table or its chart, although TECH-DESIGN.md lists the disprover's page as built.
 - **Minor, to decide:** if disprovers disagree about a private finding, SPEC.md says that it goes on marked as disputed. For any other answer, a third disprover decides. Should they decide here too?
 - **Minor, to decide:** we don't allow new GitHub accounts with no activity, but nothing says how new is too new, or how much activity is enough.
 - **Minor, to decide:** SPEC.md says that a critical private finding waits for the limit for each operator. Should a critical one skip it?
