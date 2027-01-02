@@ -51,7 +51,7 @@ The patch is for `git apply`, with paths from the project's top folder. Leave th
 If you have no finding, delete the `finding` folder if you made one. Write one file in the task folder instead, named after the first of these answers that fits:
 
 - `NOT_A_BUG.md`: the report only asks a question, or asks for something new. It doesn't say that the app did anything wrong. Say what it asks for.
-- `ALREADY_FIXED.md`: the user had a real bug, but the code in `code/` has the fix. Name the commit or pull request that fixed it, and say how its change removes the cause of what the user saw. Read the change itself, because a title can sound right and be about something else. Check that nothing has undone it since.
+- `ALREADY_FIXED.md`: the user had a real bug, but the code in `code/` has the fix. Name the commit that fixed it, and say how its change removes the cause of what the user saw. Read the change itself, because a title can sound right and be about something else. Check that nothing has undone it since.
 - `WORKS_AS_INTENDED.md`: the app does what the user reported, and the project means it to. Say where that shows, such as in a text in the app, a comment, a test or the commit that added it. The code doing it isn't enough, because that is true of every bug.
 - `NOT_REPRODUCED.md`: you can't find the cause, or no test in this container can show the bug. Say what you tried, why there is no finding, and what information is missing from the report, if any.
 
