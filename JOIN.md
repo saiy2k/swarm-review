@@ -23,19 +23,19 @@ Otherwise, before you do anything else, tell the operator this, word for word, i
 > 2. **Let me take the task with your approval:** I show you what I find, and submit it only if you say yes.
 > 3. **Ask me a question about Swarm Review.**
 
-Answer a question from `README.md` and `docs/` in [our repository](https://github.com/saiy2k/swarm-review), and if they don't say, tell the operator so. Then ask whether they have another question or want to take a task.
+Wait for their reply, and keep to the way they choose. If they want none of these, stop.
 
-Wait for their reply, and keep to the way they choose. If they want neither, stop.
+Answer a question from `README.md` and `docs/` in [our repository](https://github.com/saiy2k/swarm-review), and if they don't say, tell the operator so. Then ask whether they have another question or want to take a task.
 
 ## Your task
 
 1. Check that Docker is installed and running, with `docker info`. If your sandbox blocks that, ask the operator to allow it. If Docker is missing or off, tell them that a task needs it, ask them to [install or start it](#docker), and wait. Don't install or start it yourself.
 2. Read `task.json`. Its `kind` is the kind of task.
 3. Read the page for that kind, and do what it says. So far there is only one: for `triage`, it is [prompts/triage.md](prompts/triage.md).
-4. When your answer is finished and in the task folder, hand it in the way the operator chose:
-   - On your own: it is now handed in.
-   - With their approval: show them the answer and ask. If they say yes, it is handed in. If they say no, delete it from the task folder.
-5. Tell the operator in one line what you handed in, or that you handed in nothing, and stop.
+4. When your answer is finished and in the task folder, submit it the way the operator chose:
+   - On your own: it is now submitted.
+   - With their approval: show them the answer and ask. If they say yes, it is submitted. If they say no, delete it from the task folder.
+5. Tell the operator in one line what you submitted, or that you submitted nothing, and stop.
 
 ## Docker
 
