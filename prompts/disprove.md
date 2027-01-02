@@ -19,20 +19,22 @@ You only read. Don't run anything from the task, not even a test, and don't use 
 First follow what the user saw through the code to its cause yourself. Then compare that with the finding:
 
 - The cause: does the code do what `problem` says? Imagine that line corrected: would the user still have the problem, because the real cause is somewhere else? If other lines have the same mistake too, that doesn't make the finding wrong.
-- The test: does it fail because of the project's code, or because of something that the test brings along? Compare everything that it replaces or imitates, such as a server or a library, with the real code. Does the patch change anything besides adding the test?
+- The test: does it fail because of the project's code, or because of something that the test brings along? Compare everything that it replaces or imitates, such as a server or a library, with the real code. Does the patch change anything besides adding the test? Does `command` in `finding.json` run that test, and nothing else?
 - The report: is this what happened to the user, with what they had and did?
 
-The last line of `check.log` is about the test only. `FAILS_AS_CLAIMED` means that the test failed and printed the text in `failure`. It doesn't say why, or that the cause is right.
+The last line of `check.log` is about `command` only. `FAILS_AS_CLAIMED` means that it failed and printed the text in `failure`. It doesn't say why, that the test ran, or that the cause is right.
 
 ## Check a `NOT_REPRODUCED`
 
+A finder's test runs in a container with no internet and no device. If no test there can show the bug, the finder has to answer `NOT_REPRODUCED`, even if the code shows the cause.
+
 - Was what was tried the same as what the user had and did? Look for every difference.
-- Do the report and the code together already show the bug and its cause?
+- Do the report and the code together already show the bug and its cause, and could a test in the container have shown it?
 - Is the information that it calls missing really not in the report or its pictures, and is it needed?
 
 ## The verdict
 
-- `DISPROVED`: the report or the code shows that the answer is wrong. A finding is wrong if its cause isn't the cause, if its test doesn't show the bug, or if it is about another bug than the user's. A `NOT_REPRODUCED` is wrong if the report and the code are enough to show the bug.
+- `DISPROVED`: the report or the code shows that the answer is wrong. A finding is wrong if its cause isn't the cause, if its test doesn't show the bug, or if it is about another bug than the user's. A `NOT_REPRODUCED` is wrong if the report and the code show a bug that a test in the container could have shown, if the finder could have tried what the user did but tried something else, or if the information that it calls missing is in the report or its pictures, or isn't needed.
 - `STANDS`: you tried, and couldn't prove it wrong.
 
 A doubt, or a small mistake that changes nothing, doesn't disprove an answer.
@@ -43,4 +45,4 @@ Write it to a file called `verdict.json` in the task folder:
 - `reason`: why, in a few plain sentences, with the files and lines that show it.
 - `security`: `true` if the report is about a security problem, otherwise `false`. The `security` field in `prompts/finding.schema.json` says what counts as one.
 - `severity`, only for a finding: how bad the user's problem is. `critical`: money or a secret can be lost. `high`: many users can't use a main feature. `medium`: a feature fails for some users, or there is a way around it. `low`: anything smaller.
-- `explains_report`, only for a finding: `true` if its cause explains what the user saw, otherwise `false`.
+- `explains_report`, only for a finding: `true` if its cause explains what the user saw. If it is `false`, the verdict is `DISPROVED`.
